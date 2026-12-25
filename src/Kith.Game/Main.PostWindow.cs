@@ -174,7 +174,7 @@ public partial class Main
         // ⚠️ A FIXED WIDTH, so the sentences wrap at it: unconstrained, a wrapping label measures its height at its narrowest
         // and the window stood 641 tall (D597's first probe).
         var panel = new PanelContainer { MouseFilter = MouseFilterEnum.Stop, Visible = false, CustomMinimumSize = new Vector2(PostWindowWidth, 0) };
-        panel.AddThemeStyleboxOverride("panel", CardSkin(true));
+        panel.AddThemeStyleboxOverride("panel", PanelSkin());
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 6);
         panel.AddChild(column);
@@ -199,14 +199,19 @@ public partial class Main
         var fewer = new Button { Text = "−", TooltipText = "One fewer merchant at the post." };
         Label staffed = Body(string.Empty);
         var more = new Button { Text = "+", TooltipText = "One more merchant at the post." };
+        UiLook.Square(fewer);
+        UiLook.Square(more);
+        UiLook.OnTheBand(staffed, faint: false);
         head.AddChild(fewer);
         head.AddChild(staffed);
         head.AddChild(more);
         Label works = Muted(string.Empty);
         works.MouseFilter = MouseFilterEnum.Stop;
+        UiLook.OnTheBand(works, faint: true);
         head.AddChild(works);
 
         var locate = new Button { Text = "⌖", Flat = true, TooltipText = "Centre the map on the post." };
+        UiLook.Square(locate);
         head.AddChild(locate);
 
         // ⭐ The region's window (commit 7): the neighbours, what they have and want, and the rates for these orders.
@@ -219,6 +224,7 @@ public partial class Main
         head.AddChild(card);
         var close = new Button { Text = "✕", Flat = true, TooltipText = "Close this window" }; // the Menu's windows' words (D1290)
         head.AddChild(close);
+        UiLook.WindowHead(head, grip, title, close);
         column.AddChild(head);
 
         // ---- the tabs (T2), a word each ----
@@ -359,6 +365,7 @@ public partial class Main
             var tab = new Button { Text = tabNames[t], TooltipText = tabTips[t], ToggleMode = true, ButtonGroup = tabGroup, ButtonPressed = t == KeepTab };
             int shown = t;
             tab.Pressed += () => ShowThePostsTab(w, shown);
+            UiLook.Tab(tab);
             tabRow.AddChild(tab);
             w.Tabs.Add(tab);
             pages[t].Visible = t == KeepTab;

@@ -15,7 +15,7 @@ namespace Kith.Game;
 /// <remarks>
 /// Every part is painted in Photoshop (A561): <c>D:\Projects\brushes\altui\altui.jsx</c> (<c>tray_square_paper</c>, <c>paper_rule</c>,
 /// <c>paper_held</c>; <c>crest</c> and <c>bar_ribbon</c>, A622), its 2 × masters in <c>textures/ui/oak/</c>.
-/// ⚠️ <b>The tray stands at its painted height, 110</b> — the parchment's bar's own (<c>bar height:</c>), so the flyouts, the info card,
+/// ⚠️ <b>The tray stands at its painted height, 110</b> — the bar's own (<c>bar height:</c>), so the flyouts, the info card,
 /// the tool options and every window placed above the bar stand where they did — and at that height its iron ends are never stretched:
 /// 200 master px at <see cref="TrayScale"/>.
 /// </remarks>
@@ -118,7 +118,7 @@ internal static class OakTray
 }
 
 /// <summary>
-/// A bar button's face in the oak: its painted icon straight on the paper, its word under it in ink capitals; held, a faint wash under both, the
+/// A bar button's face: its painted icon straight on the paper, its word under it in ink capitals; held, a faint wash under both, the
 /// lapis ribbon beside the icon and the word in lapis; new, the word in the rubric and the new mark's stroke. ⚠️ <b>The button itself is unchanged</b> — its text,
 /// icon, tooltip, toggle and tints are the ones the bar's code sets and the probe reads — and drawn unseen (<c>SelfModulate</c> clear), so
 /// no state the bar's code puts on it can draw over the paper twice. The face reads that state each time the button redraws.
@@ -130,12 +130,12 @@ internal sealed partial class OakBarFace : Control
     private readonly Texture2D _ribbon;
     private readonly Font _face;
     private readonly Font _markFace;
-    private readonly StyleBox? _stroke;
+    private readonly StyleBox _stroke;
     private readonly System.Func<bool> _isNew;
     private readonly System.Func<bool> _inHand;
     private readonly string? _mark;
 
-    internal OakBarFace(Button button, Texture2D hollow, Texture2D ribbon, Font face, StyleBox? stroke, System.Func<bool> isNew, System.Func<bool> inHand, string? mark)
+    internal OakBarFace(Button button, Texture2D hollow, Texture2D ribbon, Font face, StyleBox stroke, System.Func<bool> isNew, System.Func<bool> inHand, string? mark)
     {
         Name = "OakBarFace";
         _button = button;
@@ -171,11 +171,11 @@ internal sealed partial class OakBarFace : Control
         : _button.GetChildren().OfType<Control>().Any(c => c is not OakBarFace and not UiIcon) ? "its glyph" : "nothing");
 
     /// <summary>The word's colour: new, held or as it rests — the paper's inks.</summary>
-    internal Color WordColour => IsNew ? UiLook.BoardColour("bar_new_text", UiLook.New)
-        : Held ? UiLook.BoardColour("bar_held_text", UiLook.Held) : UiLook.BoardColour("bar_text", UiLook.Text);
+    internal Color WordColour => IsNew ? UiLook.Ink("bar_new_text")
+        : Held ? UiLook.Ink("bar_held_text") : UiLook.Ink("bar_text");
 
     /// <summary>The new mark's stroke this face draws under a new word.</summary>
-    internal StyleBox? Stroke => _stroke;
+    internal StyleBox Stroke => _stroke;
 
     /// <summary>Room for a flyout's mark after its word, logical px.</summary>
     internal const float MoreRoom = 12f;
@@ -230,12 +230,12 @@ internal sealed partial class OakBarFace : Control
         if (_mark is not null)
         {
             // Menu's mark where an icon would stand, in ink (as step 3's tile set it)
-            Font face = UiLook.ReadingFace ?? _markFace;
+            Font face = UiLook.ReadingFace;
             const int markSize = 34;
             Vector2 wide = face.GetStringSize(_mark, HorizontalAlignment.Left, -1, markSize);
             float centre = OakTray.IconTop + (OakTray.IconSide / 2f);
             DrawString(face, new Vector2(middle - (wide.X / 2f), centre + (face.GetAscent(markSize) - (wide.Y / 2f))), _mark,
-                HorizontalAlignment.Left, -1, markSize, ParchmentLook.Ink);
+                HorizontalAlignment.Left, -1, markSize, Inks.Ink);
         }
         else if (_button.Icon is { } icon && icon.GetWidth() > 0 && icon.GetHeight() > 0)
         {
@@ -261,9 +261,9 @@ internal sealed partial class OakBarFace : Control
             }
         }
 
-        if (IsNew && _stroke is not null)
+        if (IsNew)
         {
-            // The new mark's stroke under the word, as the parchment's bar wears it (A272)
+            // The new mark's stroke under the word, (A272)
             float foot = y + ((lines.Length - 1) * LineStep) + OakTray.StrokeDrop;
             DrawStyleBox(_stroke, new Rect2(middle - (widest / 2f) - 3f, foot - 4f, widest + 6f, 8f));
         }

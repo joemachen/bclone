@@ -19,7 +19,7 @@ namespace Kith.Game;
 /// (A190, `title-screen-art.md §4`; Joe: <i>"B with ink seams"</i>), written by <c>tools/title-capture</c>, painted the same way.
 /// </para>
 /// <para>
-/// ⭐⭐ <b>A parchment panel docked left</b> (A180, `title-screen-art.md §2`; Joe's brief, <i>"All as recommended"</i>): the dark
+/// ⭐⭐ <b>A panel docked left</b> (A180, `title-screen-art.md §2`; Joe's brief, <i>"All as recommended"</i>): the dark
 /// scrim it replaces left ink words on a dark ground. <i>Kith</i> in the blackletter, the items in the heading face, the one
 /// red button the primary — <i>Continue</i> when a save opens, <i>New village</i> otherwise — and with no save neither
 /// <i>Continue</i> nor <i>Load…</i> is shown. <i>Settings</i> (Joe: <i>"add a 'settings' option"</i>) turns the panel to the
@@ -380,11 +380,7 @@ public sealed partial class TitleScreen : Control
         column.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 0.5f });
 
         TitleLabel = new Label { Text = GameName, HorizontalAlignment = HorizontalAlignment.Center };
-        if (UiLook.Blackletter is { } blackletter)
-        {
-            TitleLabel.AddThemeFontOverride("font", blackletter);
-        }
-
+        TitleLabel.AddThemeFontOverride("font", UiLook.Blackletter);
         TitleLabel.AddThemeFontSizeOverride("font_size", 96);
         column.AddChild(TitleLabel);
         PressTheSeal();
@@ -572,7 +568,7 @@ public sealed partial class TitleScreen : Control
 
     /// <summary>
     /// The keyboard's stroke as long as the word it is under, not the 250 px item (A242): the look's, its own copy, drawn in from
-    /// each side. On slate there is none, and the item keeps its box.
+    /// each side.
     /// </summary>
     private static void StrokeUnder(Button item)
     {

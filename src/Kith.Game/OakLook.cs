@@ -1,31 +1,25 @@
 using Godot;
+using static Kith.Game.Inks;
 
 namespace Kith.Game;
 
 /// <summary>
-/// ⭐ Joe's oak look (<c>alternate-ui.md</c>, A573–A577; his words of 2026-12-20: <i>"i also want to queue up an alternate UI,
-/// based on the attached inspiration … i want to be able to switch between them, maybe in the dev control panel?"</i>) — the
-/// same parchment, ink and faces as <see cref="ParchmentLook"/>, dressed in walnut: a framed window with bronze caps and a dark
-/// head band, a slimmer frame for a card, plaques for buttons, tabs, dark squares, a wax badge, tinted chips, a walnut
-/// scrollbar grabber. Worn by <see cref="LookLoader"/> when <c>user://look.cfg</c> says so; switched in the Dev panel.
+/// ⭐ The game's look, Joe's oak (<c>alternate-ui.md</c>, A573–A577; the only one since A628) — ink on paper, dressed in walnut: a framed
+/// window with bronze caps and a dark head band, a slimmer frame for a card, plaques for buttons, tabs, dark squares, a wax badge,
+/// tinted chips, the top boards and dial, the build bar's tray, the alerts. Put on by <see cref="LookLoader"/> before any window.
 /// </summary>
 /// <remarks>
-/// <para>
-/// <b>The build's step 1</b> (<c>alternate-ui.md §7</c>): rows 1–6, 9, 11 and 14 of §2. The top boards and dial, the build
-/// bar's tiles, the alert and the portraits are steps 2–5; until they are built, those keep the parchment's dress here. ⭐ Built:
-/// the top boards and dial (step 2, A579; the next pass, A581), the build bar's tray and tiles (step 3, A583).
-/// </para>
 /// <para>
 /// ⭐ <b>Every part is painted</b> (A561): <c>D:\Projects\brushes\altui\altui.jsx</c> in Photoshop, its 2 × masters copied to
 /// <c>textures/ui/oak/</c>. The nine-slice margins are <c>mock.py</c>'s kinds, in master pixels; the scale is the mock's
 /// 0.74 screen px a master px on Joe's 2560 × 1440 at the dial's 100 % (1.35 screen px a logical px): <b>0.55</b>.
 /// </para>
 /// <para>
-/// ⚠️ The words are the parchment's inks on the same paper (A113–A117's contrast holds, <c>ui-art.md §1</c>): only the
+/// ⚠️ The words are ink on paper (A113–A117's contrast holds, <c>ui-art.md §1</c>): only the
 /// head band and the dark squares carry words on wood, in cream.
 /// </para>
 /// </remarks>
-internal static class OakLook
+internal static partial class OakLook
 {
     private const string Oak = "res://textures/ui/oak/";
 
@@ -39,15 +33,17 @@ internal static class OakLook
 
     /// <summary>
     /// The window frame's room, logical px: its wood is 18 master px (≈ 10), its rim's shadow on the paper painted light enough that
-    /// every ink reads 4.5 : 1 from there in (the probe's <c>oak look:</c>) — within the parchment window's own room (15, 15, 20, 18),
-    /// so no window is narrower inside or the tech tree short of room. Its top is the head row's, on the band.
+    /// every ink reads 4.5 : 1 from there in (the probe's <c>oak look:</c>). Its top is the head row's, on the band.
     /// </summary>
     internal static readonly Vector4 WindowRoom = new(16, 14, 18, 18);
 
     /// <summary>A card's room: the bead of a selected card is 25–30 master px in (≈ 14–17; 29–34 at its foot, over the shadow), so the words sit clear of it and of the rim shadow (4.5 : 1, the probe).</summary>
     internal static readonly Vector4 CardRoom = new(18, 18, 18, 19);
 
-    /// <summary>The pause screen's room inside its frame, logical px (A596): the window's room and ten more, the parchment sheet's 24 or so.</summary>
+    /// <summary>What a card is wider by than its frame, logical px: the widest own name in Metamorphous fits its head (A120, D467).</summary>
+    internal const float CardTitleRoom = 20f;
+
+    /// <summary>The pause screen's room inside its frame, logical px (A596): the window's room and ten more.</summary>
     internal static readonly Vector4 PauseRoom = new(26, 24, 28, 26);
 
     /// <summary>A window title under the pointer on the dark band (A596): the lapis lit to read there, as the held word on the wood was (A583).</summary>
@@ -73,12 +69,11 @@ internal static class OakLook
     /// <summary>A painted part of the oak look.</summary>
     internal static Texture2D Part(string name) => GD.Load<Texture2D>(Oak + name + ".png");
 
-    /// <summary>The theme: the parchment's, with the oak's parts in place of its chrome.</summary>
+    /// <summary>The theme: its base (<see cref="Base"/>) and the walnut over it.</summary>
     internal static Theme Build()
     {
-        Theme theme = ParchmentLook.Build();
+        Theme theme = Base();
         string t = UiLook.Type;
-        theme.SetConstant("oak", t, 1);
 
         // ---- row 1, a window: the walnut frame and its bronze caps, the paper running to its top (mock.py WINDOW) ----
         PaintedPatch window = PaintedPatch.Make(Part("window_plain"), FrameScale, new Vector4(78, 78, 80, 82), WindowRoom);
@@ -98,8 +93,7 @@ internal static class OakLook
         // theme color (blue?)" — the title under the pointer in the lapis lit for the dark band (the held word's on the wood, A583)
         theme.SetColor("head_hover", t, LapisOnBand);
 
-        // ⭐ pass 7 (A596), Joe: "the pause menu needs the oak borders" — its sheet a window's walnut frame, its words as far in as the
-        // parchment's sheet kept them
+        // ⭐ pass 7 (A596), Joe: "the pause menu needs the oak borders" — its sheet a window's walnut frame
         PaintedPatch pause = PaintedPatch.Make(Part("window_plain"), FrameScale, new Vector4(78, 78, 80, 82), PauseRoom);
         pause.Lengthens = true;
         theme.SetStylebox("pause_sheet", t, pause);
@@ -118,7 +112,7 @@ internal static class OakLook
         BuildBar(theme);
         Alerts(theme);
 
-        // ---- row 14: the scrollbar's grabber in walnut; its groove, and every other control, the parchment's ----
+        // ---- row 14: the scrollbar's grabber in walnut ----
         foreach ((string state, string file) in new[] { ("grabber", "grabber"), ("grabber_highlight", "grabber_hover"), ("grabber_pressed", "grabber_held") })
         {
             theme.SetStylebox(state, "VScrollBar", PaintedPatch.Make(Part(file), 0.25f, new Vector4(0, 12, 0, 12), new Vector4(3, 3, 3, 3)));
@@ -130,13 +124,11 @@ internal static class OakLook
     /// <summary>
     /// Rows 7–8, the build's step 2: the strip as four boards, each capped in bronze — the name's signboard and its date's plate,
     /// the dial and the speeds (on dark wood until A596, on paper since), the goods, the people — and the year's dial. ⭐ The oak's next pass (A581): the date on a
-    /// ribbon tucked into the sign (its plate gone), the dial a medallion in a bronze ring. <c>top_boards</c> is the layout's one
-    /// switch (<c>alternate-ui.md §3.4</c>), read where the strip is built; the parchment has none, so its strip is today's.
+    /// ribbon tucked into the sign (its plate gone), the dial a medallion in a bronze ring.
     /// </summary>
     private static void TopBoards(Theme theme)
     {
         string t = UiLook.Type;
-        theme.SetConstant("top_boards", t, 1);
 
         // mock.py's BOARD: margins 62, 62, 65, 67 of its 1400 × 180
         theme.SetStylebox("board", t, PaintedPatch.Make(Part("board"), OakBoards.BoardScale, new Vector4(62, 62, 65, 67), OakBoards.BoardRoom));
@@ -158,12 +150,10 @@ internal static class OakLook
     /// Row 10: the build bar as watercolour paper in a walnut frame, its ends square with iron filigree (its crest the sign's design in that iron, A622);
     /// each category and tool its painted icon on the paper, its word under it in ink capitals; held, a faint wash, the lapis
     /// ribbon beside the icon (A622) and the word in lapis; new, the rubric (pass 6, A591, replacing step 3's tray of tiles, A583; <c>alternate-ui.md §4.7</c>).
-    /// <c>bar_tiles</c> is the layout's one switch (§3.4), read where the bar is dressed; the parchment has none, so its bar is today's band.
     /// </summary>
     private static void BuildBar(Theme theme)
     {
         string t = UiLook.Type;
-        theme.SetConstant("bar_tiles", t, 1);
 
         // altui.jsx's tray_square_paper: its square, ironed ends fixed (160 master px a side: the filigree reaches 116 in along the
         // frame), the paper stretched to the buttons' length; drawn at its painted height, so its top and foot are never stretched either
@@ -176,10 +166,10 @@ internal static class OakLook
             theme.SetIcon(part, t, Part(part));
         }
 
-        // the words on the paper, the parchment's inks: ink; held, lapis; new, the rubric
-        theme.SetColor("bar_text", t, ParchmentLook.Ink);
-        theme.SetColor("bar_held_text", t, ParchmentLook.Lapis);
-        theme.SetColor("bar_new_text", t, ParchmentLook.RubricInk);
+        // the words on the paper: ink; held, lapis; new, the rubric
+        theme.SetColor("bar_text", t, Ink);
+        theme.SetColor("bar_held_text", t, Lapis);
+        theme.SetColor("bar_new_text", t, RubricInk);
 
         // a bar button has no skin of its own: its face draws the icon, the word and, held, the wash and the ribbon
         theme.SetTypeVariation(OakTray.ButtonVariation, "Button");
@@ -192,13 +182,11 @@ internal static class OakLook
     /// <summary>
     /// Rows 12–13, the build's step 4: an alert's broader frame (the mocks' <c>panel</c>), capped in bronze, a double rule and leaves
     /// inked in its corners; the wax seals by the answer (call 6, <c>alternate-ui.md §4.3</c>); the gilt initial, its letter in rubric; the
-    /// divider; the picture's frame (call 5); the log's rule and its bead. <c>alert_picture</c> and <c>log_rule</c> are the layout's two
-    /// switches (§3.4), read where the alerts and the log are dressed; the parchment has neither, so its alerts and log are today's.
+    /// divider; the picture's frame (call 5); the log's rule and its bead.
     /// </summary>
     private static void Alerts(Theme theme)
     {
         string t = UiLook.Type;
-        theme.SetConstant("alert_picture", t, 1);
         theme.SetStylebox("alert", t, PaintedPatch.Make(Part("alert"), OakAlert.FrameScale, OakAlert.FrameCorners, OakAlert.Room));
         foreach (string seal in new[] { "seal_tidings", "seal_warning", "seal_misfortune" })
         {
@@ -211,13 +199,12 @@ internal static class OakLook
         theme.SetStylebox("picture_frame", t, PaintedPatch.Make(Part("picture_frame"), OakAlert.PictureFrameScale, OakAlert.PictureFrameEdges, Vector4.Zero));
 
         // the log's rule: straight, so it stretches down any length; its 24 master px at the rule's 8
-        theme.SetConstant("log_rule", t, 1);
         theme.SetStylebox("log_rule", t, PaintedPatch.Make(Part("log_rule"), OakAlert.RuleWidth / 24f, Vector4.Zero, Vector4.Zero));
         theme.SetIcon("log_bead", t, Part("log_bead"));
     }
 
     /// <summary>
-    /// The initial's letter: the rubric deepened for the gilt — the parchment's rubric ink read 3.89 : 1 on the painted gold where the
+    /// The initial's letter: the rubric deepened for the gilt — the rubric ink read 3.89 : 1 on the painted gold where the
     /// letter stands, this 5.07 (the probe's <c>oak look:</c>).
     /// </summary>
     internal static readonly Color RubricOnGilt = new("#5e170f");
@@ -235,7 +222,7 @@ internal static class OakLook
     /// <summary>The gilt letters' dark edge and the shadow under them (the mock's, the concept's carved capitals).</summary>
     internal static readonly Color GiltEdge = new("#341e0c");
 
-    /// <summary>Row 5: a button is a plaque — normal, under the pointer, held; a flat one keeps its words alone, as today.</summary>
+    /// <summary>Row 5: a button is a plaque — normal, under the pointer, held; a flat one keeps its words alone.</summary>
     private static void Buttons(Theme theme)
     {
         // mock.py's plaque: margins 34, 16, 38, 22 of its 420 × 96, laid at a quarter (≈ 105 × 24)
@@ -254,8 +241,7 @@ internal static class OakLook
     }
 
     /// <summary>
-    /// A plaque's and a square's room: the parchment button's own (6, 4, 6, 4), so a look never moves a window, the strip or the tool
-    /// bar — the first oak run's plaques at 10, 4, 11, 6 widened two windows and the villager card's head and stood the bar at 112.
+    /// A plaque's and a square's room: every other button's (6, 4, 6, 4) — the first oak run's plaques at 10, 4, 11, 6 widened two windows and the villager card's head and stood the bar at 112.
     /// </summary>
     private static readonly Vector4 ButtonRoom = new(6, 4, 6, 4);
 
@@ -309,8 +295,8 @@ internal static class OakLook
         theme.SetStylebox("pressed", TabVariation, Tab("tab_held"));
         theme.SetStylebox("hover_pressed", TabVariation, Tab("tab_held"));
         theme.SetStylebox("disabled", TabVariation, Tab("tab"));
-        theme.SetColor("font_pressed_color", TabVariation, ParchmentLook.Ink);
-        theme.SetColor("font_hover_pressed_color", TabVariation, ParchmentLook.Ink);
+        theme.SetColor("font_pressed_color", TabVariation, Ink);
+        theme.SetColor("font_hover_pressed_color", TabVariation, Ink);
     }
 
     /// <summary>
@@ -333,8 +319,8 @@ internal static class OakLook
             theme.SetColor("font_color", variation, Cream);
             theme.SetColor("font_hover_color", variation, Cream);
             theme.SetColor("font_focus_color", variation, Cream);
-            theme.SetColor("font_pressed_color", variation, ParchmentLook.Lapis);
-            theme.SetColor("font_hover_pressed_color", variation, ParchmentLook.Lapis);
+            theme.SetColor("font_pressed_color", variation, Lapis);
+            theme.SetColor("font_hover_pressed_color", variation, Lapis);
             theme.SetColor("font_disabled_color", variation, CreamDim with { A = 0.6f });
         }
     }
@@ -367,8 +353,8 @@ internal static class OakLook
     /// <summary>A stepper's mark in each of its states, on the paper.</summary>
     internal static readonly (string State, Color Ink)[] StepperInks =
     {
-        ("font_color", ParchmentLook.Ink), ("font_focus_color", ParchmentLook.Ink), ("font_hover_color", ParchmentLook.RubricInk),
-        ("font_pressed_color", ParchmentLook.Lapis), ("font_hover_pressed_color", ParchmentLook.Lapis), ("font_disabled_color", ParchmentLook.InkDim with { A = 0.6f }),
+        ("font_color", Ink), ("font_focus_color", Ink), ("font_hover_color", RubricInk),
+        ("font_pressed_color", Lapis), ("font_hover_pressed_color", Lapis), ("font_disabled_color", InkDim with { A = 0.6f }),
     };
 
     /// <summary>Row 9: a good's warning, a small red wax badge with its <i>!</i> — red is the game's one warning colour (hud.md §10).</summary>
@@ -392,7 +378,7 @@ internal static class OakLook
         theme.SetStylebox("hover_pressed", ChipVariation, Chip("chip"));
 
         // No box beside the word: the chip is the switch. ⚠️ ALL EIGHT, THE RADIO'S TOO (pass 6, A590): a CheckBox keeps room for the
-        // widest of its eight icons, a radio's among them, so blanking the four a check draws left the parchment's radio standing as
+        // widest of its eight icons, a radio's among them, so blanking the four a check draws left the radio's standing as
         // a gap before every word — Joe: "left-align the village log button text and make the button size fit".
         var none = ImageTexture.CreateFromImage(Image.CreateEmpty(1, 1, false, Image.Format.Rgba8));
         foreach (string icon in ChipIcons)

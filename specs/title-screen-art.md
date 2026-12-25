@@ -1,5 +1,7 @@
 # The title screen, painted — a parchment menu, and the valley in four seasons behind it (A178, A179)
 
+> ⭐ **Since A628 the oak is the only look:** where this names `ParchmentLook.cs`, read `OakLook.Base.cs` (the styles) and `Inks.cs` (the inks); there is no slate behind it, and no `KITH_LOOK`.
+
 > **Status: ✅ PART 1 MERGED INTO `main` (A186, `1678471`, his *"it all looks good. merge it."*); built A180 — Joe: *"All as recommended - and add a 'settings' option to the title
 > screen"*; played and approved; the full-screen flash he found fixed and merged (A187, A188). Parts 2 and 3 built (A189), on the title with his picks (A190, *"B with ink seams"*) — ✅ played and MERGED INTO `main` (A191, `745aee8`, *"merge it"*), pushed (A192).** Specced and part 1 mocked A179.
 > ⏭️ **A229: `specs/title-snapshot.md` makes the newest village's own picture the title's background and these four seasons its

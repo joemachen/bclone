@@ -34,8 +34,7 @@ public partial class Main
     }
 
     /// <summary>
-    /// ⭐ The <c>oak look:</c> line's sixth pass. In the parchment: the chips flat, the queue its 540, no tabs to size, the alert's head
-    /// not a grip — as they were. Worn in the oak: every chip as wide as its word and its even room (a CheckBox keeps room for the widest of its eight icons: all are blanked); the clock's
+    /// ⭐ The <c>oak look:</c> line's sixth pass: every chip as wide as its word and its even room (a CheckBox keeps room for the widest of its eight icons: all are blanked); the clock's
     /// ring ending in its slot, the row's air before the pause, the five squares one width; each alert's head a grip, its letter B's and level with its words; the two windows
     /// one height, a corner's drag moving both and stopping at four rows, the corners found and the middle not; the queue as wide as the
     /// log and wanting no more. Put back as it was.
@@ -43,16 +42,6 @@ public partial class Main
     private string TheOakPassSixStands(List<string> faults)
     {
         List<CheckBox> chips = TheLogsChips();
-        if (!UiLook.TopBoards)
-        {
-            if (chips.Count == 0 || chips.Any(c => !c.Flat) || _oakTabs.Count != 0 || _oakAlerts.Count != 0)
-            {
-                faults.Add($"in the parchment the sixth pass touched something: {chips.Count} chips, {chips.Count(c => !c.Flat)} dressed; {_oakTabs.Count} tab rows; {_oakAlerts.Count} alerts dressed");
-            }
-
-            return "the sixth pass the oak's alone";
-        }
-
         var said = new List<string>();
 
         // ---- the chips: each its word and its even room, the word from its left ----
@@ -96,7 +85,7 @@ public partial class Main
         }
         else
         {
-            faults.Add("worn in the oak, no boards to read the clock on");
+            faults.Add("no boards to read the clock on");
         }
 
         // ---- each alert's head a grip ----
@@ -161,7 +150,7 @@ public partial class Main
         }
         else
         {
-            faults.Add("worn in the oak, People and Professions have no tabs to size");
+            faults.Add("People and Professions have no tabs to size");
         }
 
         // ---- the build queue as wide as the log, and wanting no more ----

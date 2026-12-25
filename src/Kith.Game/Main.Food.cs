@@ -201,11 +201,7 @@ public partial class Main
     /// </summary>
     private string TheAmountsAreInLiningFigures()
     {
-        if (UiLook.ReadingFace is not Font cardo)
-        {
-            return "[widths] numerals: ✅ slate — no reading face, every label keeps its face";
-        }
-
+        Font cardo = UiLook.ReadingFace;
         var faults = new List<string>();
         int checkedCount = 0;
         void Want(Control control, bool cardoWanted, string what)

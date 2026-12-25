@@ -811,40 +811,65 @@ public partial class Main
         ApplySettings(read);
         Compare("on screen", posed, CaptureSettings(), faults);
 
-        // ---- places, on both sides, read back off the screen ----
+        // ---- places, on both sides, read back off the screen: with Professions shown, then with People in its place, for the two are
+        // one window with tabs (A581) and only one of them is on the screen at a time ----
         ApplySettings(founding);
-        var placed = new Dictionary<string, WindowPrefs>(founding.Windows, StringComparer.Ordinal);
-        var onScreen = _titled.Where(t => t.Panel.Visible && t.Panel.Size.Y > 0f).ToList();
-        for (int i = 0; i < onScreen.Count; i++)
+        var tried = new SortedSet<string>(StringComparer.Ordinal);
+        ShellWindow work = WindowOf(_professionsPanel)!, people = WindowOf(_rosterPanel)!;
+        bool workWas = work.Wanted, peopleWas = people.Wanted;
+        foreach (bool showPeople in new[] { false, true })
         {
-            TitledPanel titled = onScreen[i];
-            var place = new WindowPlace(titled.Right ? PlayerSettings.RightSide : PlayerSettings.LeftSide, 40 + (i * 10), 120 + (i * 20));
-            placed[titled.Title] = placed.TryGetValue(titled.Title, out WindowPrefs? was)
-                ? was with { Place = place }
-                : new WindowPrefs(null, null, place);
+            SetShown(people, showPeople);
+            SetShown(work, !showPeople);
+            PlaceAndReadBack();
         }
 
-        // ⚠️ At 90, not 100: at 100 a drawn width WAS the laid-out width, and a place that forgot the
-        // scale would come back right anyway. Measured: that mutant scored zero at 100. (Since A213 100 draws at 0.75 and
-        // 133⅓ would be the blind one — off the dial's steps, so no pose can land on it.)
-        PlayerSettings places = founding with { UiScalePercent = 90, Windows = placed };
-        ApplySettings(places);
-        PlaceWhatThePlayerPlaced();
-        Compare("placed", places, CaptureSettings(), faults);
-
-        foreach (TitledPanel titled in onScreen)
+        SetShown(people, peopleWas);
+        SetShown(work, workWas);
+        string[] mustBeTried = { "People", "Professions", "Village log" };
+        if (mustBeTried.Where(t => !tried.Contains(t)).ToList() is { Count: > 0 } untried)
         {
-            WindowPlace wanted = places.Windows[titled.Title].Place!;
-            WindowPlace drawn = PlaceOf(titled);
-            if (drawn.Side != wanted.Side || Math.Abs(drawn.X - wanted.X) > 1 || Math.Abs(drawn.Y - wanted.Y) > 1)
+            faults.Add($"{string.Join(", ", untried)} never placed: only {string.Join(", ", tried)} on screen");
+        }
+
+        void PlaceAndReadBack()
+        {
+            PlayerSettings asShown = CaptureSettings();
+            var placed = new Dictionary<string, WindowPrefs>(asShown.Windows, StringComparer.Ordinal);
+            var onScreen = _titled.Where(t => t.Panel.Visible && t.Panel.Size.Y > 0f).ToList();
+            for (int i = 0; i < onScreen.Count; i++)
             {
-                faults.Add($"{titled.Title} was put at {wanted} and is drawn at {drawn}");
+                TitledPanel titled = onScreen[i];
+                var place = new WindowPlace(titled.Right ? PlayerSettings.RightSide : PlayerSettings.LeftSide, 40 + (i * 10), 120 + (i * 20));
+                placed[titled.Title] = placed.TryGetValue(titled.Title, out WindowPrefs? was)
+                    ? was with { Place = place }
+                    : new WindowPrefs(null, null, place);
             }
-        }
 
-        if (_placeWhenShown.Count > 0)
-        {
-            faults.Add($"{_placeWhenShown.Count} shown window(s) still waiting to be placed");
+            // ⚠️ At 90, not 100: at 100 a drawn width WAS the laid-out width, and a place that forgot the
+            // scale would come back right anyway. Measured: that mutant scored zero at 100. (Since A213 100 draws at 0.75 and
+            // 133⅓ would be the blind one — off the dial's steps, so no pose can land on it.)
+            PlayerSettings places = asShown with { UiScalePercent = 90, Windows = placed };
+            ApplySettings(places);
+            PlaceWhatThePlayerPlaced();
+            Compare("placed", places, CaptureSettings(), faults);
+
+            foreach (TitledPanel titled in onScreen)
+            {
+                WindowPlace wanted = places.Windows[titled.Title].Place!;
+                WindowPlace drawn = PlaceOf(titled);
+                if (drawn.Side != wanted.Side || Math.Abs(drawn.X - wanted.X) > 1 || Math.Abs(drawn.Y - wanted.Y) > 1)
+                {
+                    faults.Add($"{titled.Title} was put at {wanted} and is drawn at {drawn}");
+                }
+            }
+
+            if (_placeWhenShown.Count(p => p.Visible) is > 0 and int waiting)
+            {
+                faults.Add($"{waiting} shown window(s) still waiting to be placed");
+            }
+
+            tried.UnionWith(onScreen.Select(t => t.Title));
         }
 
         // ---- a renamed window keeps what its old title remembered (D815: Lore was Tree), and is written under the new ----
@@ -877,7 +902,7 @@ public partial class Main
 
         return faults.Count == 0
             ? $"[widths] settings: ✅ the player's file not read; {toggles.Count} toggles, {windows.Count} windows, the dial and "
-                + $"Routes and the roster's order through a file and back; {onScreen.Count} windows placed on both sides and drawn where they were put; "
+                + $"Routes and the roster's order through a file and back; {tried.Count} windows ({string.Join(", ", tried)}) placed on both sides and drawn where they were put; "
                 + $"{LoreTitle} reads what Tree remembered and is written as {LoreTitle}"
             : $"[widths] settings: ⛔ {string.Join("; ", faults)}";
 

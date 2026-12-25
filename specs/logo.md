@@ -1,5 +1,7 @@
 # Kith's seal — the logo and the app icon
 
+> ⭐ **Since A628 the oak is the only look:** where this names `ParchmentLook.cs`, read `OakLook.Base.cs` (the styles) and `Inks.cs` (the inks); there is no slate behind it, and no `KITH_LOOK`.
+
 **Status (A222, 2026-11-23): ✅ in the game on `art` — Joe took all three calls as recommended (*"Yes, as recommended"*);
 ✅ the icon seen in his title bar. **A223: the seal on the title too** (§7, Joe: *"A, above the name"*). **A224: the red primary button in wax** (§8, *"Yes, build it"*). ✅ Seen and approved (A225, *"Looks right"*); ✅ merged into `main` at his word (A226, `ed8fb89`), pushed (A227).** ⛔ **A242: the wax button is gone** (§9, *"i kind of hate the button after sitting with it for a while"*, then *"A, red words"*, *"Yes, build both"*) — on `art`, ✅ seen and approved (A243, *"Looks right"*), merged into `main` and pushed (A244, `8b066f6`). The seal and the icon stand. Claimed A220, painted A221.
 

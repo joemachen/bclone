@@ -1,5 +1,8 @@
 # UI image assets — the spec sheet
 
+> ⭐ **Since A628 the oak is the only look:** where this names `ParchmentLook.cs`, read `OakLook.Base.cs` (the styles) and `Inks.cs` (the inks); there is no slate behind it, and no `KITH_LOOK`.
+> **Deleted with the parchment:** `chrome/sheet`, `sheet-selected`, `sheet-large`; `controls/underline-lapis`, `scroll-grabber`, `scroll-grabber-hover`, `scroll-grabber-held`.
+
 > **Status: ✍️ written on `art` (A98, 2026-11-15) at Joe's ask (*"write up a spec sheet for the whole list"*); NOTHING
 > PAINTED OR BUILT.** **A99: the list, sizes, margins, format, naming, paths, legibility rules and states are settled and
 > followed exactly; the LOOK (§1.4's palette, the scroll forms in §2's descriptions) is reopened — any row a new look makes

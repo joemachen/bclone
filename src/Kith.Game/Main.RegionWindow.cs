@@ -58,7 +58,7 @@ public partial class Main
         }
 
         var panel = new PanelContainer { MouseFilter = MouseFilterEnum.Stop, Visible = false, CustomMinimumSize = new Vector2(RegionWindowWidth, 0) };
-        panel.AddThemeStyleboxOverride("panel", CardSkin(true));
+        panel.AddThemeStyleboxOverride("panel", PanelSkin());
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 6);
         panel.AddChild(column);
@@ -76,6 +76,7 @@ public partial class Main
         head.AddChild(title);
         var close = new Button { Text = "✕", Flat = true, TooltipText = "Close this window" }; // the Menu's windows' words (D1290)
         head.AddChild(close);
+        UiLook.WindowHead(head, grip, title, close);
         column.AddChild(head);
 
         // ⚠️ Every wrapped label gets the width it wraps at — the post's window stood 641 tall without (D597).

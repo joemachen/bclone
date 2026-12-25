@@ -17,18 +17,17 @@ public partial class Main
         return ((tall - (face.GetAscent(size) + face.GetDescent(size))) / 2f) + face.GetAscent(size) - (0.34f * size);
     }
 
-    private string TheOakPassNineStands(Theme parchment, Theme oak, System.Collections.Generic.List<string> faults)
+    private string TheOakPassNineStands(Theme oak, System.Collections.Generic.List<string> faults)
     {
         string t = UiLook.Type;
 
-        // ---- the − and +: no skin, the square's room in all, every state's ink read on the window's paper; none in the parchment ----
+        // ---- the − and +: no skin, the square's room in all, every state's ink read on the window's paper ----
         StyleBox Of(string state, string variation) => oak.GetStylebox(state, variation);
         static Vector2 Room(StyleBox b) => new(b.GetMargin(Side.Left) + b.GetMargin(Side.Right), b.GetMargin(Side.Top) + b.GetMargin(Side.Bottom));
         string[] states = { "normal", "hover", "pressed", "hover_pressed", "disabled" };
-        if (parchment.HasStylebox("normal", OakLook.StepperVariation)
-            || states.Any(s => Of(s, OakLook.StepperVariation) is not StyleBoxEmpty || !Room(Of(s, OakLook.StepperVariation)).IsEqualApprox(Room(Of(s, OakLook.SquareVariation)))))
+        if (states.Any(s => Of(s, OakLook.StepperVariation) is not StyleBoxEmpty || !Room(Of(s, OakLook.StepperVariation)).IsEqualApprox(Room(Of(s, OakLook.SquareVariation)))))
         {
-            faults.Add("a − or + has a skin, or not the square's room to click, or the parchment has one");
+            faults.Add("a − or + has a skin, or not the square's room to click");
         }
 
         double read = double.MaxValue, off = double.MaxValue;
@@ -73,11 +72,6 @@ public partial class Main
         if (foot < 8f || foot > 12f || alike < 0.88f || warm > 0.08f || light is < 0.15f or > 0.45f)
         {
             faults.Add($"the build bar's crest is {alike:P0} the sign's shape, {warm:F2} warmer than grey, {light:F2} light, its foot {foot:F1} px down on the tray (want its shape, in iron: under 0.08 and 0.15 to 0.45; 8 to 12, the top rail)");
-        }
-
-        if (!UiLook.IsOak)
-        {
-            return $"the − and + on the paper {read:F1}:1, {off:F1}:1 off; the speeds' words 3 px up; the bar's crest {alike:P0} the sign's shape, in iron";
         }
 
         // ---- worn: the steppers, every one ----

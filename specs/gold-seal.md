@@ -1,5 +1,7 @@
 # The gold seal for new items (A255)
 
+> ⭐ **Since A628 the oak is the only look:** where this names `ParchmentLook.cs`, read `OakLook.Base.cs` (the styles) and `Inks.cs` (the inks); there is no slate behind it, and no `KITH_LOOK`.
+
 > ⚠️ **Joe played it and it does not read (2026-11-26): *"Gold badge on new items doesnt read. make it red badge instead. or use the red underline that is used on main menu"*. Its replacement is `specs/new-mark-red.md`: the title menu's red stroke and the word in red, built (A272); `gold-seal.png` deleted.** The record below stands as it was built.
 
 > **Status: ✅ BUILT (A257, 2026-11-25) on `art`, UNPLAYED — Joe looks before it merges.** His five calls (§6): *"All as recommended"*. Art lane (CLAUDE.md *Two tracks*),

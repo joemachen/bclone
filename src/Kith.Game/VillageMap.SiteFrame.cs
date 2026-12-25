@@ -397,8 +397,6 @@ public partial class VillageMap
             held = (signature, RoofRuns(SiteFrameDrawing(look, at, wide, deep, facing, colour, door, doorAt, workplace.Id, step / 100f, workplace.Tile), _pixelsPerTile), 0UL);
         }
 
-        ForgetTheBuildingFadesIfTheWorldChanged();
-        _siteStoodOn[workplace.Tile] = workplace.Id;
         _siteFrames[workplace.Id] = held with { LastSeen = Engine.GetProcessFrames() };
         DrawSiteFrameRuns(held.Runs, alpha);
         return true;

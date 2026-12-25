@@ -1,5 +1,7 @@
 # Spec: The new-game screen — choose a valley before you found a village
 
+> ⭐ **Since A628 the oak is the only look:** where this names `ParchmentLook.cs`, read `OakLook.Base.cs` (the styles) and `Inks.cs` (the inks); there is no slate behind it, and no `KITH_LOOK`.
+
 **Decisions:** D344 (Joe's ambition: *a new-game screen with a preview and a re-roll*; *"a hard roll
 is legitimate"*), D353 (the shell's order: error boundary → per-stage seeds → **the new-game screen**
 → settings persistence → save/load → title and pause), D473 (per-stage seeds: a new stage appends an

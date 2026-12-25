@@ -8,8 +8,8 @@ namespace Kith.Game;
 public partial class Main
 {
     /// <summary>
-    /// ⭐ <c>goods words:</c> — a pointer put on a cell's icon, its number and its badge gets the good's whole words, in the look worn
-    /// (run once in each: <c>KITH_LOOK=oak</c>), and the food's likewise; every row of <c>more ▾</c> says its good's. The pointer lands as
+    /// ⭐ <c>goods words:</c> — a pointer put on a cell's icon, its number and its badge gets the good's whole words,
+    /// and the food's likewise; every row of <c>more ▾</c> says its good's. The pointer lands as
     /// the engine lands it — the topmost control under the point that is not Ignore — and what it lands on is asked up its parents, a
     /// Stop ending it. ⚠️ A synthetic motion through the viewport hovers nothing headless, so the landing is worked out here.
     /// </summary>
@@ -88,10 +88,9 @@ public partial class Main
         _morePopup.Visible = open;
         world.SetStockLimit(Goods.Logs, was);
         Refresh();
-        string look = UiLook.TopBoards ? "oak" : "parchment";
         return faults.Count == 0 && asked >= 7 && rows > 0
-            ? $"[widths] goods words ({look}): ✅ the pointer on {asked} icons, numbers and badges gets its good's whole words, the food's too; {rows} rows under more ▾ say theirs"
-            : $"[widths] goods words ({look}): ⛔ {asked} asked, {rows} rows; {string.Join("; ", faults.Take(8))}";
+            ? $"[widths] goods words: ✅ the pointer on {asked} icons, numbers and badges gets its good's whole words, the food's too; {rows} rows under more ▾ say theirs"
+            : $"[widths] goods words: ⛔ {asked} asked, {rows} rows; {string.Join("; ", faults.Take(8))}";
 
         static Control? Landed(Control under, Vector2 at)
         {

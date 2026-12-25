@@ -309,10 +309,12 @@ public partial class VillageMap
     /// <summary>
     /// ⭐ Draws a finished building painted, if the tick is on — <b>false means "draw it as before"</b>, and the caller does.
     /// <paramref name="wide"/> and <paramref name="deep"/> are the drawn size in tiles (already × 0.8, or the kind's share).
+    /// ⚠️ <paramref name="seed"/> lays it out and <paramref name="id"/> is whose it is, what it is doing now asked by it: two numbers since
+    /// a building is laid out by its site's (A630); a caller with one gives the one.
     /// </summary>
     private bool DrawPaintedBuilding(
         RoofLook? look, Vector2 centre, float wide, float deep, ushort facing, Color colour, Condition worn, Door? door, int seed, float alpha = 1f,
-        YardState yard = default, Func<Vector2, Vector2[]>? homeYard = null, bool burning = false, GridPos? ground = null)
+        YardState yard = default, Func<Vector2, Vector2[]>? homeYard = null, bool burning = false, GridPos? ground = null, int? id = null)
     {
         if (!PaintsBuildings || look is not RoofLook roof)
         {
@@ -323,6 +325,7 @@ public partial class VillageMap
         Vector2 at = RoofRounded(((centre - (Size / 2f)) / _pixelsPerTile) + _centreTile);
         Vector2 doorAt = door is Door d ? RoofRounded(new Vector2(d.Tile.X, d.Tile.Y)) : at;
         ulong frame = Engine.GetProcessFrames();
+        int whose = id ?? seed;
         ForgetGoneRoofs(frame);
 
         // ⭐ A385: a building a fire touched (`fire-art.md`) — its light on the ground and its char under the roof, the roof drawn
@@ -346,15 +349,15 @@ public partial class VillageMap
         held.LastSeen = frame;
         if (roof.Form == RoofForm.Mill)
         {
-            // ⭐ The sails turn in the wind, and faster while the mill is worked (A145, A530): its seed is its workplace's id.
-            TurnTheSails(held, _millsWorked.Contains(seed));
+            // ⭐ The sails turn in the wind, and faster while the mill is worked (A145, A530).
+            TurnTheSails(held, _millsWorked.Contains(whose));
         }
 
         bool chapel = roof.Form is RoofForm.Chapel or RoofForm.Church;
         if (chapel && !fallenIn)
         {
-            // ⭐ The bell swings while it calls to a service or tolls for a burial (A493): its seed is its workplace's id.
-            SwingTheBell(held, seed);
+            // ⭐ The bell swings while it calls to a service or tolls for a burial (A493).
+            SwingTheBell(held, whose);
         }
 
         // ⭐ A249: a lit building's light on the ground by night, under its eaves.
@@ -378,10 +381,10 @@ public partial class VillageMap
 
         // ⭐ A199: the tavern's lamplight while a drinker sits inside, the brewery's steam while it brews (their ids are workplaces').
         // ⭐ A249: and by night a home while one of the family is in, the forge and the oven while they burn.
-        DrawTheLamps(roof.Yard, held, seed, burning, alpha);
+        DrawTheLamps(roof.Yard, held, whose, burning, alpha);
         if (roof.Yard == YardKind.Brewery)
         {
-            DrawTheSteam(held, _coppersBrewing.Contains(seed), alpha);
+            DrawTheSteam(held, _coppersBrewing.Contains(whose), alpha);
         }
         else if (roof.Yard == YardKind.Tavern)
         {
@@ -391,6 +394,17 @@ public partial class VillageMap
 
         return true;
     }
+
+    /// <summary>⭐ A store that stands, painted: laid out by its site's number (<see cref="LaidOutBy"/>).</summary>
+    private bool DrawTheStorePainted(SimWorld world, StoreBuilding store, RoofLook? look, Vector2 centre, Color colour, Condition worn, YardState yard) =>
+        DrawPaintedBuilding(look, centre, store.ExtentWidth * 0.8f, store.ExtentHeight * 0.8f, store.Facing.Raw, colour, worn, world.DoorOf(store),
+            LaidOutBy(store.RaisedFromSiteId, store.Id), RaisedFadeIn(store, store.RaisedAtTick), yard: yard, ground: store.Position.ToTile(), id: store.Id);
+
+    /// <summary>⭐ A workplace that stands, painted: laid out by its site's number (<see cref="LaidOutBy"/>), and what it is doing asked by its own id.</summary>
+    private bool DrawTheWorkplacePainted(SimWorld world, Workplace workplace, RoofLook look, Vector2 centre, float share, Color colour, Condition worn, YardState yard) =>
+        DrawPaintedBuilding(look, centre, workplace.ExtentWidth * share, workplace.ExtentHeight * share, workplace.Facing.Raw, colour, worn, world.DoorOf(workplace),
+            LaidOutBy(workplace.RaisedFromSiteId, workplace.Id), RaisedFadeIn(workplace, workplace.RaisedAtTick), yard: yard, burning: FireLitAt(world, workplace),
+            ground: workplace.Tile, id: workplace.Id);
 
     // ------------------------------------------------------------------ kept between frames (CLAUDE.md: nothing derivable rebuilt per frame)
 

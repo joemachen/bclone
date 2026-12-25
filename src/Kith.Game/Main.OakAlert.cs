@@ -6,12 +6,12 @@ namespace Kith.Game;
 
 /// <remarks>
 /// ⭐ THE OAK'S ALERTS AND THE LOG'S LINES (<c>alternate-ui.md §2</c> rows 12–13, the build's step 4; Joe's calls 5 and 6, A576; his go,
-/// 2026-12-22: <i>"start step 4 in a new session"</i>). In the oak look both alerts — the banner that passes and the panel that waits —
+/// 2026-12-22: <i>"start step 4 in a new session"</i>). Both alerts — the banner that passes and the panel that waits —
 /// wear the broader frame, the seal by the answer, the initial, the picture of the place and the divider, their buttons plaques
 /// centred under it; the village log's lines stand on a thin rule with a bead at each day stamp.
 /// ⚠️ <b>The same panels, dressed, never rebuilt:</b> the title label keeps its words (drawn unseen, its face drawing them after the
 /// initial), the body, the marks, the answer's word and the <i>Tell me no more of this</i> box are the ones <c>ShowAnyMoment</c> sets;
-/// the log's markup is unchanged. Nothing here runs in a look without <c>alert_picture</c> or <c>log_rule</c>.
+/// the log's markup is unchanged.
 /// </remarks>
 public partial class Main
 {
@@ -35,47 +35,40 @@ public partial class Main
         public string Seal { get; set; } = "seal_tidings";
     }
 
-    /// <summary>The alerts as dressed — empty in the parchment, for the probe.</summary>
+    /// <summary>The alerts as dressed.</summary>
     private readonly List<OakAlertDress> _oakAlerts = new();
 
-    /// <summary>The log's rule as dressed — null in the parchment.</summary>
+    /// <summary>The log's rule as dressed.</summary>
     private OakLogRule? _oakLogRule;
 
     /// <summary>
-    /// The oak's alerts and the log's rule — nothing in a look without <c>alert_picture</c> (the alerts) or <c>log_rule</c> (the log).
-    /// Called once, after both alerts are built (<c>BuildThePassingPanel</c>), the log long before.
+    /// The alerts and the log's rule dressed. Called once, after both alerts are built (<c>BuildThePassingPanel</c>), the log long before.
     /// </summary>
     private void DressTheAlertsAndTheLog()
     {
-        if (UiLook.AlertPicture && UiLook.BoardPart("alert") is { } frame && UiLook.BoardPart("picture_frame") is { } pictureFrame
-            && UiLook.NamedIcon("initial") is { } gilt && UiLook.NamedIcon("divider") is { } divider
-            && new[] { "seal_tidings", "seal_warning", "seal_misfortune" }.All(s => UiLook.NamedIcon(s) is not null))
+        StyleBox frame = UiLook.Skin("alert"), pictureFrame = UiLook.Skin("picture_frame");
+        Texture2D gilt = UiLook.Mark("initial"), dividerPart = UiLook.Mark("divider");
+        Color letter = UiLook.Ink("initial_ink");
+        if (_passingPanel is not null)
         {
-            Color letter = UiLook.BoardColour("initial_ink", ParchmentLook.RubricInk);
-            if (_passingPanel is not null)
-            {
-                Button answer = _passingGood;
-                DressTheAlertPanel(_passingPanel, _passingTitle, frame, pictureFrame, gilt, divider, letter, answer.GetParent<Control>(), new[] { answer });
-            }
-
-            if (_momentPanel is not null && _seeTheTree is not null)
-            {
-                Button go = _momentPanel.FindChildren("*", nameof(Button), true, false).OfType<Button>().First(b => b != _seeTheTree);
-                DressTheAlertPanel(_momentPanel, _momentTitle, frame, pictureFrame, gilt, divider, letter, go, new[] { go, _seeTheTree });
-            }
+            Button answer = _passingGood;
+            DressTheAlertPanel(_passingPanel, _passingTitle, frame, pictureFrame, gilt, dividerPart, letter, answer.GetParent<Control>(), new[] { answer });
         }
 
-        if (UiLook.LogRule && UiLook.BoardPart("log_rule") is { } rule && UiLook.NamedIcon("log_bead") is { } bead)
+        if (_momentPanel is not null && _seeTheTree is not null)
         {
-            // The rule's room at the log's left: the words stand clear of it, as wide as they were less that room.
-            StyleBox inside = _villageLog.GetThemeStylebox("normal");
-            var roomier = (StyleBox)inside.Duplicate();
-            roomier.ContentMarginLeft = inside.GetMargin(Side.Left) + OakAlert.LogRoom;
-            _villageLog.AddThemeStyleboxOverride("normal", roomier);
-            _oakLogRule = new OakLogRule(_villageLog, rule, bead, LogSize);
-            _villageLog.AddChild(_oakLogRule);
-            AlignTheFilters();
+            Button go = _momentPanel.FindChildren("*", nameof(Button), true, false).OfType<Button>().First(b => b != _seeTheTree);
+            DressTheAlertPanel(_momentPanel, _momentTitle, frame, pictureFrame, gilt, dividerPart, letter, go, new[] { go, _seeTheTree });
         }
+
+        // The rule's room at the log's left: the words stand clear of it, as wide as they were less that room.
+        StyleBox inside = _villageLog.GetThemeStylebox("normal");
+        var roomier = (StyleBox)inside.Duplicate();
+        roomier.ContentMarginLeft = inside.GetMargin(Side.Left) + OakAlert.LogRoom;
+        _villageLog.AddThemeStyleboxOverride("normal", roomier);
+        _oakLogRule = new OakLogRule(_villageLog, UiLook.Skin("log_rule"), UiLook.Mark("log_bead"), LogSize);
+        _villageLog.AddChild(_oakLogRule);
+        AlignTheFilters();
 
         LetTheListsSize(); // the log, the queue, the stores and the buildings dragged to a height (A596)
     }
@@ -168,11 +161,7 @@ public partial class Main
         // ---- the seal on the frame's top, at its middle, half over it (the panel's own draw, after its skin) ----
         panel.Draw += () =>
         {
-            if (UiLook.NamedIcon(dress.Seal) is not { } seal)
-            {
-                return;
-            }
-
+            Texture2D seal = UiLook.Mark(dress.Seal);
             Vector2 size = seal.GetSize() * OakAlert.SealScale;
             panel.DrawTextureRect(seal, new Rect2((panel.Size.X - size.X) / 2f, OakAlert.SealDrop - (size.Y / 2f), size), false);
         };
@@ -190,8 +179,8 @@ public partial class Main
     }
 
     /// <summary>
-    /// An alert shown in the oak: the seal by its moment's tone, the picture of its place. Called by <c>ShowAnyMoment</c> as each moment
-    /// is put on its panel; nothing in the parchment.
+    /// An alert shown: the seal by its moment's tone, the picture of its place. Called by <c>ShowAnyMoment</c> as each moment
+    /// is put on its panel.
     /// </summary>
     private void DressTheAlert(PanelContainer? panel, Moment moment)
     {
@@ -213,43 +202,35 @@ public partial class Main
     private Vector2 PlaceOfTheAlert() => OakAlert.PlaceOf(_loop.World.TownHall?.Position, _loop.World.Map.FoundingSite);
 
     /// <summary>
-    /// ⭐ The <c>oak look:</c> line's step 4 (rows 12–13): the alert's and the log's parts are the oak's and the parchment has none, so
-    /// its alerts and log are today's; the parchment's inks read on the alert's paper where its words stand, the initial's rubric on
+    /// ⭐ The <c>oak look:</c> line's step 4 (rows 12–13): the alert's and the log's parts are its paintings; the inks read on the
+    /// alert's paper where its words stand, the initial's rubric on
     /// its gilt; the seals by the answer, verdigris, ochre and red, each its own; the title split at its first letter. Then as built:
-    /// in the parchment nothing dressed; worn in the oak (<c>KITH_LOOK=oak</c>), both alerts framed, each title after its initial
+    /// both alerts framed, each title after its initial
     /// (its words its own, drawn by its face), the picture first under the head and the divider over the plaques, centred; a moment
     /// of each tone wearing its seal, its initial and the picture of the town hall, or the founding site before it stands; and the log's rule in its room, a bead at
     /// each entry in view.
     /// </summary>
-    private string TheOakAlertStands(Theme parchment, Theme oak, List<string> faults)
+    private string TheOakAlertStands(Theme oak, List<string> faults)
     {
         string t = UiLook.Type;
         static string FileOf(Resource? r) => (r is PaintedPatch p ? p.Texture : r as Texture2D)?.ResourcePath.GetFile() ?? "nothing";
 
-        // ---- the parts: the oak's; none in the parchment ----
-        foreach (string constant in new[] { "alert_picture", "log_rule" })
-        {
-            if (parchment.HasConstant(constant, t) || oak.GetConstant(constant, t) != 1)
-            {
-                faults.Add($"{constant} is not 1 in the oak alone");
-            }
-        }
-
+        // ---- the parts, each its painting ----
         foreach (string role in new[] { "alert", "picture_frame", "log_rule" })
         {
             string o = oak.HasStylebox(role, t) ? FileOf(oak.GetStylebox(role, t)) : "nothing";
-            if (parchment.HasStylebox(role, t) || o != role + ".png")
+            if (o != role + ".png")
             {
-                faults.Add($"{role} is {o} in the oak, or the parchment has one");
+                faults.Add($"{role} is {o}");
             }
         }
 
         foreach (string icon in new[] { "seal_tidings", "seal_warning", "seal_misfortune", "initial", "divider", "log_bead" })
         {
             string o = oak.HasIcon(icon, t) ? FileOf(oak.GetIcon(icon, t)) : "nothing";
-            if (parchment.HasIcon(icon, t) || o != icon + ".png")
+            if (o != icon + ".png")
             {
-                faults.Add($"{icon} is {o} in the oak, or the parchment has one");
+                faults.Add($"{icon} is {o}");
             }
         }
 
@@ -267,7 +248,7 @@ public partial class Main
             foreach ((int x, int y) in new[] { (l, top), (w / 2, top), (r, top), (l, h / 2), (r, h / 2), (inL, b), (w / 2, b), (inR, b), (w / 3, h / 3), (2 * w / 3, 2 * h / 3) })
             {
                 Color paper = alert.GetPixel(Mathf.Clamp(x, 0, w - 1), Mathf.Clamp(y, 0, h - 1)) with { A = 1f };
-                foreach ((string _, Color colour) in ParchmentLook.Words)
+                foreach ((string _, Color colour) in Inks.Words)
                 {
                     paperWorst = System.Math.Min(paperWorst, OakRatio(colour, paper));
                 }
@@ -362,25 +343,10 @@ public partial class Main
 
         string inks = $"on the alert's paper the inks {paperWorst:F2}:1, the initial's rubric {giltWorst:F2}:1 on its gilt; the seals {hues}";
 
-        // ---- as built: nothing dressed in the parchment ----
-        bool Dressed(PanelContainer? panel, Label title) => panel is not null
-            && (panel.HasThemeStyleboxOverride("panel") || title.GetParent()?.Name == "OakAlertHead" || title.SelfModulate.A < 1f
-                || panel.FindChildren("Oak*", nameof(Control), true, false).Count != 0);
-
         StyleBox logInside = _villageLog.GetThemeStylebox("normal");
-        float parchmentLog = parchment.HasStylebox("normal", "RichTextLabel") ? parchment.GetStylebox("normal", "RichTextLabel").GetMargin(Side.Left) : 0f;
-        if (!UiLook.IsOak)
-        {
-            if (_oakAlerts.Count != 0 || Dressed(_passingPanel, _passingTitle) || Dressed(_momentPanel, _momentTitle) || _oakLogRule is not null
-                || _villageLog.GetChildren().OfType<OakLogRule>().Any() || !Mathf.IsEqualApprox(logInside.GetMargin(Side.Left), parchmentLog))
-            {
-                faults.Add($"in the parchment an alert or the log is dressed ({_oakAlerts.Count} alerts, the log's room {logInside.GetMargin(Side.Left):F0})");
-            }
+        float plainLog = oak.HasStylebox("normal", "RichTextLabel") ? oak.GetStylebox("normal", "RichTextLabel").GetMargin(Side.Left) : 0f;
 
-            return $"{inks}; no alert or log dressed in the parchment";
-        }
-
-        // ---- worn in the oak: both alerts framed, each title after its initial, the picture first, the divider over the plaques ----
+        // ---- as built: both alerts framed, each title after its initial, the picture first, the divider over the plaques ----
         if (_oakAlerts.Count != 2)
         {
             faults.Add($"{_oakAlerts.Count} alerts dressed, not 2");
@@ -460,10 +426,10 @@ public partial class Main
 
         // ---- the log's rule in its room at the left, a bead at each entry in view ----
         string log = "no log rule";
-        if (_oakLogRule is null || !Mathf.IsEqualApprox(logInside.GetMargin(Side.Left), parchmentLog + OakAlert.LogRoom)
+        if (_oakLogRule is null || !Mathf.IsEqualApprox(logInside.GetMargin(Side.Left), plainLog + OakAlert.LogRoom)
             || OakAlert.RuleX + (Mathf.Max(OakAlert.RuleWidth, OakAlert.BeadSide) / 2f) > OakAlert.LogRoom || OakAlert.RuleX - (OakAlert.BeadSide / 2f) < 0f)
         {
-            faults.Add($"the log's rule is {(_oakLogRule is null ? "missing" : "there")}, its room {logInside.GetMargin(Side.Left) - parchmentLog:F0} more than the parchment's, the rule and beads {OakAlert.RuleX - (OakAlert.BeadSide / 2f):F0} to {OakAlert.RuleX + (Mathf.Max(OakAlert.RuleWidth, OakAlert.BeadSide) / 2f):F0} in it");
+            faults.Add($"the log's rule is {(_oakLogRule is null ? "missing" : "there")}, its room {logInside.GetMargin(Side.Left) - plainLog:F0} more than its words', the rule and beads {OakAlert.RuleX - (OakAlert.BeadSide / 2f):F0} to {OakAlert.RuleX + (Mathf.Max(OakAlert.RuleWidth, OakAlert.BeadSide) / 2f):F0} in it");
         }
         else
         {

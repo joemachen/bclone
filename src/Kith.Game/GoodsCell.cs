@@ -4,7 +4,7 @@ namespace Kith.Game;
 
 /// <summary>
 /// ⭐ A good's cell on the top board (<c>hud.md §6.3</c>, D1383): the whole of it answers the pointer — icon, number, word and badge —
-/// in both looks, for the oak's compacting moves the cell's children and leaves the cell.
+/// for the compacting moves the cell's children and leaves the cell.
 /// </summary>
 /// <remarks>⭐ <b>Its words are composed when the pointer asks, never per frame</b> (CLAUDE.md's rule): nobody reads a tooltip nobody is on.</remarks>
 public partial class GoodsCell : HBoxContainer

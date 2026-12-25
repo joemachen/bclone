@@ -3,32 +3,26 @@ using Godot;
 namespace Kith.Game;
 
 /// <remarks>
-/// ⭐ THE OAK'S BUILD BAR (<c>alternate-ui.md §2</c> row 10). Step 3 (A583) built it as a walnut tray of cream tiles; Joe's pass 6 put it
+/// ⭐ THE BUILD BAR (<c>alternate-ui.md §2</c> row 10). Step 3 (A583) built it as a walnut tray of cream tiles; Joe's pass 6 put it
 /// on watercolour paper (A591, his <i>"looks good! proceed"</i> to the mock): the paper in a walnut frame, its ends square with iron
 /// filigree, the crest on its top; each category and tool its painted icon on the paper and its word under it in ink capitals; held, a
 /// faint wash, the lapis ribbon beside the icon and the word in lapis; new, the rubric word and its stroke; the two dividers rules carved in it.
 /// ⚠️ <b>The same buttons, dressed, never rebuilt:</b> every button the bar's code makes, lights, marks new and opens a flyout from is
 /// the one it was, drawn unseen under its <see cref="OakBarFace"/> — so nothing in <c>Main.ToolBar.cs</c>, <c>RelightTheStrip</c> or
-/// <c>Main.NewMarks.cs</c> knows the look. The tray stands at the parchment's 110, so every flyout opens where it did.
+/// <c>Main.NewMarks.cs</c> knows the look. The tray stands at the bar's 110, so every flyout opens on it.
 /// </remarks>
 public partial class Main
 {
-    /// <summary>The bar's faces as dressed — empty in the parchment, for the probe.</summary>
+    /// <summary>The bar's faces as dressed.</summary>
     private readonly List<OakBarFace> _oakBarFaces = new();
 
     /// <summary>
-    /// The oak's paper tray on the build bar — nothing in a look without <c>bar_tiles</c>. Called once, after the bar is built
-    /// (<c>BuildControlPanel</c>).
+    /// The paper tray on the build bar. Called once, after the bar is built (<c>BuildControlPanel</c>).
     /// </summary>
     private void DressTheBuildBar()
     {
-        if (!UiLook.BarTiles || UiLook.BoardPart("tray") is not { } tray || UiLook.BoardPart("paper_rule") is not { } rule
-            || UiLook.NamedIcon("crest") is not { } crest || UiLook.NamedIcon("paper_held") is not { } hollow
-            || UiLook.NamedIcon("bar_ribbon") is not { } ribbon)
-        {
-            return;
-        }
-
+        StyleBox tray = UiLook.Skin("tray"), rule = UiLook.Skin("paper_rule");
+        Texture2D crest = UiLook.Mark("crest"), hollow = UiLook.Mark("paper_held"), ribbon = UiLook.Mark("bar_ribbon");
         _toolBarPanel.AddThemeStyleboxOverride("panel", tray);
         _toolBarRow.AddThemeConstantOverride("separation", OakTray.ButtonGap);
         _toolBarRow.CustomMinimumSize = new Vector2(0f, OakTray.RowHeight);
@@ -60,7 +54,7 @@ public partial class Main
     }
 
     /// <summary>One bar button on the paper: drawn unseen under its face, as wide as its word or its icon and ribbon, the row's height.</summary>
-    private void DressTheBarButton(Button button, Texture2D hollow, Texture2D ribbon, Font face, StyleBox? stroke)
+    private void DressTheBarButton(Button button, Texture2D hollow, Texture2D ribbon, Font face, StyleBox stroke)
     {
         button.ThemeTypeVariation = OakTray.ButtonVariation;
         button.SelfModulate = Colors.Transparent;
@@ -89,44 +83,39 @@ public partial class Main
     }
 
     /// <summary>
-    /// ⭐ The <c>oak look:</c> line's build bar (row 10; step 3, A583; on paper, A591): the tray's parts are the oak's and the parchment
-    /// has none, so its bar is today's; the tray stands at its painted height, the parchment's 110, its ends never stretched; the ink, the
+    /// ⭐ The <c>oak look:</c> line's build bar (row 10; step 3, A583; on paper, A591): the tray's parts are its paintings; the tray
+    /// stands at its painted height, 110, its ends never stretched; the ink, the
     /// held lapis and the new rubric read on the paper where the words stand, the lapis in the held hollow too. Then the bar as it stands:
-    /// in the parchment no face; worn in the oak (<c>KITH_LOOK=oak</c>), every button on the paper — drawn unseen under its face, its word
+    /// every button on the paper — drawn unseen under its face, its word
     /// and picture its own, its word in the heading face — the dividers rules, each flyout's button held and its word lapis while it is
     /// open, a new mark in the rubric, the hand's tool held; and every flyout opening on the tray's top, inside the window, at 1,280 and
     /// at Joe's 1,422.
     /// </summary>
-    private string TheOakTrayStands(Theme parchment, Theme oak, List<string> faults)
+    private string TheOakTrayStands(Theme oak, List<string> faults)
     {
         string t = UiLook.Type;
         static string FileOf(Resource? r) => (r is PaintedPatch p ? p.Texture : r as Texture2D)?.ResourcePath.GetFile() ?? "nothing";
 
-        // ---- the parts: the oak's; none in the parchment ----
-        if (parchment.HasConstant("bar_tiles", t) || oak.GetConstant("bar_tiles", t) != 1)
-        {
-            faults.Add("bar_tiles is not 1 in the oak alone");
-        }
-
+        // ---- the parts, each its painting ----
         foreach (string role in new[] { "tray", "paper_rule" })
         {
             string o = oak.HasStylebox(role, t) ? FileOf(oak.GetStylebox(role, t)) : "nothing";
-            if (parchment.HasStylebox(role, t) || o != role + ".png")
+            if (o != role + ".png")
             {
-                faults.Add($"{role} is {o} in the oak and {(parchment.HasStylebox(role, t) ? "something" : "nothing")} in the parchment");
+                faults.Add($"{role} is {o}");
             }
         }
 
         foreach (string icon in new[] { "crest", "paper_held", "bar_ribbon" })
         {
             string o = oak.HasIcon(icon, t) ? FileOf(oak.GetIcon(icon, t)) : "nothing";
-            if (parchment.HasIcon(icon, t) || o != icon + ".png")
+            if (o != icon + ".png")
             {
-                faults.Add($"{icon} is {o} in the oak, or the parchment has one");
+                faults.Add($"{icon} is {o}");
             }
         }
 
-        // ---- the tray at its painted height, the parchment's bar's own: its pointed ends never stretched ----
+        // ---- the tray at its painted height, the bar's own: its pointed ends never stretched ----
         float trayTall = 0f;
         if (oak.GetStylebox("tray", t) is PaintedPatch trayPatch && trayPatch.Texture is { } trayTexture)
         {
@@ -183,21 +172,8 @@ public partial class Main
 
         string inks = $"the tray {trayTall:F0} tall as painted; on its paper the ink {ink:F2}:1, the held lapis {lapis:F2}:1 (in its hollow {hollowed:F2}:1), the new rubric {red:F2}:1";
 
-        // ---- the bar as it stands: no face in the parchment ----
+        // ---- the bar as it stands: every button on the paper, its word in the heading face; the dividers rules ----
         var buttons = _toolBarRow.GetChildren().OfType<Button>().ToList();
-        if (!UiLook.IsOak)
-        {
-            if (_oakBarFaces.Count != 0 || _toolBarPanel.FindChildren("OakBarFace", nameof(Control), true, false).Count != 0
-                || buttons.Any(b => b.SelfModulate.A < 1f || b.ThemeTypeVariation == OakTray.ButtonVariation)
-                || FileOf(_toolBarPanel.GetThemeStylebox("panel")) != "band.png")
-            {
-                faults.Add($"in the parchment the bar is dressed ({_oakBarFaces.Count} faces, its skin {FileOf(_toolBarPanel.GetThemeStylebox("panel"))})");
-            }
-
-            return $"{inks}; no face on the parchment's bar";
-        }
-
-        // ---- worn in the oak: every button on the paper, its word in the heading face; the dividers rules ----
         Font heading = oak.GetFont("font", UiLook.HeaderLabel);
         foreach (Button button in buttons)
         {
@@ -222,7 +198,7 @@ public partial class Main
             faults.Add($"the bar's skin is {FileOf(_toolBarPanel.GetThemeStylebox("panel"))}, {grooves.Count} dividers, {_toolBarPanel.GetCombinedMinimumSize().Y:F0} tall");
         }
 
-        // ---- held, new and in hand, each said in the oak's words ----
+        // ---- held, new and in hand, each said in its own words ----
         float trayShare = 0f;
         using (PoseEveryCategoryEarned())
         {
