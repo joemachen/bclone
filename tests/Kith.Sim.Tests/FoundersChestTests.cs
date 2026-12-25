@@ -103,57 +103,249 @@ public sealed class FoundersChestTests
         Assert.Contains(VillagerState.TendingTheSick, seen); // a cold start's homes are the cart, so the walk may be none
     }
 
-    /// <summary>⭐ The hut's moment (call 16): the chest down to two, once fever has come — or she is dead. Never before the first fever.</summary>
+    /// <summary>⭐ The hut's moment (call 16): the chest down to two, once fever has come. Low is not gone: never before the first fever.</summary>
     [Theory]
-    [InlineData(3, true, true, false)]
-    [InlineData(2, true, true, true)]
-    [InlineData(2, false, true, false)]
-    [InlineData(9, true, false, true)]
-    public void TheHutIsLearnedWhenTheChestRunsLow(int left, bool feverCome, bool healerAlive, bool learned)
+    [InlineData(3, true, false)]
+    [InlineData(2, true, true)]
+    [InlineData(2, false, false)]
+    [InlineData(1, false, false)]
+    public void TheHutIsLearnedWhenTheChestRunsLow(int left, bool feverCome, bool learned)
     {
         SimWorld world = ColdStart().World;
         At(world, 3);
         world.TheCart!.Store.TryTake(Goods.Remedy, 10 - left);
         world.FirstFeverTick = feverCome ? world.Tick : null;
-        if (!healerAlive)
-        {
-            MortalitySystem.Kill(world, world.TheFoundersHealer!, CauseOfDeath.Cold, "test");
-        }
-
         Assert.Equal(world.TheChestWillDo, world.WhyNotYet(BuildingKind.HerbalistsHut));
         world.CheckTheFoundersChest();
         Assert.Equal(learned, world.FirstIllnessTick is not null);
-        Assert.Equal(learned ? 1 : 0, world.Moments.Count(m => m.Title == "The founders' remedies"));
+        Assert.Equal(learned ? 1 : 0, Told(world).Length);
     }
 
-    /// <summary>
-    /// ⭐ The chest gone with the pulled-down cart (D1381, Joe's Hollowmere: the cart down in Year 10, the first fever in Year 25) — the
-    /// bar no longer says the chest will do, and the hut's moment says the remedies went with the cart, not that they are nearly gone.
-    /// </summary>
+    /// <summary>The hut's moment, as it was told.</summary>
+    private static string[] Told(SimWorld world) =>
+        world.Moments.Where(m => m.Title == "The founders' remedies").Select(m => m.Body).ToArray();
+
+    // ---------------------------------------------------------------
+    //  ⭐ The chest gone teaches the hut (D1384) — Joe, asked "Let the herbalist's hut be built once the founders' medicine is
+    //  gone?": "Yes, do that". However it goes, that moment, fever or no fever; and told once.
+    // ---------------------------------------------------------------
+
+    /// <summary>⭐ The cart pulled down with the chest in it: the hut can be built at once, before any fever, and one message says both.</summary>
+    [Fact]
+    public void TheChestGoneWithItsCartTeachesTheHutAtOnce()
+    {
+        var sink = new InMemoryLogSink();
+        SimWorld world = SimFactory.CreatePhase0(ShippedConfig.Load(), sink).World;
+        At(world, 3);
+        Assert.False(world.IsUnlocked(BuildingKind.HerbalistsHut));
+        Assert.True(world.MarkDemolition(OnlyTheChest(world).Tile).Allowed);
+
+        Assert.Null(world.FirstFeverTick);
+        Assert.True(world.IsUnlocked(BuildingKind.HerbalistsHut));
+        Assert.Equal(world.Tick, world.FirstIllnessTick);
+        Assert.Equal(
+            "The cart was pulled down, and the founders' chest went with it — 10 remedies. Someone will have to gather herbs to make more "
+                + "— a herbalist's hut can be built now.",
+            Assert.Single(Told(world)));
+        Assert.Single(sink.Entries, e => e.Message.Contains("founders' chest", StringComparison.Ordinal));
+
+        ADay(world);
+        Assert.Single(Told(world));
+    }
+
+    /// <summary>The hut known already, the cart coming down says only what went with it.</summary>
+    [Fact]
+    public void TheCartDownAfterTheHutIsKnownTeachesNothing()
+    {
+        var sink = new InMemoryLogSink();
+        SimWorld world = SimFactory.CreatePhase0(ShippedConfig.Load(), sink).World;
+        world.FirstIllnessTick = 0;
+        Assert.True(world.MarkDemolition(OnlyTheChest(world).Tile).Allowed);
+        Assert.Empty(Told(world));
+        Assert.Equal(0UL, world.FirstIllnessTick);
+        string said = Assert.Single(sink.Entries, e => e.Message.Contains("founders' chest", StringComparison.Ordinal)).Message;
+        Assert.Contains("went with it — 10 remedies. ", said, StringComparison.Ordinal);
+        Assert.DoesNotContain("hut", said, StringComparison.Ordinal);
+    }
+
+    /// <summary>⭐ The founder who knows herbs dead, or gone from the valley: the same moment, told so.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void AChestThatWentWithTheCartIsNotSaidToBeRunningLow(bool healerAlive)
+    public void TheHealerGoneTeachesTheHutAtOnce(bool dies)
     {
         SimWorld world = ColdStart().World;
         At(world, 3);
-        Assert.True(world.MarkDemolition(OnlyTheChest(world).Tile).Allowed);
-        Assert.Null(world.TheCart);
-        if (!healerAlive)
+        Villager healer = world.TheFoundersHealer!;
+        if (dies)
         {
-            MortalitySystem.Kill(world, world.TheFoundersHealer!, CauseOfDeath.Cold, "test");
+            MortalitySystem.Kill(world, healer, CauseOfDeath.Cold, "test");
+        }
+        else
+        {
+            world.LetThemGo(new[] { healer }, Array.Empty<Villager>());
         }
 
-        Assert.Equal(
-            "The founders' chest went with their cart — the herbs will be learned when fever first comes.",
-            world.WhyNotYet(BuildingKind.HerbalistsHut));
-
-        world.FirstFeverTick = world.Tick;
-        world.CheckTheFoundersChest();
+        Assert.Null(world.FirstFeverTick);
         Assert.True(world.IsUnlocked(BuildingKind.HerbalistsHut));
         Assert.Equal(
-            "The founders' remedies went with their cart. Someone will have to gather herbs to make more — a herbalist's hut can be built now.",
-            Assert.Single(world.Moments, m => m.Title == "The founders' remedies").Body);
+            "Nobody is left who knows the herbs the founders brought. Someone will have to learn them — a herbalist's hut can be built now.",
+            Assert.Single(Told(world)));
+    }
+
+    /// <summary>Anybody else's death teaches nothing: the chest and its healer are still there.</summary>
+    [Fact]
+    public void AnotherDeathTeachesNothing()
+    {
+        SimWorld world = ColdStart().World;
+        At(world, 3);
+        MortalitySystem.Kill(world, Living(world).First(v => v.Id != world.FoundersHealerId), CauseOfDeath.Cold, "test");
+        Assert.False(world.IsUnlocked(BuildingKind.HerbalistsHut));
+        Assert.Empty(Told(world));
+    }
+
+    /// <summary>⭐ The last remedy taken teaches the hut the moment it leaves the chest, whoever takes it, and says it is used.</summary>
+    [Theory]
+    [InlineData("her own fever")]
+    [InlineData("her visit")]
+    [InlineData("a housemate")]
+    public void TheLastRemedyUsedTeachesTheHut(string taker)
+    {
+        // `founders_remedies_low` 0 and the day's check never reached with the chest low: only the taking itself can teach it.
+        SimLoop loop = ColdStart(c => Quiet(c) with { FeverDays = 40, FoundersRemediesLow = 0 });
+        SimWorld world = loop.World;
+        At(world, 3);
+        world.TheCart!.Store.TryTake(Goods.Remedy, taker == "a housemate" ? 8 : 9);
+        Villager healer = world.TheFoundersHealer!;
+        if (taker == "her visit")
+        {
+            Villager ada = Living(world).First(v => v.HouseholdId != healer.HouseholdId);
+            foreach (Villager housemate in Living(world).Where(v => v.HouseholdId == ada.HouseholdId && v.Id != ada.Id))
+            {
+                housemate.SickDays = 60;
+            }
+
+            world.GiveAFever(ada);
+        }
+        else
+        {
+            world.GiveAFever(healer);
+            world.DoseTheirOwnFever(healer);
+            if (taker == "a housemate")
+            {
+                world.GiveAFever(Living(world).First(v => v.HouseholdId != healer.HouseholdId));
+            }
+        }
+
+        for (int t = 0; t < world.Config.TicksPerDay * 12 && world.FoundersRemedies > 0; t++)
+        {
+            Assert.Empty(Told(world));
+            loop.StepOnce();
+        }
+
+        Assert.Equal(0, world.FoundersRemedies);
+        Assert.True(world.IsUnlocked(BuildingKind.HerbalistsHut));
+        Assert.Equal(
+            "The founders' remedies are all used. Someone will have to gather herbs to make more — a herbalist's hut can be built now.",
+            Assert.Single(Told(world)));
+    }
+
+    /// <summary>
+    /// ⭐ The autumn warning waits until the hut can be built (Joe's Hollowmere: <i>"why does the game tell me about a herbalist when i
+    /// cant build one yet?"</i>): a village with its chest is not warned, though fever may kill; the chest gone, it is.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TheAutumnWarningWaitsUntilTheHutCanBeBuilt(bool chestGone)
+    {
+        SimWorld world = ColdStart(c => Quiet(c) with { FeverArrivesPeople = 4 }).World;
+        Living(world).First(v => v.Id != world.FoundersHealerId).LifeStage = LifeStage.Elder;
+        if (chestGone)
+        {
+            Assert.True(world.MarkDemolition(OnlyTheChest(world).Tile).Allowed);
+        }
+
+        At(world, 6); // the second autumn's turn, the year's grace behind it
+        Assert.True(world.FeverMayCome && world.FeverCanKill);
+        new HealthSystem().Execute(world);
+        string[] warned = world.Moments.Where(m => m.Title == "Fever comes with the winter").Select(m => m.Body).ToArray();
+        Assert.Equal(
+            chestGone ? new[] { "Fever comes with the winter. Here one is old; a herbalist could save some of them." } : Array.Empty<string>(),
+            warned);
+    }
+
+    /// <summary>⛔ When fever may kill is not moved by the hut coming sooner (the option Joe did not pick): the founding's grace still.</summary>
+    [Fact]
+    public void TheHutComingSoonerMovesNothingOfWhenFeverKills()
+    {
+        SimWorld world = ColdStart().World;
+        At(world, 7);
+        Assert.True(world.FeverCanKill);
+        Assert.True(world.MarkDemolition(OnlyTheChest(world).Tile).Allowed);
+        Assert.True(world.IsUnlocked(BuildingKind.HerbalistsHut));
+        Assert.True(world.FeverCanKill);
+        Assert.Equal(0UL, world.HerbsKnownSince);
+    }
+
+    /// <summary>
+    /// ⭐ A save from before this whose chest is gone already gets the hut as it loads, and is told; one with its chest gets nothing;
+    /// one that knows the hut keeps the day it learned it. And a second load says nothing more.
+    /// </summary>
+    [Theory]
+    [InlineData("cart gone", true)]
+    [InlineData("healer dead", true)]
+    [InlineData("chest there", false)]
+    public void AnOldSaveWithTheChestGoneLearnsTheHutAsItLoads(string pose, bool learned)
+    {
+        SimLoop loop = ColdStart();
+        At(loop.World, 5);
+        if (pose == "cart gone")
+        {
+            Assert.True(loop.World.MarkDemolition(OnlyTheChest(loop.World).Tile).Allowed);
+        }
+        else if (pose == "healer dead")
+        {
+            MortalitySystem.Kill(loop.World, loop.World.TheFoundersHealer!, CauseOfDeath.Cold, "test");
+        }
+
+        loop.World.FirstIllnessTick = null; // as a save before D1384 has it
+        loop.World.Moments.Clear();
+        SimLoop back = Reloaded(loop);
+        Assert.Equal(learned, back.World.IsUnlocked(BuildingKind.HerbalistsHut));
+        Assert.Equal(learned ? 1 : 0, Told(back.World).Length);
+        if (pose == "cart gone")
+        {
+            Assert.Equal(
+                "The founders' remedies went with their cart. Someone will have to gather herbs to make more — a herbalist's hut can be built now.",
+                Told(back.World)[0]);
+        }
+
+        SimLoop again = Reloaded(back);
+        Assert.Equal(Told(back.World).Length, Told(again.World).Length);
+        Assert.Equal(StateHash.Compute(back.World), StateHash.Compute(again.World));
+
+        back.World.FirstIllnessTick = 3;
+        Assert.Equal(3UL, Reloaded(back).World.FirstIllnessTick);
+    }
+
+    private static SimLoop Reloaded(SimLoop loop) =>
+        SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(SaveGame.Capture(loop, "test", "now", "test")))!.AsObject(), loop.World.Config);
+
+    /// <summary>The healer the last to die: the hut is learned for whoever comes next, and no banner stops an empty valley.</summary>
+    [Fact]
+    public void AnEmptyValleyIsNotStoppedForTheHerbs()
+    {
+        SimWorld world = ColdStart().World;
+        At(world, 3);
+        foreach (Villager v in Living(world).OrderBy(v => v.Id == world.FoundersHealerId ? 1 : 0))
+        {
+            MortalitySystem.Kill(world, v, CauseOfDeath.Cold, "test");
+        }
+
+        Assert.Equal(0, world.Population);
+        Assert.True(world.IsUnlocked(BuildingKind.HerbalistsHut));
+        Assert.False(Assert.Single(world.Moments, m => m.Title == "The founders' remedies").WaitsToBeDismissed);
     }
 
     /// <summary>⭐ The person's card names the tailor's shop only once the village can build one (D1381, the same fault found by the sweep).</summary>

@@ -479,6 +479,8 @@ against a number from an older commit.
   (worries, unsettled), ZZQ the fewest people out at a winter daybreak. `Tell` prints the chronicle and every life, `Draw` the village in
   letters, both of `ZZ_PICK`. ⚠️ The map's corner is `MinX`/`MinY`, not 0: the first run read half of each village and said there
   were no greens. Copy in, `-c Release --filter ZzEggs --logger "console;verbosity=detailed"`, delete.
+- `ZzChestGone.cs` — D1384's check, on a *copy* of his saves (`ZZ_SAVES`): a ZZC line a save — whether the load taught the herbalist's hut,
+  the buildings gained and lost by it, and two years on, whether it and a save of it are still the same village. Copy in, delete.
 - `ZzOrchardYears.cs` — D1381's measurements, on a *copy* of his saves (`ZZ_SAVES`, a folder a save). `Read`: a ZZR line a save, never
   stepped (tick, year, forage ever gathered, foragers, whether the orchard is known). `StepOn`: each save of `ZZ_SAVE_LIST` run on
   unattended to `ZZ_TO_YEAR`, a ZZT line a year. `Keep`: the newest save of each at `ZZ_FORAGE` instead of the shipped number, who keeps the

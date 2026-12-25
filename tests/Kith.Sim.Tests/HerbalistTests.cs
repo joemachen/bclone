@@ -718,6 +718,16 @@ public sealed class HerbalistTests
         Assert.Equal("Fever comes with the winter. Here two are run down and one is old; a herbalist could save some of them.", said);
     }
 
+    /// <summary>⭐ A village with no founders' chest waits the same (D1384): the hut unlearned, no warning names a herbalist it cannot have.</summary>
+    [Fact]
+    public void AVillageThatCannotBuildTheHutIsNotForetold()
+    {
+        SimWorld world = Founded().World;
+        world.Villagers.First(x => x.Alive).PlainSeasons = 12;
+        Assert.False(world.IsUnlocked(BuildingKind.HerbalistsHut));
+        Assert.Empty(Foretold(world));
+    }
+
     /// <summary>
     /// ⭐ A small, well-fed village with only an old one is not told (Joe's call 17(a), D962) — a big one is; and 0 tells every
     /// village with weak people, as D954 did. *(Since D1222, while fever cannot yet kill this winter: the grace is posed long.)*

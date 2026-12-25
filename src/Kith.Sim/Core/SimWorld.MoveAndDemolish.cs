@@ -733,13 +733,20 @@ public sealed partial class SimWorld
         // because `warehouse` was simply null and the logs went nowhere.
         string recovered = ReturnToStore(building.Tile, back);
 
-        // ⭐ The founders' chest goes with the cart (D1256), and says so — and, the herbs not learned yet, when they will be.
+        // ⭐ The founders' chest goes with the cart (D1256), and says so — and, the hut not learned yet, that it can be built now
+        // (D1384): one message, the hut's moment, in place of the line.
         int chest = building.Kind == StoreKind.Cart ? building.Store[Goods.Remedy] : 0;
         if (chest > 0)
         {
-            string herbs = FoundersHealerId != 0 && FirstIllnessTick is null ? " The herbs will be learned when fever first comes." : string.Empty;
-            Narrate($"{Capitalised(building.Name)} was pulled down, and the founders' chest went with it — {CountWord(chest)} "
-                + $"{(chest == 1 ? "remedy" : "remedies")}.{herbs} {Clock.SeasonAndYear()}.", LogCategory.Building);
+            string down = $"{Capitalised(building.Name)} was pulled down, and the founders' chest went with it — {CountWord(chest)} "
+                + $"{(chest == 1 ? "remedy" : "remedies")}.";
+            if (TheHerbsAreTheFounders)
+            {
+                TheChestMayBeGone(down);
+                return;
+            }
+
+            Narrate($"{down} {Clock.SeasonAndYear()}.", LogCategory.Building);
             return;
         }
 

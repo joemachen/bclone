@@ -9,7 +9,7 @@ namespace Kith.Sim.Core;
 /// complex at the beginning."* So: <b>fever comes from outside</b> — no fever starts until the village has held
 /// <c>fever_arrives_people</c> (15, D993); <b>the founders bring a chest of remedies</b> in their cart,
 /// and <b>one of them knows herbs</b> — she sits with the fevered from the chest; <b>the herbalist's hut is learned when the chest runs
-/// low</b>, not at the first illness; and <b>nothing of health is shown until the first fever</b>.
+/// low, or is gone</b> (D1384), not at the first illness; and <b>nothing of health is shown until the first fever</b>.
 /// </summary>
 public sealed partial class SimWorld
 {
@@ -95,41 +95,76 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// ⭐ The hut's moment, in a world founded with the chest (call 16): the chest down to `founders_remedies_low`, or the founder who
-    /// knows herbs dead with no hut standing — either once fever has come. Once, with its moment; `FirstIllnessTick` is the tick the
-    /// hut is learned, as before, so the infirmary's floor counts two years from it (call 18).
+    /// ⭐ The chest running low, in a world founded with it (call 16): down to `founders_remedies_low` once fever has come. Asked at a
+    /// day's end (<c>HealthSystem</c>).
     /// </summary>
     internal void CheckTheFoundersChest()
     {
-        if (FoundersHealerId == 0 || FirstIllnessTick is not null || FirstFeverTick is null || !Config.FeverOn)
+        if (FirstFeverTick is not null && FoundersRemedies is > 0 and int left && left <= Config.FoundersRemediesLow)
         {
-            return;
+            LearnTheHerbs("The founders' remedies are nearly gone." + SomeoneWillHaveToGather);
         }
+    }
 
-        bool low = FoundersRemedies <= Config.FoundersRemediesLow; // none with the cart gone, so the first fever teaches the hut
-        bool gone = TheFoundersHealer is null;
-        if (!low && !gone)
+    /// <summary>
+    /// ⭐ THE CHEST GONE (D1384; Joe, asked <i>"Let the herbalist's hut be built once the founders' medicine is gone?"</i>: <i>"Yes, do
+    /// that"</i>): used up, left with the cart, or nobody alive here who knows the herbs — the hut is learned that moment, fever or no
+    /// fever. Asked only where one of the three can happen — a remedy taken, a death, a departure, the cart pulled down — and as a
+    /// save from before it loads; never on a clock. So between ticks a chest that is gone has always taught the hut, and a loaded
+    /// village is the one that ran on.
+    /// </summary>
+    /// <param name="cartDown">The cart coming down this moment, said in the same message — the one the log would have had.</param>
+    internal void TheChestMayBeGone(string? cartDown = null)
+    {
+        if (TheCart is null)
+        {
+            LearnTheHerbs((cartDown ?? "The founders' remedies went with their cart.") + SomeoneWillHaveToGather);
+        }
+        else if (FoundersRemedies == 0)
+        {
+            LearnTheHerbs("The founders' remedies are all used." + SomeoneWillHaveToGather);
+        }
+        else if (TheFoundersHealer is null)
+        {
+            LearnTheHerbs("Nobody is left who knows the herbs the founders brought. Someone will have to learn them — a herbalist's hut can be built now.");
+        }
+    }
+
+    private const string SomeoneWillHaveToGather = " Someone will have to gather herbs to make more — a herbalist's hut can be built now.";
+
+    /// <summary>Whether the founders' chest is still what the village has against fever: founded with it, and the hut not learned.</summary>
+    private bool TheHerbsAreTheFounders => FoundersHealerId != 0 && FirstIllnessTick is null && Config.FeverOn;
+
+    /// <summary>
+    /// The herbalist's hut learned from the chest — once, with its moment. `FirstIllnessTick` is the tick the hut is learned, as
+    /// before, so the infirmary's floor counts two years from it (call 18). An empty valley is not stopped for it.
+    /// </summary>
+    private void LearnTheHerbs(string body)
+    {
+        if (!TheHerbsAreTheFounders)
         {
             return;
         }
 
         FirstIllnessTick = Tick;
-        RaiseMoment(
-            "The founders' remedies",
-            TheCart is null
-                ? "The founders' remedies went with their cart. Someone will have to gather herbs to make more — a herbalist's hut can be built now." // D1381
-                : low
-                ? "The founders' remedies are nearly gone. Someone will have to gather herbs to make more — a herbalist's hut can be built now."
-                : "Nobody is left who knows the herbs the founders brought. Someone will have to learn them — a herbalist's hut can be built now.");
+        RaiseMoment("The founders' remedies", body, stops: Population > 0);
     }
 
-    /// <summary>
-    /// The herbalist's hut's refusal in a world founded with the chest (call 16) — and with the chest gone with its cart (D1256), what
-    /// the cart's own line said: the first fever teaches it (D1381).
-    /// </summary>
-    internal string TheChestWillDo => TheCart is null
-        ? "The founders' chest went with their cart — the herbs will be learned when fever first comes."
-        : $"The founders' chest will do for now — {CountWord(FoundersRemedies)} remedies — the herbs are learned when it runs low.";
+    /// <summary>A remedy out of the founders' chest — the last one teaches the hut (D1384). False with none there.</summary>
+    internal bool TakeFromTheChest()
+    {
+        if (TheCart?.Store.TryTake(Goods.Remedy, 1) != true)
+        {
+            return false;
+        }
+
+        TheChestMayBeGone();
+        return true;
+    }
+
+    /// <summary>The herbalist's hut's refusal in a world founded with the chest (call 16) — said only while the chest is there (D1384).</summary>
+    internal string TheChestWillDo =>
+        $"The founders' chest will do for now — {CountWord(FoundersRemedies)} {(FoundersRemedies == 1 ? "remedy" : "remedies")} — the herbs are learned when it runs low.";
 
     /// <summary>
     /// ⭐ The first hut raised (call 16): what is left in the chest goes to its shelf, and the founder who knows herbs, alive, free and

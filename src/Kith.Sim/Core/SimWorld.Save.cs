@@ -276,6 +276,10 @@ public sealed partial class SimWorld
         var save = new SaveReader(village, "world", goods.Count);
         var world = new SimWorld(config, logger ?? NullSimLogger.Instance, save.ULong("seed"), save);
         world.Log(LogLevel.Info, "sim", $"Village loaded from a save at tick {world.Tick} (seed={world.Seed}).");
+
+        // ⭐ A save from before D1384 whose founders' chest is gone already gets the herbalist's hut as it loads, and is told — Joe's
+        // Hollowmere went fifteen years without. A newer save learned it when the chest went, so this finds nothing there.
+        world.TheChestMayBeGone();
         return world;
     }
 

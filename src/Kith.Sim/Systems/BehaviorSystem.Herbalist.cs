@@ -577,7 +577,7 @@ public sealed partial class BehaviorSystem
     /// <summary>At the cart (or with one in hand already): a remedy from the chest, and off to the patient's bed.</summary>
     private static void TakeFromTheChestAndGo(SimWorld world, Villager healer, Villager patient)
     {
-        if (healer.Carried[Goods.Remedy] == 0 && !(world.TheCart is StoreBuilding cart && cart.Store.TryTake(Goods.Remedy, 1)))
+        if (healer.Carried[Goods.Remedy] == 0 && !world.TakeFromTheChest())
         {
             healer.TendingWhom = 0;
             Decide(world, healer);
@@ -795,7 +795,7 @@ public sealed partial class BehaviorSystem
 
         // ⭐ At the founders' cart (D990): one from the chest.
         if (hut is null && world.TheCart is StoreBuilding chest && chest.Tile == villager.Tile
-            && world.FindVillager(villager.TendingWhom) is Villager forHome && NeedsTending(forHome) && chest.Store.TryTake(Goods.Remedy, 1))
+            && world.FindVillager(villager.TendingWhom) is Villager forHome && NeedsTending(forHome) && world.TakeFromTheChest())
         {
             villager.Carried.Receive(Goods.Remedy, 1);
             BringItHome(world, villager, forHome);
