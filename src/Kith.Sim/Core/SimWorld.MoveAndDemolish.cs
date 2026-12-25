@@ -232,11 +232,12 @@ public sealed partial class SimWorld
     /// terrain, used for the same reason.
     /// </para>
     /// </remarks>
-    private bool MoveWhatStandsAt(GridPos from, Point to, Angle facing)
+    private bool MoveWhatStandsAt(GridPos from, Point to, Angle facing, int siteId)
     {
         if (StoreAt(from) is StoreBuilding store)
         {
             store.MoveTo(to, facing);
+            store.RaisedFromSiteId = siteId; // ⭐ it stands as its frame went up, at the move's end of the plot (D1387)
             StandingChanged();
             TravelCost.Forget();
             return true;
@@ -297,6 +298,7 @@ public sealed partial class SimWorld
         if (StandingWorkplaceCovering(from) is Workplace workplace)
         {
             workplace.MoveTo(to, facing);
+            workplace.RaisedFromSiteId = siteId; // as the store's (D1387)
             StandingChanged();
             TravelCost.Forget();
 
