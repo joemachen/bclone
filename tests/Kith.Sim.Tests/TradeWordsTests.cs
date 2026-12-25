@@ -30,6 +30,23 @@ public sealed class TradeWordsTests
         Assert.StartsWith("No pasture", world.SayTheHerd(barn), StringComparison.Ordinal);
 
         HerdTests.GivePasture(world, barn, 40);
+
+        // ⭐ Before the town hall there can be no post (D1381): a barn the carter taught says when its beasts can come, and names no post to go to.
+        TownHall hall = world.TownHall!;
+        world.TownHall = null;
+        world.CarterTaughtTheBarn = true;
+        Assert.False(world.IsUnlocked(BuildingKind.TradingPost));
+        Assert.Equal(
+            "No beasts yet — 40 tiles of pasture; choose what the barn keeps (cattle, sheep, pigs, hens or goats) — "
+                + "they can be ordered once the town hall stands and a trading post is built.",
+            world.SayTheHerd(barn));
+        Assert.True(world.SetHerdKind(barn, 0).Allowed);
+        Assert.Equal(
+            "No cattle yet — 40 tiles of pasture for 8; cattle come by trade, once the town hall stands and a trading post is built on the river.",
+            world.SayTheHerd(barn));
+        Assert.True(world.SetHerdKind(barn, null).Allowed);
+        world.TownHall = hall;
+
         Assert.Equal(
             "No beasts yet — 40 tiles of pasture; choose what the barn keeps (cattle, sheep, pigs, hens or goats), and order them at the trading post.",
             world.SayTheHerd(barn));

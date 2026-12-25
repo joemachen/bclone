@@ -104,9 +104,10 @@ public sealed partial class SimWorld
         };
     }
 
-    /// <summary>What would bring it in — a handcart offered only to a hut that can own one and has none (§5, D965).</summary>
-    private static string WhatWouldBringItIn(Workplace hut, string where) =>
-        hut.IsAHutCartOwner && hut.HandcartUses <= 0
+    /// <summary>What would bring it in — a handcart offered only to a hut that can own one and has none (§5, D965),
+    /// and only once the village can make one (D1381).</summary>
+    private string WhatWouldBringItIn(Workplace hut, string where) =>
+        hut.IsAHutCartOwner && hut.HandcartUses <= 0 && KnowsOf(Goods.Handcart)
             ? $"More hands {where}, a handcart for it, or a granary beside it, would bring it in."
             : $"More hands {where}, or a granary beside it, would bring it in.";
 }

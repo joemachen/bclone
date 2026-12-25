@@ -126,6 +126,65 @@ public sealed class FoundersChestTests
         Assert.Equal(learned ? 1 : 0, world.Moments.Count(m => m.Title == "The founders' remedies"));
     }
 
+    /// <summary>
+    /// ⭐ The chest gone with the pulled-down cart (D1381, Joe's Hollowmere: the cart down in Year 10, the first fever in Year 25) — the
+    /// bar no longer says the chest will do, and the hut's moment says the remedies went with the cart, not that they are nearly gone.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AChestThatWentWithTheCartIsNotSaidToBeRunningLow(bool healerAlive)
+    {
+        SimWorld world = ColdStart().World;
+        At(world, 3);
+        Assert.True(world.MarkDemolition(OnlyTheChest(world).Tile).Allowed);
+        Assert.Null(world.TheCart);
+        if (!healerAlive)
+        {
+            MortalitySystem.Kill(world, world.TheFoundersHealer!, CauseOfDeath.Cold, "test");
+        }
+
+        Assert.Equal(
+            "The founders' chest went with their cart — the herbs will be learned when fever first comes.",
+            world.WhyNotYet(BuildingKind.HerbalistsHut));
+
+        world.FirstFeverTick = world.Tick;
+        world.CheckTheFoundersChest();
+        Assert.True(world.IsUnlocked(BuildingKind.HerbalistsHut));
+        Assert.Equal(
+            "The founders' remedies went with their cart. Someone will have to gather herbs to make more — a herbalist's hut can be built now.",
+            Assert.Single(world.Moments, m => m.Title == "The founders' remedies").Body);
+    }
+
+    /// <summary>⭐ The person's card names the tailor's shop only once the village can build one (D1381, the same fault found by the sweep).</summary>
+    [Fact]
+    public void TheCoatLineNamesTheTailorsShopOnlyOnceItIsKnown()
+    {
+        SimWorld world = ColdStart().World;
+        Assert.False(world.IsUnlocked(BuildingKind.TailorShop));
+        Assert.Equal(string.Empty, world.WhereACoatComesFrom);
+        world.LeatherEverHeld = world.Config.TailorUnlockLeather;
+        Assert.True(world.IsUnlocked(BuildingKind.TailorShop));
+        Assert.StartsWith(" A tailor's shop sews coats from leather;", world.WhereACoatComesFrom, StringComparison.Ordinal);
+    }
+
+    /// <summary>The chest still there and low says so, as before.</summary>
+    [Fact]
+    public void AChestRunningLowIsSaidToBeNearlyGone()
+    {
+        SimWorld world = ColdStart().World;
+        At(world, 3);
+        Assert.Equal(
+            "The founders' chest will do for now — 10 remedies — the herbs are learned when it runs low.",
+            world.WhyNotYet(BuildingKind.HerbalistsHut));
+        Assert.True(world.TheCart!.Store.TryTake(Goods.Remedy, 8));
+        world.FirstFeverTick = world.Tick;
+        world.CheckTheFoundersChest();
+        Assert.StartsWith(
+            "The founders' remedies are nearly gone.",
+            Assert.Single(world.Moments, m => m.Title == "The founders' remedies").Body, StringComparison.Ordinal);
+    }
+
     /// <summary>With the chest, a first illness teaches nothing: the hut waits for the chest (an old village keeps the first illness).</summary>
     [Fact]
     public void AFirstFeverDoesNotTeachTheHutWithAChest()

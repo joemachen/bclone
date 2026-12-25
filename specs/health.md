@@ -338,6 +338,13 @@ Millbrook (44, well fed) lost one to a fever no autumn had foretold, the grace r
 - no herbalist: *"Fever comes with the winter. Here seven are run down, three are old and two are small; a herbalist could save
   some of them."* (herbalism not yet known: *"…and nobody here knows the herbs."*) — *"could see them through it"* until D962,
   a promise no herbalist measured keeps.
+  - ⏸️ **Said before the hut can be built — Joe's to answer (D1381).** His Hollowmere, 2026-12-24: *"why does the game tell me about a
+    herbalist when i cant build one yet?"* A village founded with the chest knows the herbs from the founding (`HerbsKnownSince`, D990),
+    so this names a herbalist from the first autumn it is said, but the hut waits for the first fever (§7.11d): his heard it six autumns
+    running (Years 20–25) before the fever of Year 25 taught it. ⛔ Not changed yet, because silence until then leaves a deadly fever
+    unforetold: the grace counts from the founding too, so the first fever may kill the winter it comes, and with the chest gone with
+    the cart (D1256) nothing answers it. Measured on copies, 500 winters each: in his Hollowmere a first fever killed somebody in 75
+    of the 270 winters it came (28%), in his Greyford in 27 of 140 (19%). The choices are in D1381.
 - a herbalist short of remedies: *"Fever comes with the winter. The herbalist has two remedies for the twelve here who could die
   of it."*
 - ⭐ **remedies enough, but the weak beyond the herbs** (D1222, the gate's finding 2): *"Fever comes with the winter. The herbalist has
@@ -1123,7 +1130,10 @@ gap; reworded warnings (17) may be enough. ✅ **Taken (D990): every health sign
   the weak first (`TryTendFromTheChest`, the fetch's place in the tick) — doses her own fever from it, and a housemate may fetch from
   the cart as from a hut. The grace before fever may kill counts from the founding (`HerbsKnownSince`).
 - **The hut's moment** (`CheckTheFoundersChest`): the chest down to two, or the founder dead — either once fever has come; *"The
-  founders' remedies are nearly gone. Someone will have to gather herbs to make more — a herbalist's hut can be built now."* Before it
+  founders' remedies are nearly gone. Someone will have to gather herbs to make more — a herbalist's hut can be built now."* ⭐ **With
+  the chest gone with its cart (D1256, D1381):** *"The founders' remedies went with their cart. Someone will have to gather herbs to make
+  more — a herbalist's hut can be built now."* — his Hollowmere heard *nearly gone* fifteen years after the cart came down — and before
+  it the bar says *"The founders' chest went with their cart — the herbs will be learned when fever first comes."* With the chest: before it
   the bar says *"The founders' chest will do for now — ten remedies — the herbs are learned when it runs low."* The first hut takes
   what is left of the chest, and her, if she is free. The infirmary's floor counts from the hut's moment (call 18).
 - **The cart's card** says, once health is shown, *"Mabel knows the herbs the founders brought — six remedies left in the chest."*

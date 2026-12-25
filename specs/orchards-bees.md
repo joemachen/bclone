@@ -266,6 +266,10 @@ the lifetime forage of every one of his 85 saves read without stepping):
 - **A generation is 26–28 years** (the mean age of a parent at a child's birth, 62–212 births a village).
 - **Forage gathered, all 85 saves:** 14,000 (barley, D1223) around Year 16–19; **20,000 around Year 25** (Ashbourne
   yarrow-clover 20,752 at Y25; Oakhaven hollow-yew 19,102 at Y28; Fernhollow moth-meadow 23,827 at Y29); 25,000 about Year 30–34.
+  - ⏸️ **Asked to be later (D1381), the year Joe's to pick.** His Hollowmere learned it in Year 22: *"move the orchard trigger back even
+    further in the game"*. Measured on copies of his saves (`ZzOrchardYears.cs`), half his villages there by: **25,000 — Year 30;
+    30,000 — Year 35; 35,000 — Year 40**; first fruit about twenty-one years after. The apiary comes with the orchard, so it waits
+    too. A village that has the orchard keeps it whatever the number (`OrchardLearned`, saved).
 - **A master farmer** (who would carry a farmer's technique): rotation first known at Year 50 in Willowdale (Ashbourne's before
   its records); none yet in Elderwood (Y51) or Ravenscar (Y46) — call 2's other way.
 - **What follows, recommended:** `orchard_unlock_forage` 20,000; `bears_after_years` 20 on each fruit's crop row;

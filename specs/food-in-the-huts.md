@@ -84,6 +84,8 @@ came on briefly in three). It cannot see a village starving for another reason (
 - **What the log says.** At each season's turn while it holds, a **Warning** line: *"The food is waiting in the huts — 1,914 in
   the hunting lodge, only 318 on the shelves for 22 people. More hands at the hunting lodge, a handcart for it, or a granary
   beside it would bring it in."* Once a season, never per tick; derived from the clock, so nothing is saved.
+- ⭐ **The handcart is offered only once the village can make one** (D1381): before the carpenter's workshop is learned, the card and the
+  log say more hands or a granary. (`WhatWouldBringItIn`, which also offers it only to a hut with none, §5.)
 - **`hut_warning_per_head`** in `sim.config.json`; **0 turns it off**; validated ≥ 0. ⚠️ A season's turn can be up to a season
   late on the log; the card is live.
 

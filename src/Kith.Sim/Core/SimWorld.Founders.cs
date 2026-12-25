@@ -106,7 +106,7 @@ public sealed partial class SimWorld
             return;
         }
 
-        bool low = FoundersRemedies <= Config.FoundersRemediesLow;
+        bool low = FoundersRemedies <= Config.FoundersRemediesLow; // none with the cart gone, so the first fever teaches the hut
         bool gone = TheFoundersHealer is null;
         if (!low && !gone)
         {
@@ -116,14 +116,20 @@ public sealed partial class SimWorld
         FirstIllnessTick = Tick;
         RaiseMoment(
             "The founders' remedies",
-            low
+            TheCart is null
+                ? "The founders' remedies went with their cart. Someone will have to gather herbs to make more — a herbalist's hut can be built now." // D1381
+                : low
                 ? "The founders' remedies are nearly gone. Someone will have to gather herbs to make more — a herbalist's hut can be built now."
                 : "Nobody is left who knows the herbs the founders brought. Someone will have to learn them — a herbalist's hut can be built now.");
     }
 
-    /// <summary>The herbalist's hut's refusal in a world founded with the chest (call 16).</summary>
-    internal string TheChestWillDo =>
-        $"The founders' chest will do for now — {CountWord(FoundersRemedies)} remedies — the herbs are learned when it runs low.";
+    /// <summary>
+    /// The herbalist's hut's refusal in a world founded with the chest (call 16) — and with the chest gone with its cart (D1256), what
+    /// the cart's own line said: the first fever teaches it (D1381).
+    /// </summary>
+    internal string TheChestWillDo => TheCart is null
+        ? "The founders' chest went with their cart — the herbs will be learned when fever first comes."
+        : $"The founders' chest will do for now — {CountWord(FoundersRemedies)} remedies — the herbs are learned when it runs low.";
 
     /// <summary>
     /// ⭐ The first hut raised (call 16): what is left in the chest goes to its shelf, and the founder who knows herbs, alive, free and

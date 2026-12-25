@@ -3084,7 +3084,7 @@ public partial class Main
                 ? $"A wool coat keeps the cold out: open ground and a fireless roof chill {villager.Name} not at all. {days} winter days left — it wears a day every winter day."
                 : days > 0
                 ? $"A roof you wear: open ground chills {villager.Name} only as a roof does. {days} winter days left — it wears a day every winter day."
-                : $"No coat: open ground chills {villager.Name} at the open's rate, a roof at the roof's. A tailor's shop sews coats from leather; any adult fetches one from a store.";
+                : $"No coat: open ground chills {villager.Name} at the open's rate, a roof at the roof's.{world.WhereACoatComesFrom}";
         }
 
         // ---- SCHOOL (D765, `school-and-education.md §6`): *"Spent two years at the school — carries a fuller load…"* ----
