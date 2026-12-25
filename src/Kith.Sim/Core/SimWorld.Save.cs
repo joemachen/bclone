@@ -187,6 +187,7 @@ public sealed partial class SimWorld
             ["creamery_learned"] = CreameryLearned ? true : null,
             ["smokehouse_learned"] = SmokehouseLearned ? true : null,
             ["hot_meal_learned"] = HotMealLearned ? true : null,
+            ["hot_meal_alert_is_owed"] = HotMealAlertIsOwed ? true : null,
 
             // Only when learned or laid (7H), so a save of a village before it reads as one from before the materials existed.
             ["sawpit_learned"] = SawpitLearned ? true : null,
@@ -613,6 +614,7 @@ public sealed partial class SimWorld
         CreameryLearned = save.HasValue("creamery_learned") && save.Bool("creamery_learned");
         SmokehouseLearned = save.HasValue("smokehouse_learned") && save.Bool("smokehouse_learned");
         HotMealLearned = save.HasValue("hot_meal_learned") && save.Bool("hot_meal_learned");
+        HotMealAlertIsOwed = save.HasValue("hot_meal_alert_is_owed") && save.Bool("hot_meal_alert_is_owed");
         SawpitLearned = save.HasValue("sawpit_learned") && save.Bool("sawpit_learned");
         MasonsYardLearned = save.HasValue("masons_yard_learned") && save.Bool("masons_yard_learned");
         KilnLearned = save.HasValue("kiln_learned") && save.Bool("kiln_learned");

@@ -476,6 +476,166 @@ public sealed class KitchenTests
     }
 
     // ---------------------------------------------------------------
+    //  § The telling (§5.5, D1395)
+    // ---------------------------------------------------------------
+
+    private const string ThePotsAlert = "A pot on at the tavern";
+
+    private static (SimWorld World, InMemoryLogSink Log) AVillage()
+    {
+        var log = new InMemoryLogSink();
+        SimWorld world = SimFactory.CreatePhase0(ShippedConfig.Load(), log).World;
+        world.CreameryLearned = world.SmokehouseLearned = world.BarleyLearned = true;
+        return (world, log);
+    }
+
+    /// <summary>A batch come out of its own building, as the trades hand it in.</summary>
+    private static void Made(SimWorld world, Goods good)
+    {
+        BuildingKind kind = good == Goods.Cheese ? BuildingKind.Creamery : BuildingKind.Smokehouse;
+        JobKind trade = good == Goods.Cheese ? JobKind.DairyHand : JobKind.Smoker;
+        Workplace at = world.Workplaces.FirstOrDefault(w => w.Kind == trade && !w.IsSite) ?? FoodChainTests.RaiseA(world, kind);
+        world.Batched(at, good, 20);
+    }
+
+    private static Moment[] Alerts(SimWorld world) => world.Moments.Where(m => m.Title == ThePotsAlert).ToArray();
+
+    private static string[] SaidOfAHotMeal(InMemoryLogSink log) =>
+        log.Entries.Where(e => e.Message.Contains("hot meal", StringComparison.Ordinal)).Select(e => e.Message).ToArray();
+
+    /// <summary>
+    /// ⭐ Joe: <i>"'a pot on the tavern' shows up even though i dont have a tavern built"</i>. The first cheese or smoked food in a village
+    /// with no tavern raises no alert: one line in the log says a tavern could serve hot meals. The pot is learned all the same, and
+    /// nothing more is said at the second batch, or the first of the other kind.
+    /// </summary>
+    [Theory]
+    [InlineData(Goods.Cheese, Goods.SmokedFish, "cheese")]
+    [InlineData(Goods.SmokedFish, Goods.Cheese, "smoked fish")]
+    [InlineData(Goods.SmokedMeat, Goods.SmokedMeat, "smoked meat")]
+    public void WithNoTavernTheFirstCheeseOrSmokedFoodIsOnlyALineInTheLog(Goods first, Goods next, string named)
+    {
+        (SimWorld world, InMemoryLogSink log) = AVillage();
+        Made(world, first);
+        Assert.True(world.HotMealLearned);
+        Assert.Empty(Alerts(world));
+        string said = Assert.Single(SaidOfAHotMeal(log));
+        _output.WriteLine(said);
+        Assert.Contains($"With {named} on the shelves", said, StringComparison.Ordinal);
+        Assert.Contains("a tavern could serve", said, StringComparison.Ordinal);
+
+        Made(world, first);
+        Made(world, next);
+        Assert.Empty(Alerts(world));
+        Assert.Single(SaidOfAHotMeal(log));
+    }
+
+    /// <summary>A village that cannot build a tavern yet is not told of one (D1381): the line names none, and the alert still comes with the tavern.</summary>
+    [Fact]
+    public void AVillageThatCannotBuildATavernIsNotToldOfOne()
+    {
+        (SimWorld world, InMemoryLogSink log) = AVillage();
+        world.BarleyLearned = false;
+        Made(world, Goods.Cheese);
+        string said = Assert.Single(SaidOfAHotMeal(log));
+        _output.WriteLine(said);
+        Assert.DoesNotContain("tavern", said, StringComparison.Ordinal);
+        Assert.Empty(Alerts(world));
+
+        world.BarleyLearned = true;
+        FoodChainTests.RaiseA(world, BuildingKind.Tavern);
+        Assert.Single(Alerts(world));
+    }
+
+    /// <summary>
+    /// The tavern built second raises the alert when it is finished and not while it is a site, once: a second tavern and more cheese say
+    /// nothing. Its words do not claim the cheese of years ago is on the shelves.
+    /// </summary>
+    [Fact]
+    public void TheTavernBuiltSecondRaisesTheAlertWhenItIsFinished()
+    {
+        (SimWorld world, InMemoryLogSink log) = AVillage();
+        FoodChainTests.RaiseA(world, BuildingKind.Creamery);
+        GridPos home = world.Map.FoundingSite;
+        GridPos at = Enumerable.Range(-20, 41).SelectMany(dy => Enumerable.Range(-20, 41).Select(dx => new GridPos(home.X + dx, home.Y + dy)))
+            .First(t => world.CanBuildAt(BuildingKind.Tavern, t).Allowed);
+        Assert.True(world.Mark(BuildingKind.Tavern, at).Allowed);
+        Workplace site = world.Workplaces.Single(w => w.Construction?.Kind == BuildingKind.Tavern);
+        Made(world, Goods.Cheese);
+        Assert.Empty(Alerts(world)); // a site is no tavern
+        FoodChainTests.RaiseA(world, BuildingKind.Smokehouse);
+        Assert.Empty(Alerts(world)); // nor is a smokehouse
+
+        BuildFixtures.StockTheSite(site);
+        while (!site.Construction!.IsFinished)
+        {
+            site.Construction.Work();
+        }
+
+        world.Complete(site);
+        Moment alert = Assert.Single(Alerts(world));
+        _output.WriteLine(alert.Body);
+        Assert.False(alert.WaitsToBeDismissed);
+        Assert.DoesNotContain("on the shelves", alert.Body, StringComparison.Ordinal);
+        Assert.Contains("The tavern stands, and the village has", alert.Body, StringComparison.Ordinal);
+
+        FoodChainTests.RaiseA(world, BuildingKind.Tavern);
+        Made(world, Goods.Cheese);
+        Made(world, Goods.SmokedFish);
+        Assert.Single(Alerts(world));
+        Assert.Equal(2, SaidOfAHotMeal(log).Length); // the line, then the alert's own
+    }
+
+    /// <summary>With a tavern standing, shut or not, the first cheese or smoked food raises the alert as it always did, and no line beside it.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WithATavernStandingTheFirstBatchRaisesTheAlert(bool shut)
+    {
+        (SimWorld world, InMemoryLogSink log) = AVillage();
+        Workplace tavern = FoodChainTests.RaiseA(world, BuildingKind.Tavern);
+        tavern.Closed = shut;
+        Assert.Empty(Alerts(world));
+        Assert.Empty(SaidOfAHotMeal(log));
+
+        Made(world, Goods.SmokedFish);
+        Assert.StartsWith("With smoked fish on the shelves", Assert.Single(Alerts(world)).Body, StringComparison.Ordinal);
+        Assert.Single(SaidOfAHotMeal(log));
+
+        FoodChainTests.RaiseA(world, BuildingKind.Tavern);
+        Assert.Single(Alerts(world));
+    }
+
+    /// <summary>
+    /// A save made between the two still raises the alert when the tavern is finished; one from before this, told already, never again —
+    /// his Millbrook, whose tavern came after its alert.
+    /// </summary>
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    public void ASaveBetweenTheTwoRaisesItLaterAndAnOldOneIsNotToldAgain(bool toldBefore, int alerts)
+    {
+        (SimWorld world, _) = AVillage();
+        if (toldBefore)
+        {
+            world.HotMealLearned = true;
+        }
+        else
+        {
+            Made(world, Goods.Cheese);
+        }
+
+        Assert.Empty(Alerts(world));
+        SimWorld loaded = Reloaded(world);
+        Assert.Equal(StateHash.Compute(world), StateHash.Compute(loaded));
+        FoodChainTests.RaiseA(loaded, BuildingKind.Tavern);
+        Assert.Equal(alerts, Alerts(loaded).Length);
+
+        SimWorld again = Reloaded(loaded);
+        FoodChainTests.RaiseA(again, BuildingKind.Tavern);
+        Assert.Equal(alerts, Alerts(again).Length);
+    }
+
+    // ---------------------------------------------------------------
     //  § State (§7)
     // ---------------------------------------------------------------
 
