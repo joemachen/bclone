@@ -8,7 +8,8 @@ door derived and said (D621), then **one behaviour commit (D622–D625, §11)** 
 through the door, the facings nobody chose, the door priced into the economy; a farmhouse, a barn and the cart open on
 every side (Joe, D624–D625). Goldens re-taken once. **✅ The view (§9 commit 5, §12) BUILT (D657), PLAYED BY JOE
 (*"looks good. merge and push"*) AND MERGED TO `main` (D658), pushed:** the door drawn on every doored building and the ghost, the ghost starting toward the nearest store,
-the moved-door sentence on the cards and on marking, spurs landing on doors. Owner: Joe + Claude Code.
+the moved-door sentence on the cards and on marking, spurs landing on doors. ⭐ **§13, a door that moves turns no building round,
+BUILT on `slice/small-faults` (D1392), not merged.** Owner: Joe + Claude Code.
 
 ---
 
@@ -509,3 +510,32 @@ card's line was read on a posed site, marked and taken back. Joe's own villages 
 The guards red first and counted; the four checks; `path-shapes.md §4.G` and `buildings-as-obstacles.md §2` told; this
 status line true; Joe plays it — a hut turned to face water, a building against a fence, a ghost picked up beside a
 granary.
+
+---
+
+## 13. A door that moves turns no building round (D1392)
+
+The last of the four small faults Joe asked for first (2026-12-25): a door that finds its way blocked goes to another wall, which is right, and the building must not
+turn round with it. The view laid a building out by the door it has *now* (`building-yards.md §3.1`), so its roof, its yard and, while it
+went up, its frame went round after it.
+
+**When a door moves.** Not when somebody builds against it: nothing may be built on a door in use (§4.5), and
+`NothingIsLetBeBuiltOnADoorInUse` holds that. It moves when the ground round a building changes: what stood before its front is pulled
+down or moved away, a fence goes, a bridge's deck is laid over the water before it. On the newest save of each of Joe's valleys, 56 of
+3,549 doors stand off their front (31 by a neighbour, 18 by water, 3 by a fence, 4 by ground nobody reaches); between one save and the
+next none had moved.
+
+**The rule.** The sim keeps the door a building was raised with — its tile and the way it opened (`DoorPlace`, `DoorAsRaised` on a
+workplace, a store, a library and the hall). It is written once: as the site is marked, so the frame keeps it too; handed to the building
+as it is finished; written anew by a move, which is a new frame on new ground. One that has none is given the door it has at that moment
+(`KeepTheDoorsAsRaised`): the founders' buildings, one laid out free, and **every building of an older save as it is read, so nothing
+standing looks different**. Saved as `door_as_raised`, optional; ⛔ never hashed, since nothing in the sim reads it (as `RaisedFromSiteId`).
+
+**The view** lays the roof, the yard and the frame by that door (`LaidBy`); the step and the lit window by night are at the door it has.
+A door that has only gone *along* its own wall: a yard at one end of the ground stays at that end; a strip before the door is the same
+strip, and its path and its sign go along with the door.
+
+**Not in it.** A cemetery's gate is its door, and it is turned to it (`cemetery-art.md`). A house is laid by its plan's front (A609) and
+never turned. A farmhouse, a barn and a stockpile have no door.
+
+**Guards.** `DoorAsRaisedTests`; the probe's `door moved:`, every kind with a door built against as a site, again standing, then loaded.

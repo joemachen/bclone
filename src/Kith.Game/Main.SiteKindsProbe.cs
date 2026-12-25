@@ -142,14 +142,14 @@ public partial class Main
         foreach ((BuildingKind kind, bool store, int id, VillageMap.StandsBy went) in stood)
         {
             object Of(SimWorld world) => store ? world.StoreBuildings.Single(b => b.Id == id) : world.Workplaces.Single(w => w.Id == id);
-            // ⚠️ They all stand on one spot, and a door goes to another wall when its own is built against: so each against itself as it was saved.
+            // ⚠️ They all stand on one spot, so many a door has gone to another wall since: each still stands as its frame did (D1392).
             VillageMap.StandsBy? saved = _map.OnTheMap(copy, Of(copy)), now = _map.OnTheMap(back, Of(back)), before = _map.OnTheMap(older, Of(older));
-            if (now is null || now != saved || now.Value.Number != went.Number)
+            if (now is null || now != saved || now != went)
             {
                 faults.Add($"a {kind} built as {went.Number} is saved as {saved} and after a load stands as {now}");
             }
 
-            if (before is null || before != saved!.Value with { Number = id })
+            if (before is null || before != went with { Number = id })
             {
                 faults.Add($"a {kind} saved before its site's number was kept stands as {before}, not by its own {id}");
             }

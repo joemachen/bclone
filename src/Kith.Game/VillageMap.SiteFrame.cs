@@ -65,7 +65,8 @@ public partial class VillageMap
 
     /// <summary>Everything a site's frame depends on; <paramref name="Step"/> is the share shown, in hundredths.</summary>
     internal readonly record struct SiteFrameSignature(
-        RoofLook Look, Vector2 At, float Wide, float Deep, ushort Facing, Color Colour, Door? Door, Vector2 DoorAt, int Seed, int Step, GridPos? Ground = null);
+        RoofLook Look, Vector2 At, float Wide, float Deep, ushort Facing, Color Colour, Door? Door, Vector2 DoorAt, int Seed, int Step, GridPos? Ground = null,
+        Door? LaidBy = null);
 
     /// <summary>Pure: how many of <paramref name="count"/> pieces show by <paramref name="shown"/>, the stage running <paramref name="from"/> → <paramref name="to"/>.</summary>
     internal static int PiecesShown(int count, float shown, float from, float to) =>
@@ -126,7 +127,7 @@ public partial class VillageMap
     /// </summary>
     internal static List<RoofPiece> SiteFrameDrawing(
         RoofLook look, Vector2 centre, float wide, float deep, ushort facing, Color colour, Door? door, Vector2 doorAt, int seed, float shown,
-        GridPos? ground = null)
+        GridPos? ground = null, Door? laidBy = null)
     {
         var pieces = new List<RoofPiece>();
         var frame = new RoofFrame(centre, facing, 1f);
@@ -137,7 +138,7 @@ public partial class VillageMap
         bool yarded = look.Form == RoofForm.Roof && look.Yard != YardKind.None && !home;
         Vector2 at = Vector2.Zero;
         float rw = hw, rd = hd;
-        (Vector2 Out, Vector2 Middle) doorIn = door is Door dd ? DoorInFrame(frame, wide, deep, facing, dd, doorAt, 1f) : (new Vector2(0, 1), new Vector2(0, hd));
+        (Vector2 Out, Vector2 Middle) doorIn = LaidDoorIn(frame, wide, deep, facing, door, doorAt, laidBy, 1f);
         YardLayout layout = LayoutOf(look.Yard, hw, hd, doorIn.Out, doorIn.Middle, seed);
         if (yarded)
         {
@@ -390,11 +391,12 @@ public partial class VillageMap
         Vector2 at = RoofRounded(InViewTiles(workplace.Position));
         Vector2 doorAt = door is Door d ? RoofRounded(new Vector2(d.Tile.X, d.Tile.Y)) : at;
         int step = (int)Mathf.Round(Mathf.Clamp(SiteShown(site), 0f, 1f) * 100f);
-        var signature = new SiteFrameSignature(look, at, wide, deep, facing, colour, door, doorAt, workplace.Id, step, workplace.Tile);
+        Door? laidBy = LaidBy(look.Yard, door, workplace.DoorAsRaised); // it goes up as it was marked out (D1392)
+        var signature = new SiteFrameSignature(look, at, wide, deep, facing, colour, door, doorAt, workplace.Id, step, workplace.Tile, laidBy);
         if (!_siteFrames.TryGetValue(workplace.Id, out var held) || held.Signature != signature)
         {
             SiteFrameLayings++;
-            held = (signature, RoofRuns(SiteFrameDrawing(look, at, wide, deep, facing, colour, door, doorAt, workplace.Id, step / 100f, workplace.Tile), _pixelsPerTile), 0UL);
+            held = (signature, RoofRuns(SiteFrameDrawing(look, at, wide, deep, facing, colour, door, doorAt, workplace.Id, step / 100f, workplace.Tile, laidBy), _pixelsPerTile), 0UL);
         }
 
         _siteFrames[workplace.Id] = held with { LastSeen = Engine.GetProcessFrames() };

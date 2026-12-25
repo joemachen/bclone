@@ -87,6 +87,13 @@ public sealed class TownHall
     /// </remarks>
     public required ulong RaisedAtTick { get; init; }
 
+    /// <summary>
+    /// ⭐ The door it had as it was raised, or as it was moved to where it stands (D1392, `doors.md §13`): the view lays it out by this, so a
+    /// door that goes to another wall turns no roof round. None for a building with no door.
+    /// </summary>
+    /// <remarks>⛔ Saved and never hashed: nothing in the sim reads it (`SimWorld.DoorAsRaised.cs`).</remarks>
+    public DoorPlace? DoorAsRaised { get; internal set; }
+
     /// <summary>The tick the builders last mended it, or 0 never (`building-condition.md §4.1`). The hall's row never wears; kept so every standing thing answers the same questions.</summary>
     public ulong RepairedAtTick { get; set; }
 
@@ -99,6 +106,7 @@ public sealed class TownHall
         ["name"] = Name,
         ["raised_at"] = SaveWriter.Hex(RaisedAtTick),
         ["repaired_at"] = SaveWriter.Hex(RepairedAtTick),
+        ["door_as_raised"] = DoorPlace.ToSave(DoorAsRaised), // D1392: optional, so an older save reads none
     };
 
     /// <param name="save">The hall's object in the save.</param>
@@ -112,5 +120,6 @@ public sealed class TownHall
         Name = buildings.NameAsItReadsToday(BuildingKind.TownHall, save.String("name")),
         RaisedAtTick = save.ULong("raised_at"),
         RepairedAtTick = save.ULong("repaired_at"),
+        DoorAsRaised = DoorPlace.FromSave(save),
     };
 }

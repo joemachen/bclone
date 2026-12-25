@@ -387,6 +387,13 @@ public sealed class Library
     /// <summary>Move it. Only a finished relocation may.</summary>
     internal void MoveTo(Point to, Angle facing) => (_position, _facing) = (to, facing);
 
+    /// <summary>
+    /// ⭐ The door it had as it was raised, or as it was moved to where it stands (D1392, `doors.md §13`): the view lays it out by this, so a
+    /// door that goes to another wall turns no roof round. None for a building with no door.
+    /// </summary>
+    /// <remarks>⛔ Saved and never hashed: nothing in the sim reads it (`SimWorld.DoorAsRaised.cs`).</remarks>
+    public DoorPlace? DoorAsRaised { get; internal set; }
+
     /// <summary>What the village calls it.</summary>
     public required string Name { get; init; }
 
@@ -458,6 +465,7 @@ public sealed class Library
             ["shelves"] = Shelves,
             ["raised_at"] = SaveWriter.Hex(RaisedAtTick),
             ["repaired_at"] = SaveWriter.Hex(RepairedAtTick),
+            ["door_as_raised"] = DoorPlace.ToSave(DoorAsRaised), // D1392: optional, so an older save reads none
             ["closed"] = Closed,
             ["records"] = records,
             ["kind"] = Kind == BuildingKind.Library ? null : SaveWriter.Enum(Kind),
@@ -479,6 +487,7 @@ public sealed class Library
             Shelves = save.Int("shelves"),
             RaisedAtTick = save.ULong("raised_at"),
             RepairedAtTick = save.ULong("repaired_at"),
+            DoorAsRaised = DoorPlace.FromSave(save),
             Closed = save.HasValue("closed") && save.Bool("closed"),
             Kind = kind,
         };

@@ -833,6 +833,7 @@ public partial class Main : Control
         GD.Print(TheBridgeAsksBeforeItIsSetInStone());
         GD.Print(ThePullDownAsksFirst());
         GD.Print(TheSitesGoUpAsTheyWillStand());
+        GD.Print(ADoorThatMovesTurnsNoBuilding());
         GD.Print(TheBridgesGoUpInStages());
         GD.Print(TheBridgesKeepOffTheYards());
         GD.Print(TheCardSaysWhereItsDoorIs());

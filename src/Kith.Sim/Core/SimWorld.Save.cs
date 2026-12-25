@@ -282,6 +282,9 @@ public sealed partial class SimWorld
         // ⭐ A save from before D1384 whose founders' chest is gone already gets the herbalist's hut as it loads, and is told — Joe's
         // Hollowmere went fifteen years without. A newer save learned it when the chest went, so this finds nothing there.
         world.TheChestMayBeGone(loading: true);
+
+        // ⭐ D1392: a save from before a building kept the door it was raised with goes on looking as it looks — by the door it has today.
+        world.KeepTheDoorsAsRaised();
         return world;
     }
 
