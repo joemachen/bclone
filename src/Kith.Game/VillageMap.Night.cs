@@ -100,6 +100,12 @@ public partial class VillageMap
     /// <summary>What a painted person is drawn × — white by day; by night four fifths of the way back to daylight, so they are found.</summary>
     internal Color PersonTint(float shown) => Lifted(new Color(1f, 1f, 1f, shown), PeopleLift);
 
+    /// <summary>
+    /// ⭐ What every painted mark over the map is drawn × — a badge, and an illness mark whole: the face, the picture of the bed, the
+    /// jar (A641, Joe: <i>"Yes, brighten them"</i>; until then an illness went dark with the valley and a full store did not).
+    /// </summary>
+    internal Color MarkTint => PersonTint(1f);
+
     /// <summary>The night's clock, each frame (<see cref="_Process"/>).</summary>
     private void TickTheNight(double delta)
     {

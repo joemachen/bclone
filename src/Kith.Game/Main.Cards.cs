@@ -105,7 +105,7 @@ public partial class Main
         public required LineEdit Rename { get; init; }
         public required Button Edit { get; init; }
         public required Button Pin { get; init; }
-        public required ColorRect Light { get; init; }
+        public required TextureRect Light { get; init; }
         public required Label Status { get; init; }
 
         /// <summary>The building's condition, under its status (D556, Joe: <i>"described state + % wear"</i>). Hidden on a person.</summary>
@@ -602,6 +602,9 @@ public partial class Main
 
         var close = new Button { Text = "✕", Flat = true, TooltipText = "Close this window" }; // the Menu's windows' words (D1290)
         head.AddChild(close);
+        PenMarks.On(grip, wood: false);
+        PenMarks.On(edit, wood: false);
+        PenMarks.On(close, wood: false);
 
         // ---- a person's subtitle (D431) ----
         Label subtitle = Wrapped(Muted(string.Empty));
@@ -620,11 +623,12 @@ public partial class Main
 
         // ---- status ----
         var statusRow = new HBoxContainer();
-        statusRow.AddThemeConstantOverride("separation", 8);
+        statusRow.AddThemeConstantOverride("separation", 4); // the bead is 12 where the square was 8: the words start where they did
         column.AddChild(statusRow);
-        var light = new ColorRect { CustomMinimumSize = new Vector2(8, 8), SizeFlagsVertical = SizeFlags.ShrinkBegin };
+        TextureRect light = UiLook.Picture("light_working", 12, 12);
+        light.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         var lightBox = new MarginContainer();
-        lightBox.AddThemeConstantOverride("margin_top", 5);
+        lightBox.AddThemeConstantOverride("margin_top", 3);
         lightBox.AddChild(light);
         statusRow.AddChild(lightBox);
         Label status = Wrapped(Body(string.Empty));
@@ -703,6 +707,8 @@ public partial class Main
         count.HorizontalAlignment = HorizontalAlignment.Center;
         count.CustomMinimumSize = new Vector2(22, 0);
         var more = new Button { Text = "+" };
+        PenMarks.On(fewer, wood: false);
+        PenMarks.On(more, wood: false);
         workersRow.AddChild(fewer);
         workersRow.AddChild(count);
         workersRow.AddChild(more);
@@ -3359,14 +3365,14 @@ public partial class Main
         return row;
     }
 
-    /// <summary>A thin bar in the working green (D432 — the theme's grey fill read as empty).</summary>
+    /// <summary>A share: green paint in an inked trough (A643; the fill was painted white to be tinted, and never was).</summary>
     private static ProgressBar Bar()
     {
         var bar = new ProgressBar
         {
             MinValue = 0,
             ShowPercentage = false,
-            CustomMinimumSize = new Vector2(0, 6),
+            CustomMinimumSize = new Vector2(0, OakLook.ShareBarTall),
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
         };
@@ -4083,12 +4089,12 @@ public partial class Main
         // building's name is lowercase inside a sentence and capitalised at a window's head, as the Menu's windows are.
         card.Named = text;
         card.Title.Text = Capitalise(text);
-        card.Title.TooltipText = renamable ? "✎ renames it" : card.Title.Text;
+        card.Title.TooltipText = renamable ? "The quill renames it" : card.Title.Text;
     }
 
     private static void Status(Card card, bool working, string sentence)
     {
-        card.Light.Color = working ? LightWorking : LightStopped;
+        card.Light.Texture = UiLook.Mark(working ? "light_working" : "light_stopped");
         card.Status.Text = Capitalise(sentence); // every status sentence starts with a capital, here, once (the screens review, finding 18, D1290)
         UiLook.Tint(card.Status, working ? UiLook.Text : LightStopped);
     }

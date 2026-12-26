@@ -40,6 +40,7 @@ public partial class Main
         name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         row.AddChild(name);
         var take = new Button { Text = "✓", CustomMinimumSize = new Vector2(30, 0) };
+        PenMarks.On(take, wood: false);
         take.Pressed += () => Act(card, () => ToggleSelectedGroup(goods));
         row.AddChild(take);
         card.Storage.AddChild(row);
@@ -61,6 +62,7 @@ public partial class Main
         amount.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         row.AddChild(amount);
         var take = new Button { Text = "✓", ToggleMode = true, CustomMinimumSize = new Vector2(30, 0) };
+        PenMarks.On(take, wood: false);
         take.Pressed += () => Act(card, () => ToggleSelectedAccepts(goods));
         row.AddChild(take);
         card.Storage.AddChild(row);

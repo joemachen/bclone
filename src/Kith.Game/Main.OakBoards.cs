@@ -445,7 +445,7 @@ public partial class Main
     private static Vector2 PauseMiddle(Button pause) => (pause.Size / 2f) - new Vector2(0f, 2f);
 
     /// <summary>
-    /// Pause on its dark square as two bars, as the mocks draw it, cream or (held) lapis: its words <i>Pause</i> and <i>Paused</i>
+    /// Pause on its dark square as two painted bars (A643), cream or (held) lapis: its words <i>Pause</i> and <i>Paused</i>
     /// stay its text, for the probe and the keyboard, unseen; the tooltip says which.
     /// </summary>
     private static void PauseAsBars(Button pause)
@@ -457,15 +457,12 @@ public partial class Main
             pause.AddThemeColorOverride(state, Colors.Transparent);
         }
 
-        pause.Draw += () =>
+        MarkFace.Over(pause, face =>
         {
             Color ink = pause.ButtonPressed ? Inks.Lapis : OakLook.Cream;
-            Vector2 c = PauseMiddle(pause);
-            float tall = Mathf.Round(pause.Size.Y * 0.42f);
-            float wide = Mathf.Max(2f, Mathf.Round(pause.Size.X * 0.11f));
-            pause.DrawRect(new Rect2(c.X - wide - 2f, c.Y - (tall / 2f), wide, tall), ink);
-            pause.DrawRect(new Rect2(c.X + 2f, c.Y - (tall / 2f), wide, tall), ink);
-        };
+            Vector2 side = Vector2.One * (pause.Size.Y * 0.62f);
+            UiLook.DrawMark(face, "mark_pause", new Rect2(PauseMiddle(pause) - (side / 2f), side), ink);
+        });
     }
 
     /// <summary>

@@ -387,14 +387,14 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 
 ### 17.0 What is left, and the batches (A619)
 
-**101 rows are left (A639; 105 at A631, 108 at A621, 113 at A619): 70 drawn entirely in code, 31 painted in part.** Two are the villagers and Tobin (item 2), so **99 are this piece's**. By place: people 12, animals 6, buildings and sites 16, ground and nature 8, objects and goods 24, effects and weather 11, overlays 4, the windows’ icons 10, the windows’ chrome and glyphs 7, the windows’ charts 3. Joe's *"80"* was a rough count, and the audit's 124 was before two dozen were painted and the yards were told apart. Most are small: many are one painting that clears several rows (a yard's ground, a basket, a trough, a bench). The batches run in the order of how much Joe sees them in play, by what stands in his last twenty-five saves.
+**82 rows are left (A643; 101 at A639, 105 at A631, 108 at A621, 113 at A619): 51 drawn entirely in code, 31 painted in part.** Two are the villagers and Tobin (item 2), so **80 are this piece's**. By place: people 12, animals 6, buildings and sites 16, ground and nature 8, objects and goods 24, effects and weather 11, overlays 4, the windows’ icons and chrome none, the windows’ charts 1. Joe's *"80"* was a rough count, and the audit's 124 was before two dozen were painted and the yards were told apart. Most are small: many are one painting that clears several rows (a yard's ground, a basket, a trough, a bench). The batches run in the order of how much Joe sees them in play, by what stands in his last twenty-five saves.
 
 | Batch | What Joe would see painted | Rows |
 |---|---|---|
 | **B1 · Round every house** ✅ *painted, A620, A621 (`awaiting-paint.md`)* | nothing left | — |
 | **B2 · The ground of every work yard** 🎨 *painted, A620* | left: the paving outside the library | §17.5: 1 |
 | **B3 · Goods lying in the open** ✅ *painted, A631 (`stock-piles.md §12`)* | nothing left | — |
-| **B4 · The windows' small parts** 🔨 *mocked, A637, waiting for Joe's picks (`awaiting-paint.md §5`)* | people's chips on the top bar, the light on each card, share bars, the ✕ − + marks, text boxes, sliders, the Records' and tech tree's marks (seven of these paintings exist already and nothing loads them) | §17.8, §17.9, §17.10 |
+| **B4 · The windows' small parts** 🎨 *painted, A643 (`awaiting-paint.md §5`)* | left: the picture on the card of a bridge, the fountain, the Shining Rock and a holding pen | §17.10: 1 |
 | **B5 · The yards in most villages** | the fisher's dock, net and creels; the forager's, forester's and hunter's things; the barn's rick, trough and sty; the farm's tools; the smithy; the tavern and brewery; the school's playground; the well's trough | §17.5: 2, 4–7, 9, 15, 17, 20, 21, 24, 35 · §17.3: 19, 22, 25 |
 | **B6 · Buildings with no painted version** | the town hall, the quarry hut, the mine hut, the great library and its court, the founders' cart, the granary's hoist | §17.3: 1–4, 11 · §17.5: 19 |
 | **B7 · Small creatures** 🎨 *the birds painted, A639 (`awaiting-paint.md §6`)* | left: bees, leaping fish, the deer's carcass, fleeces | §17.2: 8–11, 13 |
@@ -547,32 +547,32 @@ stone, ladder and the washing's cloths, from one sheet (`textures/buildings/yard
 ### 17.8 HUD: icons
 1. ✅ Holding pen icon and its owed version — painted, A564.
 2. ✅ Holding pen build card — painted, A564.
-3. ⏳ Villager, child and elder chips in the top bar (`Main.cs WorldChip`). Small. B4
-4. ⏳ Working/stopped light on cards (`Main.Cards.cs Light`): `light.png` and `light-stopped.png` are painted and nothing loads them. Small. B4
-5. ⏳ Gold "owed" dot on build cards (`Main.BuildCards.cs`). Small. B4
-6. ⏳ Ink ring round a founder's trade icon (`RecordsCharts.cs RecordsMedallion`). Small. B4
-7. ⏳ Silhouettes for things not met yet (`RecordsSilhouette`). Small. B4
-8. ⏳ Standing marks: seal, half ring, cross, dash (`RecordsStandingMark`). Small. B4
-9. ⏳ A figure for every soul since the founders (`RecordsEveryoneSince`). Small. B4
-10. ⏳ Pen flourish under a founder's dates (`RecordsFlourish`). Small. B4
-11. ⏳ Tech tree ticks, rings, brackets (`TechTreeView.cs`). Small. B4
-12. ⏳ The windows' ✕, grip, − and +, and the fold arrow, typed as letters: `close`, `grip`, `minus`, `plus` and `fold` are painted in `textures/ui/controls/` and nothing loads them — *new, A619.* Small. B4
+3. ✅ Villager, child and elder chips in the top bar (`Main.cs WorldChip`). **Painted, A643.**
+4. ✅ Working/stopped light on cards (`Main.Cards.cs Light`): `light.png` and `light-stopped.png` are painted and nothing loads them. **Painted, A643.**
+5. ✅ Gold "owed" dot on build cards (`Main.BuildCards.cs`). **Painted, A643.**
+6. ✅ Ink ring round a founder's trade icon (`RecordsCharts.cs RecordsMedallion`). **Painted, A643.**
+7. ✅ Silhouettes for things not met yet (`RecordsSilhouette`). **Painted, A643.**
+8. ✅ Standing marks: seal, half ring, cross, dash (`RecordsStandingMark`). **Painted, A643.**
+9. ✅ A figure for every soul since the founders (`RecordsEveryoneSince`). **Painted, A643.**
+10. ✅ Pen flourish under a founder's dates (`RecordsFlourish`). **Painted, A643.**
+11. ✅ Tech tree ticks, rings, brackets (`TechTreeView.cs`). **Painted, A643.**
+12. ✅ The windows' ✕, grip, − and +, and the fold arrow, typed as letters: `close`, `grip`, `minus`, `plus` and `fold` are painted in `textures/ui/controls/` and nothing loads them — *new, A619.* **Painted, A643.**
 
 ### 17.9 HUD: chrome and glyphs
-- ⏳ The text field and dropdown box, (`OakLook.Base.cs`; the oak the only look, A628). B4
-- ⏳ The slider groove and grabber. B4
-- ⏳ The pen frame round *Found a new village* (`PenFrame.cs`). B4
-- ⏳ The rule under the title (`TitleScreen.cs`). B4
-- ⏳ The Records plates and their hairlines (`Main.RecordsWindow.cs Plate`). B4
-- ⏳ The new-game backdrop and veil (`NewGameScreen.cs`). B4
-- ⏳ The oak pause button's two bars (`Main.OakBoards.cs PauseAsBars`) — *new, A619.* B4
+- ✅ The text field and dropdown box, (`OakLook.Base.cs`; the oak the only look, A628). **Painted, A643.**
+- ✅ The slider groove and grabber. **Painted, A643.**
+- ✅ The pen frame round *Found a new village* (`PenFrame.cs`). **Painted, A643.**
+- ✅ The rule under the title (`TitleScreen.cs`). **Painted, A643.**
+- ✅ The Records plates and their hairlines (`Main.RecordsWindow.cs Plate`). **Painted, A643.**
+- ✅ The new-game backdrop and veil (`NewGameScreen.cs`). **Painted, A643.**
+- ✅ The oak pause button's two bars (`Main.OakBoards.cs PauseAsBars`) — *new, A619.* **Painted, A643.**
 - ⚪ Stay drawn: the hover wash, the list selection wash, the pause dimming; the oak look's solid squares, at Joe's *"leave solid squares for now"* (A607).
 
 ### 17.10 HUD: charts
-- ⏳ The shelf share bars (`bar-track.png` and `bar-fill.png` are painted; the shelf does not use them). B4
-- ⏳ The tech tree's progress bars, Godot's plain grey — *new, A619.* B4
+- ✅ The shelf share bars (`bar-track.png` and `bar-fill.png` are painted; the shelf does not use them). **Painted, A643.**
+- ✅ The tech tree's progress bars, Godot's plain grey — *new, A619.* **Painted, A643.**
 - ~~⏳ The minimap ground and building dots (`Minimap.cs`).~~ ⛔ Off the register: the minimap removed at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*).
-- 🖌️ The building picture on cards (`BuildingPortrait.cs`). Painted: the building, as the map draws it. Drawn: a site's box, the flat paper behind. B4
+- 🖌️ The building picture on cards (`BuildingPortrait.cs`). Painted: the building, as the map draws it. A site and the paper behind it are painted since A643. Drawn: a bridge, the fountain, the Shining Rock and a holding pen, as a plain shape. B4
 - ⚪ Stay drawn: the Records line charts and bars, the tech-tree and family-tree lines, the founding ring, the log wash.
 
 ### 17.11 A442's list, as it stood (superseded at A563, kept so nothing it knew is lost)

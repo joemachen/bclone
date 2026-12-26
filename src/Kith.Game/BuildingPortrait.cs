@@ -48,8 +48,11 @@ public sealed partial class BuildingPortrait : Control
         ClipContents = true;
     }
 
-    /// <summary>A site as the map draws it: its fill and edge colours and how full it is (<see cref="VillageMap.SiteShown"/>).</summary>
-    internal readonly record struct SiteLook(Color Fill, Color Edge, float Shown);
+    /// <summary>
+    /// A site as the map draws it: its fill and edge colours, how full it is (<see cref="VillageMap.SiteShown"/>), and whether its edge
+    /// says something — orange while its trees still stand, red while it is pulled down.
+    /// </summary>
+    internal readonly record struct SiteLook(Color Fill, Color Edge, float Shown, bool EdgeSays);
 
     /// <summary>The building's condition — the portrait weathers as the map does (D556).</summary>
     public Condition Wear
@@ -106,15 +109,14 @@ public sealed partial class BuildingPortrait : Control
             _wide = wide;
             _tall = deep;
             _facing = facing;
-            _site = new SiteLook(fill, edge, VillageMap.SiteShown(site));
+            _site = new SiteLook(fill, edge, VillageMap.SiteShown(site), site.Demolishing || !world.FootprintIsClear(place));
         }
     }
 
     public override void _Draw()
     {
-        // A picture of a world thing sits on the world's own ground (D637): a parchment chip, the building inked on it as
-        // the map draws it — so the card and the map stay one palette while the card's chrome stays slate.
-        DrawRect(new Rect2(Vector2.Zero, Size), VillageMap.Parchment);
+        // A picture of a world thing sits on aged paper (A643; a plain parchment square until then), the building inked on it as the map draws it.
+        UiLook.DrawMark(this, "picture_ground", new Rect2(Vector2.Zero, Size));
         Vector2 centre = Size / 2f;
 
         if (Painted is not null || _site is not null)
@@ -171,8 +173,14 @@ public sealed partial class BuildingPortrait : Control
     /// lines laid again for this scale (their width is in pixels). ⚠️ The meshes are held until they are laid again — one laid
     /// and dropped is freed before Godot draws it (A261's trap).
     /// </summary>
+    /// <remarks>
+    /// ⭐ Each run by the map's own <see cref="VillageMap.AddRun(Rid, VillageMap.RoofRun, Transform2D, float)"/> (A642): this had a copy
+    /// of it that knew the shared roof materials and not a version's own sheet, so every roof painted in versions (A608–A612) was
+    /// drawn here with no painting, white — Joe's <i>"Yes, fix them"</i>.
+    /// </remarks>
     private void DrawThePainting(VillageMap.RoofCache held, float ppt)
     {
+        _drawnIn.Clear();
         if (!ReferenceEquals(_laidFor, held) || _laidPpt != ppt)
         {
             _laid.Clear();
@@ -196,32 +204,68 @@ public sealed partial class BuildingPortrait : Control
 
             // A mill's sails stand where the map's are.
             Transform2D at = run.Turns ? place * VillageMap.SailsTurned(held.Hub, held.SailsAt) : place;
-            if (run.Material is RoofMaterial material)
-            {
-                CanvasTexture? painting = _map?.RoofTexture(material);
-                float lift = 1f / VillageMap.RoofTextureMean;
-                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), at, new Color(lift, lift, lift), painting?.GetRid() ?? default);
-            }
-            else
-            {
-                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), at, Colors.White);
-            }
+            _drawnIn.Add((run, _map!.AddRun(canvas, run, at)));
         }
     }
 
-    /// <summary>A site as <c>VillageMap.DrawWorkplaces</c> draws one: a wash, the band filled from its own bottom edge, the edge.</summary>
+    /// <summary>What the picture last drew, and the painting each was drawn in.</summary>
+    private readonly List<(VillageMap.RoofRun Run, CanvasTexture? In)> _drawnIn = new();
+
+    /// <summary>The probe's: this building drawn into the picture now, with no frame, and what each run of it was drawn in.</summary>
+    internal IReadOnlyList<(VillageMap.RoofRun Run, CanvasTexture? In)> DrawnFor(VillageMap map, VillageMap.RoofCache held)
+    {
+        _map = map;
+        DrawThePainting(held, 40f);
+        return _drawnIn;
+    }
+
+    /// <summary>
+    /// A site: bare ground pegged and strung, its frame rising over that from the front by how far the work is (A643), and the map's
+    /// coloured edge where that says something the pegs do not. On a building that stands and is painted (a repair, a taking down) the
+    /// map's own wash over it: the band filled from its bottom edge, and the edge.
+    /// </summary>
     private void DrawTheSite(SiteLook site, Vector2 centre, float ppt)
     {
         Vector2[] quad = VillageMap.FootprintQuadAt(centre, _wide, _tall, _facing, ppt);
+        if (Painted is null)
+        {
+            Laid("picture_plot", 0f);
+            if (site.Shown > 0.02f)
+            {
+                Laid("picture_frame_up", 1f - site.Shown);
+            }
+
+            if (site.EdgeSays)
+            {
+                Edge();
+            }
+
+            return;
+        }
+
         DrawColoredPolygon(quad, site.Fill with { A = 0.18f });
         if (site.Shown > 0f)
         {
             DrawColoredPolygon(VillageMap.FootprintQuadAt(centre, _wide, _tall, _facing, ppt, 1f - site.Shown, 1f), site.Fill with { A = 0.55f });
         }
 
-        for (int i = 0; i < 4; i++)
+        Edge();
+
+        void Edge()
         {
-            DrawLine(quad[i], quad[(i + 1) % 4], site.Edge, 2f);
+            for (int i = 0; i < 4; i++)
+            {
+                DrawLine(quad[i], quad[(i + 1) % 4], site.Edge, 2f);
+            }
+        }
+
+        // The painting reaches a tenth past the ground each way: its pegs stand outside the walls.
+        void Laid(string painting, float from)
+        {
+            RenderingServer.CanvasItemSetDefaultTextureFilter(GetCanvasItem(), RenderingServer.CanvasItemTextureFilter.LinearWithMipmaps);
+            DrawColoredPolygon(
+                VillageMap.FootprintQuadAt(centre, _wide * 1.2f, _tall * 1.2f, _facing, ppt, from, 1f), Colors.White,
+                new[] { new Vector2(0f, from), new Vector2(1f, from), Vector2.One, new Vector2(0f, 1f) }, UiLook.Mark(painting));
         }
     }
 }

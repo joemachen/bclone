@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://15akrb81ilct"
-path="res://.godot/imported/bar-track.png-de4c9b44e3335d5d4bf4662e55dccef5.ctex"
+uid="uid://bhxqsqljq147o"
+path="res://.godot/imported/found-held.png-5fad1f0285d3d4f3ca75dfccb3658591.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/controls/bar-track.png"
-dest_files=["res://.godot/imported/bar-track.png-de4c9b44e3335d5d4bf4662e55dccef5.ctex"]
+source_file="res://textures/ui/controls/found-held.png"
+dest_files=["res://.godot/imported/found-held.png-5fad1f0285d3d4f3ca75dfccb3658591.ctex"]
 
 [params]
 

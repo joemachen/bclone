@@ -73,8 +73,8 @@ public partial class Main
             ("the loading words", TheLoadingSlipsSkin(), "card.png"), ("a tooltip", GetTree().Root.Theme.GetStylebox("panel", "TooltipPanel"), "slip.png"),
             ("a pop-up list", GetTree().Root.Theme.GetStylebox("panel", "PopupMenu"), "slip.png"), ("the info card", _infoCard.GetThemeStylebox("panel"), "window_plain.png"),
             ("a met pill", UiLook.Pill(true), "pill.png"),
-            ("an unmet pill", UiLook.Pill(false), "pill-unmet.png"), ("a warned pill", UiLook.PillWarned(), "pill-warn.png"), ("a bar's fill", UiLook.Bar(true), "bar-fill.png"),
-            ("a bar's track", UiLook.Bar(false), "bar-track.png"), ("a known tech", UiLook.TechCard("known"), "tech-card-known.png"),
+            ("an unmet pill", UiLook.Pill(false), "pill-unmet.png"), ("a warned pill", UiLook.PillWarned(), "pill-warn.png"), ("a bar's fill", UiLook.Bar(true), "bar-paint.png"),
+            ("a bar's track", UiLook.Bar(false), "bar-trough.png"), ("a known tech", UiLook.TechCard("known"), "tech-card-known.png"),
             ("a tech in sight", UiLook.TechCard("insight"), "tech-card-locked.png"), ("a fogged tech", UiLook.TechCard("fogged"), "tech-card-fogged.png"),
         };
         foreach ((string skin, StyleBox got, string want) in skins)
@@ -200,8 +200,6 @@ public partial class Main
         static string FileOf(Texture2D? texture) =>
             (texture is SizedTexture sized ? sized.Source : texture)?.ResourcePath.GetFile() ?? "nothing";
 
-        static bool Red(Color c) => c.IsEqualApprox(Inks.RubricInk) || c.IsEqualApprox(Inks.Rubric);
-
         Theme look = OakLook.Build();
         string t = UiLook.Type;
 
@@ -286,11 +284,6 @@ public partial class Main
                     faults.Add($"a {type}'s {icon} seal is {FileOf(look.GetIcon(icon, type))}");
                 }
             }
-        }
-
-        if (look.GetIcon("grabber_highlight", "HSlider")?.GetImage() is not { } grip || Red(grip.GetPixel(9, 9) with { A = 1f }))
-        {
-            faults.Add("a held slider's grip is rubric");
         }
 
         foreach (string role in new[] { "stopped", "refused", "log_death" })

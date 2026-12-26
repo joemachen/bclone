@@ -58,6 +58,15 @@ public partial class Main
             }
         }
 
+        // ---- every kind, in every roof it may wear, in the map's own paintings (A642) ----
+        var card0 = new BuildingPortrait();
+        (int kinds, int buildings, int runs, List<string> bare) = _map.TheCardDrawsThemAll(world, card0);
+        card0.Free();
+        if (bare.Count > 0 || kinds < 30 || runs < buildings)
+        {
+            faults.Add($"{bare.Count} of {runs} painted pieces on {buildings} pictures of {kinds} kinds are not in the map's painting: {string.Join(", ", bare.Take(4))}");
+        }
+
         // ---- a site: drawn as the map draws a site, painting or not ----
         Workplace? site = MarkNearTheFounding<Workplace>(world, null);
         if (site is null)
@@ -91,7 +100,7 @@ public partial class Main
 
         return faults.Count == 0
             ? "[widths] portrait: ✅ a store the map paints shows the map's own painted building on its card, 120 tall; the rectangle when the "
-                + "painting is off, as the map's is; a site is drawn as the map draws one"
+                + $"painting is off, as the map's is; {kinds} kinds in every version and roof, sound and fallen in, {buildings} pictures, their {runs} painted pieces each in the painting the map uses; a site is drawn as the map draws one"
             : $"[widths] portrait: ⛔ {string.Join("; ", faults)}";
     }
 }

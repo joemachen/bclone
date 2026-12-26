@@ -53,8 +53,6 @@ internal static partial class OakLook
 
         // ⭐ A314 (`sickbed-art.md §4`, Joe's pill 2): the unmet label in amber — a warning that does nothing yet (W6's Plain diet).
         theme.SetStylebox("pill_warn", t, PaintedPatch.Make(Tex("controls/pill-warn.png"), 0.25f, new Vector4(28, 0, 28, 0), new Vector4(8, 1, 8, 1)));
-        theme.SetStylebox("bar_track", t, PaintedPatch.Make(Tex("controls/bar-track.png"), 0.25f, new Vector4(8, 0, 8, 0), Vector4.Zero));
-        theme.SetStylebox("bar_fill", t, PaintedPatch.Make(Tex("controls/bar-fill.png"), 0.25f, new Vector4(8, 0, 8, 0), Vector4.Zero));
 
         // The tech tree's cards (ui-assets.md §5): known in a colour wash, in sight inked only, fogged a grey silhouette.
         foreach ((string state, string file) in new[] { ("known", "known"), ("insight", "locked"), ("fogged", "fogged") })
@@ -152,11 +150,6 @@ internal static partial class OakLook
     /// <summary>The new mark's band, logical px.</summary>
     internal const float NewStrokeBand = 4f;
 
-    private static PenFrame Framed(StyleBoxFlat? box, Color line, int width) => new()
-    {
-        Box = box, Line = line, LineWidth = width, ContentMarginLeft = 18, ContentMarginRight = 18, ContentMarginTop = 9, ContentMarginBottom = 9,
-    };
-
     private static void NewValley(Theme theme)
     {
         string t = UiLook.Type;
@@ -171,22 +164,13 @@ internal static partial class OakLook
         theme.SetFont("blackletter", t, theme.DefaultFont);
 
         // ⭐ The one primary button, the new valley's Found (A242, `logo.md §9`; Joe: "Yes, build both"): filled rubric with a
-        // thin pen line inside its edge; paper words (6.4 : 1 on the rubric, 8.5 held). Focus is the pen line at full strength,
+        // thin pen line inside its edge, painted since A643 (`SmallParts`); paper words. Focus is the pen line at full strength,
         // drawn over the state. (The wax, A224, is gone: it copied the seal and was the loudest thing on the page.)
         theme.SetTypeVariation(UiLook.PrimaryButton, "Button");
-        foreach ((string state, Color fill, float edge, float line) in new[]
+        theme.SetStylebox("focus", UiLook.PrimaryButton, new PenFrame
         {
-            ("normal", Rubric, 1f, 0.55f), ("hover", Rubric.Lightened(0.08f), 1f, 0.55f), ("pressed", RubricInk, 1f, 0.55f),
-            ("hover_pressed", RubricInk, 1f, 0.55f), ("disabled", Rubric with { A = 0.45f }, 0.45f, 0.25f),
-        })
-        {
-            var box = new StyleBoxFlat { BgColor = fill, BorderColor = RubricInk with { A = edge } };
-            box.SetBorderWidthAll(2);
-            box.SetCornerRadiusAll(2);
-            theme.SetStylebox(state, UiLook.PrimaryButton, Framed(box, PaperWords with { A = line }, 1));
-        }
-
-        theme.SetStylebox("focus", UiLook.PrimaryButton, Framed(null, PaperWords, 2));
+            Line = PaperWords, LineWidth = 2, ContentMarginLeft = 18, ContentMarginRight = 18, ContentMarginTop = 9, ContentMarginBottom = 9,
+        });
 
         foreach (string colour in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color" })
         {
@@ -195,43 +179,6 @@ internal static partial class OakLook
 
         theme.SetColor("font_disabled_color", UiLook.PrimaryButton, PaperWords with { A = 0.7f });
         theme.SetFontSize("font_size", UiLook.PrimaryButton, 20);
-
-        // ---- the sliders (today Godot's grey): a thin ink groove, darker where it is set, an ink disc to hold ----
-        // (The bar's painted groove was tried first and read as nothing on the sheet at 1280.) ⚠️ Reaches the only other
-        // sliders, the grass lab's (§12.2).
-        theme.SetStylebox("slider", "HSlider", Groove(Ink with { A = 0.28f }));
-        theme.SetStylebox("grabber_area", "HSlider", Groove(Ink with { A = 0.7f }));
-        theme.SetStylebox("grabber_area_highlight", "HSlider", Groove(Ink with { A = 0.7f }));
-        theme.SetIcon("grabber", "HSlider", InkDisc(Ink));
-        theme.SetIcon("grabber_highlight", "HSlider", InkDisc(Lapis));
-    }
-
-    private static StyleBoxFlat Groove(Color ink)
-    {
-        var groove = new StyleBoxFlat { BgColor = ink, ContentMarginTop = 1.5f, ContentMarginBottom = 1.5f };
-        groove.SetCornerRadiusAll(2);
-        return groove;
-    }
-
-    /// <summary>A slider's grip: a 14 px disc of ink, its edge softened over a pixel, a paper glint off-centre.</summary>
-    private static ImageTexture InkDisc(Color ink)
-    {
-        const int size = 14;
-        var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
-        var centre = new Vector2((size - 1) / 2f, (size - 1) / 2f);
-        float radius = (size / 2f) - 0.5f;
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float d = new Vector2(x, y).DistanceTo(centre);
-                float a = Mathf.Clamp(radius - d + 0.5f, 0f, 1f);
-                Color c = new Vector2(x, y).DistanceTo(centre - new Vector2(2f, 2f)) < 1.6f ? ink.Lerp(Paper, 0.35f) : ink;
-                image.SetPixel(x, y, c with { A = a });
-            }
-        }
-
-        return ImageTexture.CreateFromImage(image);
     }
 
     /// <summary>What a theme alone restyles: the controls the game makes and never skins itself.</summary>
@@ -296,15 +243,6 @@ internal static partial class OakLook
         theme.SetIcon("pin_pinned", UiLook.Type, Box("pin-pinned-lapis"));
 
         theme.SetIcon("arrow", "OptionButton", SizedTexture.Of(Tex("controls/dropdown-arrow.png"), 10, 6));
-        var field = new StyleBoxFlat { BgColor = new Color("#f3e6c8"), BorderColor = Ink with { A = 0.4f } };
-        field.SetBorderWidthAll(1);
-        field.SetCornerRadiusAll(2);
-        field.SetContentMarginAll(4);
-        theme.SetStylebox("normal", "OptionButton", field);
-        theme.SetStylebox("normal", "LineEdit", field);
-        var fieldFocus = (StyleBoxFlat)field.Duplicate();
-        fieldFocus.BorderColor = Ink with { A = 0.75f };
-        theme.SetStylebox("focus", "LineEdit", fieldFocus);
         theme.SetColor("font_placeholder_color", "LineEdit", FieldHint);
         // The ✕ that clears a box (A612): inked, and lapis held, as a button's word is; Godot has no colour of its own for the pointer
         // over it. Unset, it was near-white on the cream: 1.06 and 1.17 : 1.

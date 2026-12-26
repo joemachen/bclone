@@ -110,7 +110,7 @@ public partial class VillageMap
         }
 
         PenGivesWay();
-        Color tint = PersonTint(1f);
+        Color tint = MarkTint;
         foreach (((int y, int x), List<(BuildingBadge Badge, string Says)> here) in over)
         {
             for (int i = here.Count - 1; i >= 0; i--)

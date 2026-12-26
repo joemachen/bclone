@@ -360,6 +360,48 @@ internal static class UiLook
     /// </summary>
     internal static StyleBox PillWarned() => Skin("pill_warn");
 
+    /// <summary>A painted mark drawn here, in an ink where it is a white one (<see cref="PenMarks"/>), through its mipmaps.</summary>
+    internal static void DrawMark(CanvasItem on, string name, Rect2 at, Color? ink = null)
+    {
+        RenderingServer.CanvasItemSetDefaultTextureFilter(on.GetCanvasItem(), RenderingServer.CanvasItemTextureFilter.LinearWithMipmaps);
+        on.DrawTextureRect(Mark(name), at, false, ink ?? Colors.White);
+    }
+
+    /// <summary>A painting by its role, standing at a size in a row.</summary>
+    internal static TextureRect Picture(string name, float wide, float tall, TextureRect.StretchModeEnum fit = TextureRect.StretchModeEnum.KeepAspectCentered) => new()
+    {
+        Texture = Mark(name),
+        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        StretchMode = fit,
+        CustomMinimumSize = new Vector2(wide, tall),
+        SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
+        TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps,
+        MouseFilter = Control.MouseFilterEnum.Ignore,
+    };
+
+    /// <summary>
+    /// ⭐ A slider whose stud looks different held than pointed at (A643): Godot draws one icon for both, so the held one is put on
+    /// while it is dragged.
+    /// </summary>
+    internal static void Slider(Slider slider)
+    {
+        string[] both = { "grabber", "grabber_highlight" }; // the pointer may leave the groove with the stud still in hand
+        slider.DragStarted += () =>
+        {
+            foreach (string icon in both)
+            {
+                slider.AddThemeIconOverride(icon, Mark("slider_held"));
+            }
+        };
+        slider.DragEnded += _ =>
+        {
+            foreach (string icon in both)
+            {
+                slider.RemoveThemeIconOverride(icon);
+            }
+        };
+    }
+
     /// <summary>A thin bar's track (<paramref name="fill"/> false) or its fill, in the working green.</summary>
     internal static StyleBox Bar(bool fill) => Skin(fill ? "bar_fill" : "bar_track");
 
@@ -389,6 +431,15 @@ internal static class UiLook
         }
 
         Square(close);
+        switch (grip)
+        {
+            case Button button:
+                PenMarks.On(button, wood: true);
+                break;
+            case Label dots:
+                PenMarks.On(dots, wood: true);
+                break;
+        }
     }
 
     /// <summary>Words on a head's dark band: the title's cream, or the grip's paler one.</summary>
@@ -407,6 +458,10 @@ internal static class UiLook
         button.Flat = false;
         button.ThemeTypeVariation = OakLook.SquareVariation;
         button.RemoveThemeColorOverride("font_color"); // its mark is the square's cream, not the paper's ink
+        if (PenMarks.NameOf(button.Text) is not null)
+        {
+            PenMarks.On(button, wood: true);
+        }
     }
 
     /// <summary>A − or a + beside a number in a list: the mark alone on the paper (A622).</summary>
@@ -414,7 +469,7 @@ internal static class UiLook
     {
         button.Flat = false;
         button.ThemeTypeVariation = OakLook.StepperVariation;
-        button.RemoveThemeColorOverride("font_color");
+        PenMarks.On(button, wood: false);
     }
 
     /// <summary>

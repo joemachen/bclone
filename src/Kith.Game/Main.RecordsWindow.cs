@@ -448,12 +448,8 @@ public partial class Main
         Modulate = new Color(1, 1, 1, faded ? 0.45f : 1f),
     };
 
-    private static ColorRect Hairline(float wide) => new()
-    {
-        Color = UiLook.Faint * new Color(1, 1, 1, 0.45f),
-        CustomMinimumSize = new Vector2(wide, 1),
-        MouseFilter = MouseFilterEnum.Ignore,
-    };
+    /// <summary>A pen's hairline across the page.</summary>
+    private static TextureRect Hairline(float wide) => UiLook.Picture("records_hair", wide, 3, TextureRect.StretchModeEnum.Scale);
 
     private static HBoxContainer Across(int separation)
     {
@@ -470,21 +466,12 @@ public partial class Main
     }
 
     /// <summary>
-    /// A plate on the window's paper (art spec §1) — a faint wash and a hairline with small margins: a founder's card, a shelf's
+    /// A plate on the window's paper (art spec §1) — a ruled sheet with coloured corners (painted, A643) and small margins: a founder's card, a shelf's
     /// tile, the tally. ⚠️ Not <c>CardSkin</c>: its margins are a card's, and seven tiles in it stood 1,040 wide.
     /// </summary>
     private static StyleBox Plate(float margin)
     {
-        var plate = new StyleBoxFlat
-        {
-            BgColor = UiLook.Text * new Color(1, 1, 1, 0.07f),
-            BorderColor = UiLook.Text * new Color(1, 1, 1, 0.3f),
-            CornerRadiusTopLeft = 3,
-            CornerRadiusTopRight = 3,
-            CornerRadiusBottomLeft = 3,
-            CornerRadiusBottomRight = 3,
-        };
-        plate.SetBorderWidthAll(1);
+        var plate = (StyleBox)UiLook.Skin("records_plate").Duplicate();
         plate.SetContentMarginAll(margin);
         return plate;
     }
@@ -790,7 +777,8 @@ public partial class Main
 
             bool folded = w.Folded.Contains(title);
             HBoxContainer head = Across(12);
-            var fold = new Button { Text = $"{(folded ? "▸" : "▾")}  {title} — {shelf.Met} of {shelf.Entries.Count}", Flat = true, ThemeTypeVariation = UiLook.HeaderButton };
+            var fold = new Button { Flat = true, ThemeTypeVariation = UiLook.HeaderButton };
+            PenMarks.Fold(fold, $"{title} — {shelf.Met} of {shelf.Entries.Count}", !folded, wood: false);
             fold.AddThemeFontSizeOverride("font_size", 19);
             fold.Pressed += () =>
             {

@@ -400,6 +400,7 @@ public sealed partial class NewGameScreen : Control
         backdrop.AddThemeStyleboxOverride("panel", UiLook.Backdrop());
         backdrop.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(backdrop);
+        AddChild(ThePaper());
 
         AddChild(BuildTheMap());
         AddChild(BuildTheStrip());
@@ -435,8 +436,8 @@ public sealed partial class NewGameScreen : Control
     {
         _veil = new Control { MouseFilter = MouseFilterEnum.Ignore };
         _veil.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        Color wash = UiLook.Backdrop().BgColor with { A = 0.75f };
-        _veil.Draw += () => _veil.DrawRect(new Rect2(Vector2.Zero, new Vector2(Room, _veil.Size.Y)), wash);
+        _veil.TextureRepeat = TextureRepeatEnum.Mirror;
+        _veil.Draw += () => _veil.DrawTextureRect(UiLook.Mark("valley_paper"), new Rect2(Vector2.Zero, new Vector2(Room, _veil.Size.Y)), true, new Color(1f, 1f, 1f, 0.8f));
 
         _veilWords = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
         _veilWords.AddThemeStyleboxOverride("panel", UiLook.SmallBox());
@@ -662,6 +663,7 @@ public sealed partial class NewGameScreen : Control
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
             CustomMinimumSize = new Vector2(100, 0),
         };
+        UiLook.Slider(slider);
         slider.ValueChanged += value =>
         {
             if (!_settingControls)
@@ -689,6 +691,20 @@ public sealed partial class NewGameScreen : Control
         }
 
         return box;
+    }
+
+    /// <summary>The painted paper the valley is drawn on, laid again and again, every other one turned over so no seam shows.</summary>
+    private static TextureRect ThePaper()
+    {
+        var paper = new TextureRect
+        {
+            Texture = UiLook.Mark("valley_paper"),
+            StretchMode = TextureRect.StretchModeEnum.Tile,
+            TextureRepeat = TextureRepeatEnum.Mirror,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        paper.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        return paper;
     }
 
     /// <summary>The share code and Copy, then Back, Defaults and Found — pinned under the scroll (§12.2).</summary>

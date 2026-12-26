@@ -61,7 +61,7 @@ public partial class Main
             // The head's title, kept so across a fold (the fold writes the window's own title back: this runs after it).
             if (_titled.Find(t => t.Panel == window) is { Header: Button header })
             {
-                void Retitle(bool open) => header.Text = $"{(open ? "▾" : "▸")} {PeopleAndProfessionsTitle}";
+                void Retitle(bool open) => PenMarks.Fold(header, PeopleAndProfessionsTitle, open, wood: true);
                 Retitle(header.ButtonPressed);
                 header.Toggled += Retitle;
             }

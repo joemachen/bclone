@@ -178,7 +178,7 @@ public partial class VillageMap
 
         float s = SickFacePixels;
         DrawCircle(centre + new Vector2(s * 0.1f, s * 0.14f), s * 0.44f, new Color(0.16f, 0.12f, 0.08f, 0.28f));
-        DrawTextureRect(face, new Rect2(centre - new Vector2(s / 2f, s / 2f), new Vector2(s, s)), tile: false);
+        DrawTextureRect(face, new Rect2(centre - new Vector2(s / 2f, s / 2f), new Vector2(s, s)), tile: false, modulate: MarkTint);
     }
 
     /// <summary>
@@ -200,7 +200,7 @@ public partial class VillageMap
 
         Rect2 at = RemedyRectBeside(faceCentre, markPixels);
         DrawCircle(at.GetCenter() + new Vector2(RemedyJarPixels * 0.08f, RemedyJarPixels * 0.12f), RemedyJarPixels * 0.4f, new Color(0.16f, 0.12f, 0.08f, 0.28f));
-        DrawTextureRect(jar, at, tile: false);
+        DrawTextureRect(jar, at, tile: false, modulate: MarkTint);
     }
 
     private Texture2D TheStraw() => _straw ??= Painted(PaintTheStraw(), StrawPixels, StrawPixels);

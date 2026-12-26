@@ -51,9 +51,6 @@ public partial class VillageMap
         return nearest;
     }
 
-    /// <summary>A material's painting, as the map paints its roofs with it.</summary>
-    internal CanvasTexture? RoofTexture(RoofMaterial material) => RoofTextureOf(material);
-
     /// <summary>
     /// How full a site is drawn, 0 to 1: every material plus the work, so a two-material building fills honestly rather than
     /// showing full while its stone is still coming (D213); a demolition drains where a construction fills.

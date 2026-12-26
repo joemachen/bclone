@@ -398,7 +398,7 @@ wins.**
   either side of it — the panel is ~360 px at 1280, and the words beside it would leave the slider ~90 px.
 - **The sliders are skinned** in the theme (today they are Godot's grey): a thin ink groove, darker where it is set,
   and an ink disc to hold. (The in-game bar's painted `bar-track` was tried first and read as nothing on the sheet at
-  1280.) ⚠️ This reaches the only other sliders, the grass lab's.
+  1280.) ⚠️ This reaches the only other sliders, the grass lab's. *(Painted since A643: an oak groove and a bronze stud, `awaiting-paint.md §5`.)*
 - **Found a new village is the one primary button** (A242: a thin pen line inside its edge, `logo.md §9`): filled rubric, paper-coloured words, larger (20 px against the
   panel's 16). **Back** and **Defaults** are the theme's quiet ink buttons.
 - **The share code** stays the panel's normal size and is cut with an ellipsis where it runs out — never shrunk;

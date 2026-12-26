@@ -323,27 +323,41 @@ public sealed partial class TitleScreen
     }
 
     /// <summary>
-    /// The new valley's <i>Found</i> (A242): the look's red box with a pen line inside it in every state, its words at 4.5 : 1 or
-    /// more on the fill, and the keyboard on it a line alone.
+    /// The new valley's <i>Found</i> (A242): painted (A643) in every state, its words at 4.5 : 1 or
+    /// more on the palest paint of its middle, and the keyboard on it a line alone.
     /// </summary>
     private IEnumerable<string> TheFoundButton()
     {
         foreach ((string state, string colour) in new[] { ("normal", "font_color"), ("hover", "font_hover_color"), ("pressed", "font_pressed_color") })
         {
-            if (GetThemeStylebox(state, UiLook.PrimaryButton) is not PenFrame { Box: { } box, Line.A: > 0.5f })
+            if (GetThemeStylebox(state, UiLook.PrimaryButton) is not PaintedPatch { Texture: { } painting } || painting.GetImage() is not { } red)
             {
-                yield return $"Found's {state} is not the red box with the pen line";
+                yield return $"Found's {state} is not painted";
                 continue;
             }
 
-            double ratio = Ratio(GetThemeColor(colour, UiLook.PrimaryButton), box.BgColor);
+            if (red.IsCompressed())
+            {
+                red.Decompress();
+            }
+
+            Color words = GetThemeColor(colour, UiLook.PrimaryButton);
+            double ratio = double.MaxValue;
+            for (int x = red.GetWidth() / 4; x < red.GetWidth() * 3 / 4; x += 4)
+            {
+                for (int y = red.GetHeight() / 3; y < red.GetHeight() * 2 / 3; y += 4)
+                {
+                    ratio = System.Math.Min(ratio, Ratio(words, red.GetPixel(x, y) with { A = 1f }));
+                }
+            }
+
             if (ratio < 4.5)
             {
                 yield return $"Found's words read at {ratio:F2} : 1 {state}";
             }
         }
 
-        if (GetThemeStylebox("focus", UiLook.PrimaryButton) is not PenFrame { Box: null })
+        if (GetThemeStylebox("focus", UiLook.PrimaryButton) is not PenFrame)
         {
             yield return "the keyboard on Found is not a line alone";
         }
