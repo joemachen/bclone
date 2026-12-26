@@ -124,6 +124,10 @@ Sheets 37–44 and `NOTE-badges.md`. In place of the ring round a full store and
 - Two at once (a barn, market, stall or trading post): side by side, the stopped one on the left. An infirmary's stands at its edge, off most of the open beds.
 - Pointing at one tells the reason, on the tooltip's slip. A card's picture wears it at its corner; Settings, before its row; the words say *badge* for *ring*.
 - ⚠️ **It wants the sim's word:** `SimWorld.IdleNote` is a sentence. The kind of reason and the good have to come beside it; the view must not read them out of the words.
+- **"Enough already" is off by default** (Joe, after the picks: *"'enough already' can off by default in the settings"*; three stopped buildings in four on his saves are stopped by it, D1396).
+  Its own tick, `enough_markers`, under `idle_markers` in Settings' *On the map*: *"mark buildings that have made enough"*, default off, so a settings file
+  without the entry means off. `idle_markers` off hides every badge for a stopped building, this one too, and a card's own marker button still hides that building's. The card's sentence
+  stays either way.
 - Grain kept to eat, firewood kept for the winter and a firewood limit too low are none of the eight: the missing badge with grain or firewood is the advice.
 
 ## 8. What has to hold
