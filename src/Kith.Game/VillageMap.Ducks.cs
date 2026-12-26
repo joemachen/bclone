@@ -39,8 +39,6 @@ public partial class VillageMap
     /// <summary>How long the ring on the water spreads where a duck left it, or came down.</summary>
     private const double DuckRingSeconds = 1.3;
 
-    private static readonly Color DrakeWing = new("#7d7766"), DuckWing = new("#6e5338"), DuckWingEdge = new("#efe9da");
-
     /// <summary>
     /// One duck's flight at a moment: how far it is from its place on the water (tiles), which way it flies, how high, how much of the
     /// sitting bird and of the flying one shows, and how far the ring on the water has spread (0 when there is none).
@@ -137,7 +135,6 @@ public partial class VillageMap
             return;
         }
 
-        float u = _pixelsPerTile, span = Mathf.Clamp(0.6f * u, 10f, 29f);
         double season = _world!.Tick + _alpha;
         int far = Mathf.CeilToInt(DuckFlown((float)DuckFlightSeconds)) + FowlReachTiles + 2;
         foreach (GridPos home in SkyHomes().Fowl)
@@ -159,47 +156,10 @@ public partial class VillageMap
                 (Vector2 a, Vector2 b) = FowlReachBy(home, water);
                 Vector2 at = ToScreen(FowlOnItsWater(a, b, seed, season, drake).At + flight.Off);
                 float beat = (float)(_peopleClock * Mathf.Tau * 3.6) + (drake ? 0f : 1.3f);
-                DrawABirdAloft(at + (SkyShadowWay * flight.High * u), flight.Way, span * 0.9f, beat, AtNight(SkyShadow with { A = 0.2f * flight.Aloft }), neck: true);
-                DrawADuckAloft(at, flight.Way, span, beat, drake, flight.Aloft);
+                PaintedBird bird = drake ? DrakeAloft : DuckAloft;
+                DrawABirdsShadow(bird, at, flight.Way, beat, flight.High, 0.21f * flight.Aloft);
+                DrawABirdAloft(bird, at, flight.Way, beat, flight.Aloft);
             }
         }
-    }
-
-    /// <summary>A mallard in the air, from above: the sky's birds' wings and beat (<see cref="DrawABirdAloft"/>) in the pair's own colours — the
-    /// drake's grey back, white ring and green head, the duck brown — inked as they are on the water.</summary>
-    private void DrawADuckAloft(Vector2 at, Vector2 way, float span, float beat, bool drake, float shows)
-    {
-        Color Lit(Color c) => AtNight(c with { A = c.A * shows });
-        var side = new Vector2(-way.Y, way.X);
-        Vector2 On(float along, float across) => at + (way * (along * span)) + (side * (across * span));
-        float open = 0.74f + (0.26f * Mathf.Cos(beat)), lift = 0.5f + (0.5f * Mathf.Sin(beat)), line = Mathf.Max(1f, span * 0.035f);
-        Color ink = Lit(BeastInk with { A = 0.8f });
-
-        // The wings: broad at the shoulder, swept back to a point, the pale bar along the trailing edge of each.
-        foreach (float s in new[] { -1f, 1f })
-        {
-            float elbow = 0.25f * open * s, tip = 0.52f * open * s;
-            Vector2[] wing =
-            [
-                On(0.12f, 0.03f * s), On(0.15f + (0.05f * lift), elbow), On(-0.08f + (0.10f * lift), tip),
-                On(-0.02f + (0.02f * lift), elbow * 1.05f), On(-0.05f, 0.03f * s),
-            ];
-            PenFill(wing, Lit(drake ? DrakeWing : DuckWing));
-            PenLine(On(0.0f, 0.07f * s), On(0.02f + (0.02f * lift), elbow), Lit(DuckWingEdge), line * 1.2f);
-            PenStroke([.. wing, wing[0]], ink, line);
-        }
-
-        // The tail, the body, the neck stretched out before it, the head and the bill.
-        Vector2[] body = [On(-0.25f, -0.035f), On(-0.12f, -0.065f), On(0.06f, -0.07f), On(0.15f, -0.035f), On(0.15f, 0.035f), On(0.06f, 0.07f), On(-0.12f, 0.065f), On(-0.25f, 0.035f)];
-        PenFill(body, Lit(drake ? DrakeBody : DuckBody));
-        PenStroke([.. body, body[0]], ink, line);
-        PenLine(On(0.15f, 0f), On(0.30f, 0f), ink, (span * 0.075f) + line);
-        PenLine(On(0.15f, 0f), On(0.30f, 0f), Lit(drake ? DrakeHead : DuckHead), span * 0.075f);
-        if (drake)
-        {
-            PenLine(On(0.16f, -0.037f), On(0.16f, 0.037f), Lit(FowlNeckRing), line);
-        }
-
-        PenLine(On(0.30f, 0f), On(0.37f, 0f), Lit(FowlBill), Mathf.Max(1f, span * 0.045f));
     }
 }

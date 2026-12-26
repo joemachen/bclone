@@ -72,6 +72,9 @@ public partial class VillageMap
     /// <summary>The mallards: the feet line is the waterline under the body.</summary>
     internal static readonly PaintedKind PaintedDrake = new("drake", 352, 190, 148.8f, 1.03f, 168f), PaintedDuck = new("duck", 352, 190, 148.8f, 1.03f, 168f);
 
+    /// <summary>The crow on the ground and at a carcass, 0.42 of a tile to its cell; and the chick, half that (A639). Both stand, step and peck.</summary>
+    internal static readonly PaintedKind PaintedCrow = new("crow", 256, 256, 225f, 1.427f, 128f), PaintedChick = new("chick", 256, 256, 225f, 0.713f, 128f);
+
     /// <summary>How far off the ground a rabbit is drawn mid-hop (its lift, 0 to 1) before it is painted stretched out.</summary>
     internal const float RabbitHopsAbove = 0.15f;
 

@@ -2,7 +2,7 @@
 
 **Status:** ✅ **BUILT on `art` (A520, 2026-12-17). Joe's look (A521): *"birds & fish = yes"* — §2–§3 kept, and merged into `main`
 at his word (`d3ccf902`, A522; pushed at his word, A523); *"clouds & rain - put on hold for now. not sure if i want to pursue."* — ⏸️ §4–§5 ON HOLD, taken out of the code
-(whole at `32780d8c`, A520). The ducks flying (§2.4) ✅ BUILT (A538, 2026-12-20) and MERGED INTO `main` at Joe's word (`b8ed49c2`, A539) and pushed (A540).** Every look pick below is the art lane's, recorded with the option passed over, **his to overrule**. Art lane, view only: **no sim state, nothing saved, nothing hashed.**
+(whole at `32780d8c`, A520). The ducks flying (§2.4) ✅ BUILT (A538, 2026-12-20) and MERGED INTO `main` at Joe's word (`b8ed49c2`, A539) and pushed (A540). ✅ The birds PAINTED (§2.5, A639, 2026-12-25), on `art`, not merged.** Every look pick below is the art lane's, recorded with the option passed over, **his to overrule**. Art lane, view only: **no sim state, nothing saved, nothing hashed.**
 Neighbours: `snowfall.md` (the snowfalls' schedule and layer, which the rain copies — Joe's call 2 there, *"Snow first, rain later"*),
 `wild-art.md` (the people's clock, the animals' hashes), `drought.md` (the dry year, the one weather fact the sim keeps), A67 (the
 cloud shadows Joe disliked — the frame is not them).
@@ -31,7 +31,7 @@ shown (A189's preview), that season's birds.
   over each as a sine, so a migration starts and ends with a few.
 - The map is cut into **lanes 22 tiles wide**; each lane has a skein due every **80 s**, and at the season's height **six in ten
   fly** (`SkeinMostShare` 0.6). A skein crosses at **2 tiles a second**, slanted off true north–south by its own hash.
-- Each goose a brush's two strokes and a neck (`DrawABirdAloft`), wings beating out of step; **a faint cool shadow** lies 1.8
+- Each goose painted (§2.5; until A639 a brush's two strokes and a neck), wings beating out of step; **a faint cool shadow** lies 1.8
   tiles off to the lower right (the light is from the upper left), so they read as *high*.
 - **At most 4 skeins drawn** at once (`SkeinsDrawnAtMost`); the skeins are drawn at every zoom, over the canopy.
 
@@ -48,7 +48,7 @@ shown (A189's preview), that season's birds.
 
 - **A party of 2–4 crows on one field tile in 8** (Field, Sown or Ripe ground) **from autumn's first days to winter's middle** —
   rising over the first 0.15 of a season, whole through autumn, fading out across winter's first half.
-- They peck (drawn as the carcass's crows are, `DrawACrow`), and every **34 s** the party lifts, flies a few tiles to another patch of field,
+- They peck (the same painted crow as the carcass's, `DrawACrow`), up to 1.3 tiles apart (0.7 until A639), and every **34 s** the party lifts, flies a few tiles to another patch of field,
   and settles.
 - **At most 36 crows** in view. Not under 12 px a tile.
 
@@ -66,6 +66,17 @@ Joe, 2026-12-19: *"ducks should fly away sometimes, or fly in. less than regular
   and flies off his shoulder. A ring spreads on the water where each lifts or lands. The shadow parts from them as they climb.
 - Off with the animals' switch. Under 12 px a tile the flight is not drawn, and the pair fades from the water and back.
 - The sim's wildfowl and its hunters are untouched: a pair away is the picture's, never a catch gone.
+
+### 2.5 The birds painted (`VillageMap.BirdsPainted.cs`, A639)
+
+Joe: *"are ALL of the birds in the game painted?"*, then *"A for all"* on sheets 31–36. When and where they fly is §2.1–§2.4's, unchanged.
+
+- **In the air:** one sheet a bird in `textures/animals/` (`goose_aloft`, `songbird_aloft`, `crow_aloft`, `drake_aloft`, `duck_aloft`), three cells of 256 px across,
+  seen from above, heading up: wings level, raised, pressed down. Under each, its own shape in white, softened: the shadow, drawn in the sky shadow's ink.
+- **A beat** goes level, up, level, down (`WingsAt`) at the rate each bird beat before.
+- **Size** (wingspan in tiles, and its least and most pixels): goose 0.72, 14–36; songbird 0.46, 11–23; crow 0.5, 11–25; mallard 0.64, 12–31.
+- **On foot:** the crow (0.42 of a tile to its cell) and the chick (0.21) are beasts' sheets (`beasts-painted.md §3`), three poses, standing, stepping, pecking.
+- The probe's `painted birds:` line holds the sheets, the shadows, the wings and the beat; `painted beasts:` holds the crow and the chick.
 
 ## 3. Fish jumping (`VillageMap.FishJumps.cs`)
 

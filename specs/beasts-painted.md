@@ -60,3 +60,5 @@ Each painted kind's sheet loads at three cells of its row's size; the walking po
 follows the gait, a grazing hen pecks three times a stride; each look is its own painting — the young as the grown, the three goat
 coats and hen plumages each their own, a hart one deer in three; Tobin's oxen have none. Red-checked (A550): `FeetY` moved, the
 mirror left out, the boar's painting given to the sheep → 5 faults.
+
+⭐ The crow on foot and the chick joined them at A639 (`skies.md §2.5`).
