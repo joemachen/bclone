@@ -395,7 +395,7 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 | **B2 · The ground of every work yard** 🎨 *painted, A620* | left: the paving outside the library | §17.5: 1 |
 | **B3 · Goods lying in the open** ✅ *painted, A631 (`stock-piles.md §12`)* | nothing left | — |
 | **B4 · The windows' small parts** 🎨 *painted, A643 (`awaiting-paint.md §5`)* | left: the picture on the card of a bridge, the fountain, the Shining Rock and a holding pen | §17.10: 1 |
-| **B5 · The yards in most villages** | the fisher's dock, net and creels; the forager's, forester's and hunter's things; the barn's rick, trough and sty; the farm's tools; the smithy; the tavern and brewery; the school's playground; the well's trough | §17.5: 2, 4–7, 9, 15, 17, 20, 21, 24, 35 · §17.3: 19, 22, 25 |
+| **B5 · The yards in most villages** 🎨 *round one mocked, A646, waiting for Joe's picks (`awaiting-paint.md §8`); round two: rows 17's farmyards, 21, 24 and §17.3's* | the fisher's dock, net and creels; the forager's, forester's and hunter's things; the barn's rick, trough and sty; the farm's tools; the smithy; the tavern and brewery; the school's playground; the well's trough | §17.5: 2, 4–7, 9, 15, 17, 20, 21, 24, 35 · §17.3: 19, 22, 25 |
 | **B6 · Buildings with no painted version** | the town hall, the quarry hut, the mine hut, the great library and its court, the founders' cart, the granary's hoist | §17.3: 1–4, 11 · §17.5: 19 |
 | **B7 · Small creatures** 🎨 *the birds painted, A639 (`awaiting-paint.md §6`)* | left: bees, leaping fish, the deer's carcass, fleeces | §17.2: 8–11, 13 |
 | **B8 · Building work** | a site on rough ground, repairs, pulling down, a building waiting to be set down | §17.3: 14, 15, 16 |
@@ -492,7 +492,7 @@ stone, ladder and the washing's cloths, from one sheet (`textures/buildings/yard
 4. 🖌️ Hunter's yard. Drawn: hide frame, hide, meat rack. Small. B5
 5. ⏳ Forager's yard: three baskets, the herb rack. Small. B5
 6. ⏳ Forester's yard: the seedling bed. Small. B5
-7. ⏳ Fisher's yard: net frame, creels, fish rack, dock. Small. B5
+7. ⏳ Fisher's yard: net frame, creels, fish rack, dock, its boat (*the boat added, A646*). Small. B5
 8. ✅ Granary, warehouse, market and trading post yards, and the stalls' counters: the goods in them — painted, A631 (the granary's hoist is B6's).
 9. 🖌️ Smithy's yard. Drawn: charcoal heap, grindstone, quench water, iron bars. Small. B5
 10. 🖌️ Quarry's yard. Drawn: wheelbarrow. Small. B13

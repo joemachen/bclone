@@ -3,7 +3,8 @@
 > **Status: ✅ batches 1 and 2 PAINTED AND IN THE GAME, merged into `main` and pushed (`b11b51a9`, A623, 2026-12-24): the vegetable beds, the handcart, the privy and the work
 > yards' ground (A620, Joe's *"Yes, A for all"*), then the woodshed, bench, sundial, water butt, doorstep and washing line (A621, his *"Yes to all"*).
 > ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME, merged and pushed (`1b518d4f`, in `ada6b66c`; A631, his *"A for all"*; A634).
-> ✅ Batch 4, the windows' small parts, PAINTED AND IN THE GAME, merged and pushed (`ac501841`, A643, his *"A for all"*). ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). ✅ Badges over buildings IN THE GAME, merged and pushed (`1fb5a1af`, A640, the same words) (§7).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> ✅ Batch 4, the windows' small parts, PAINTED AND IN THE GAME, merged and pushed (`ac501841`, A643, his *"A for all"*). ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). ✅ Badges over buildings IN THE GAME, merged and pushed (`1fb5a1af`, A640, the same words) (§7).
+> ⏸️ Batch 5, the yards in most villages: round one MOCKED (A646), waiting for his picks; round two not mocked (§8).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked
@@ -143,7 +144,27 @@ Sheets 37–44 and `NOTE-badges.md`. In place of the ring round a full store and
   stays either way.
 - Grain kept to eat, firewood kept for the winter and a firewood limit too low are none of the eight pictures: the missing badge with grain or firewood (`KeptForTheVillage`).
 
-## 8. What has to hold
+## 8. Batch 5 — the yards in most villages (round one mocked A646; waiting for Joe's picks)
+
+Sheets 56–61 and `NOTE-yards.md`. Two mock sheets on one layout, 2048 painted, 1024 shown; sources in `D:/Projects/brushes/yards/`. Each thing at the place and about the size it is drawn now.
+
+| Yard (sheet) | A (the advice) | B |
+|---|---|---|
+| Woodcutter, and the carpenter's chips (57) | chips where they fell | raked into a heap |
+| Hunter (57) | deer hide laced to poles, joints hung | scraped hide in a hoop, strips on slats |
+| Forager (58) | round baskets, herbs in bunches | trugs, herbs on slats |
+| Forester (58) | seedlings in a woven edge | open dug rows |
+| Fisher (59) | new boards, dark boat, net and fish hung | weathered boards, blue boat, net spread, fish split |
+| Smithy (60) | loose charcoal, flat grindstone, bars laid out | boarded bin, mounted stone, bars crossed |
+| Farmhouse, and the quarry's barrow (60) | tools on a rail, wooden barrow | tools on the ground, blue barrow |
+| Barn (61) | round roped rick | square stack, cut |
+| Trough, at a barn and a well (61) | hollowed log | boards and iron |
+
+- Not on a sheet: the stone in a working quarry's barrow, painted with the barrow.
+- To put right when they are painted: a smithy's grindstone stands on its charcoal, under half the iron; a doorstep covers part of a forager's basket, a forester's bed and a fisher's creel.
+- **Round two, not mocked:** brewery and tavern, the school's playground, the sty, coop, goats' rack, pork, eggs and fleeces, the fold's hurdles, the boat's ropes and stakes, the snow along a woven fence.
+
+## 9. What has to hold
 
 - Nothing moves: every thing stands where it stood, at the size it was.
 - It reads at the game's own zooms: a thing here is 20–60 px across, so the ink is thick and the detail large.
