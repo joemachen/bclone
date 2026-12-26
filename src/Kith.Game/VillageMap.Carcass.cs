@@ -28,7 +28,7 @@ public partial class VillageMap
     internal const float FadesFrom = 0.9f;
 
     private static readonly Color CarcassHide = new("#a8743c"), CarcassRotten = new("#6a5644"), CarcassBone = new("#ebe3cf"),
-        CarcassGround = new("#5e4a36"), CrowInk = new("#1e1a1a"), CrowBeak = new("#4a4038"), CarcassLegs = new("#4a3424");
+        CarcassGround = new("#5e4a36"), CarcassLegs = new("#4a3424");
 
     /// <summary>
     /// Pure: how far a carcass has rotted, 0 the day it fell to 1 the tick it is gone, from the sim's own numbers — what is left of
@@ -165,18 +165,5 @@ public partial class VillageMap
         Color antler = AtNight(Antler with { A = shows });
         PenLine(crown, crown + new Vector2(-0.02f * u * facing, -0.09f * u), antler, line);
         PenLine(crown + new Vector2(-0.01f * u * facing, -0.045f * u), crown + new Vector2(0.03f * u * facing, -0.07f * u), antler, line);
-    }
-
-    /// <summary>A crow at the carcass, pecking on the people's clock.</summary>
-    private void DrawACrow(Vector2 at, float facing, float t, float shows)
-    {
-        float u = _pixelsPerTile;
-        float peck = Mathf.Max(0f, Mathf.Sin(t * 3f)) * 0.025f * u;
-        Color c = AtNight(CrowInk with { A = shows });
-        PenFill(Ellipse(at, 0.065f * u, 0.035f * u, 10), c);
-        Vector2 head = at + new Vector2(0.06f * u * facing, (-0.03f * u) + peck);
-        PenDisc(head, 0.024f * u, c);
-        PenLine(head, head + new Vector2(0.035f * u * facing, 0.01f * u), AtNight(CrowBeak with { A = shows }), Mathf.Max(1f, u * 0.012f));
-        PenLine(at + new Vector2(-0.05f * u * facing, -0.005f * u), at + new Vector2(-0.1f * u * facing, 0.012f * u), c, Mathf.Max(1f, u * 0.028f));
     }
 }

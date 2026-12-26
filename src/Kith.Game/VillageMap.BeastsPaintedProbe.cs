@@ -15,6 +15,7 @@ public partial class VillageMap
     {
         PaintedBoar, PaintedCow, PaintedDeer, PaintedHart, PaintedSheep, PaintedShorn, PaintedPig, PaintedSpotted,
         PaintedGoats[0], PaintedGoats[1], PaintedGoats[2], PaintedHens[0], PaintedHens[1], PaintedHens[2], PaintedRabbit, PaintedDrake, PaintedDuck,
+        PaintedCrow, PaintedChick,
     };
 
     private string ThePaintedBeastsHold()

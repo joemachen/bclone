@@ -166,7 +166,12 @@ public partial class VillageMap
     /// </summary>
     private void DrawAHen(Vector2 feet, Color plumage, float facing, bool grazing, float step, float grown)
     {
-        // ⭐ A grown hen painted (A552); a chick is drawn, as small as it is.
+        // ⭐ A grown hen painted (A552), and a chick (A639), pecking and stepping as she does.
+        if (PaintsPeople && grown < ChickBelow && DrawThePaintedBeast(PaintedChick, feet, facing, PaintedHenPoseOf(grazing, step), SmallGameLength))
+        {
+            return;
+        }
+
         if (PaintsPeople && grown >= ChickBelow && PaintedHenOf(plumage) is PaintedKind hen
             && DrawThePaintedBeast(hen, feet, facing, PaintedHenPoseOf(grazing, step), SmallGameLength * grown))
         {

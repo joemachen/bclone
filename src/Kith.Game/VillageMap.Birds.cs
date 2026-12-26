@@ -52,7 +52,7 @@ public partial class VillageMap
     /// <summary>The valley's light is from the upper left (the terrain's), so a shadow falls to the lower right, as a snowflake's does (A77).</summary>
     private static readonly Vector2 SkyShadowWay = new(0.70710678f, 0.70710678f);
 
-    private static readonly Color GooseInk = new("#3a3833"), SmallBirdInk = new("#2e2620"), SkyShadow = new("#3b4660");
+    private static readonly Color SkyShadow = new("#3b4660");
 
     // ---------------------------------------------------------------
     //  Geese (§2.1): a V high over the valley, north in spring, south in autumn
@@ -251,6 +251,9 @@ public partial class VillageMap
     /// <summary>The most crows drawn in a frame.</summary>
     internal const int CrowsDrawnAtMost = 36;
 
+    /// <summary>How far apart a party's crows stand and fly, in tiles (A639: 0.7 until the painted ones, which are larger).</summary>
+    internal const float CrowsApartTiles = 1.3f;
+
     /// <summary>
     /// ⭐ Pure: the share of field parties out at this point of the year — the harvest: from autumn's first days, most through
     /// its middle, a few gleaning into winter's first fortnight; none from late winter to the end of summer.
@@ -325,25 +328,6 @@ public partial class VillageMap
     /// <summary>Under this many pixels a tile the small birds and the crows are specks and are not drawn.</summary>
     internal const float SmallBirdsZoomFloor = 12f;
 
-    /// <summary>
-    /// A bird seen from above in flight: a body along its way, two wings out to the sides bent back, the beat seen as the wings'
-    /// span narrowing and the elbows lifting — the brush's two strokes that read as a bird at any size. A goose has a neck.
-    /// </summary>
-    private void DrawABirdAloft(Vector2 at, Vector2 way, float span, float beat, Color ink, bool neck)
-    {
-        var side = new Vector2(-way.Y, way.X);
-        float open = 0.72f + (0.28f * Mathf.Cos(beat));
-        float lift = 0.5f + (0.5f * Mathf.Sin(beat));
-        float width = Mathf.Max(1.3f, span * 0.1f);
-        foreach (float s in new[] { -1f, 1f })
-        {
-            Vector2 elbow = at + (side * s * span * 0.24f * open) + (way * span * (0.04f + (0.08f * lift)));
-            Vector2 tip = at + (side * s * span * 0.5f * open) - (way * span * (0.12f - (0.08f * lift)));
-            PenStroke([at, elbow, tip], ink, width);
-        }
-
-        PenLine(at - (way * span * 0.16f), at + (way * span * (neck ? 0.32f : 0.12f)), ink, width * 1.3f);
-    }
 
     /// <summary>
     /// ⭐ What lives on the ground and the water (§2.3, §3): the crows on the fields and the fish jumping. Over the woods' game,
@@ -517,8 +501,6 @@ public partial class VillageMap
     {
         GeneratedMap map = _world!.Map;
         var view = new Rect2(minX, minY, maxX - minX, maxY - minY);
-        float u = _pixelsPerTile;
-        float span = Mathf.Clamp(0.6f * u, 10f, 20f);
         foreach (Skein skein in SkeinsInView(_peopleClock, into, map.MinX, map.MinY, map.Width, map.Height, view))
         {
             var side = new Vector2(-skein.Way.Y, skein.Way.X);
@@ -532,12 +514,11 @@ public partial class VillageMap
                     float beat = (float)(_peopleClock * Mathf.Tau * 1.3) + (j * 0.9f);
                     if (pass == 0)
                     {
-                        DrawABirdAloft(ToScreen(at) + (SkyShadowWay * SkeinHighTiles * u), skein.Way, span * 0.9f, beat,
-                            AtNight(SkyShadow with { A = 0.22f * skein.Shows }), neck: true);
+                        DrawABirdsShadow(GooseAloft, ToScreen(at), skein.Way, beat, SkeinHighTiles, 0.23f * skein.Shows);
                     }
                     else
                     {
-                        DrawABirdAloft(ToScreen(at), skein.Way, span, beat, AtNight(GooseInk with { A = 0.85f * skein.Shows }), neck: true);
+                        DrawABirdAloft(GooseAloft, ToScreen(at), skein.Way, beat, skein.Shows);
                     }
                 }
             }
@@ -546,8 +527,6 @@ public partial class VillageMap
 
     private void DrawTheFlocks(int minX, int maxX, int minY, int maxY, double into)
     {
-        float u = _pixelsPerTile;
-        float span = Mathf.Clamp(0.36f * u, 8f, 14f);
         foreach ((GridPos home, uint seed, FlockFlight flight) in FlocksInView(SkyHomes().Flocks, minX, maxX, minY, maxY, _peopleClock, into))
         {
             Vector2 from = FlockTreeAfter(home, flight.Round - 1, IsWoodland), to = FlockTreeAfter(home, flight.Round, IsWoodland);
@@ -575,8 +554,8 @@ public partial class VillageMap
                 Vector2 way = ((mid.Lerp(to, t) - from.Lerp(mid, t)).Normalized() is var w && w != Vector2.Zero) ? w : Vector2.Up;
                 float high = Mathf.Sin(Mathf.Pi * t) * 0.8f;
                 float beat = (float)(_peopleClock * Mathf.Tau * 4.5) + (b * 1.7f);
-                DrawABirdAloft(ToScreen(at) + (SkyShadowWay * high * u), way, span, beat, AtNight(SkyShadow with { A = 0.18f * shows }), neck: false);
-                DrawABirdAloft(ToScreen(at), way, span, beat, AtNight(SmallBirdInk with { A = 0.9f * shows }), neck: false);
+                DrawABirdsShadow(SongbirdAloft, ToScreen(at), way, beat, high, 0.19f * shows);
+                DrawABirdAloft(SongbirdAloft, ToScreen(at), way, beat, shows);
             }
         }
     }
@@ -585,8 +564,6 @@ public partial class VillageMap
     {
         GeneratedMap map = _world!.Map;
         bool Gleaned(GridPos t) => map.Contains(t) && CrowsGlean(map.TerrainAt(t));
-        float u = _pixelsPerTile;
-        float span = Mathf.Clamp(0.36f * u, 6f, 13f);
         foreach ((GridPos home, uint seed, int crows, float shows) in CrowsInView(SkyHomes().Crows, minX, maxX, minY, maxY, into))
         {
             double t = (_peopleClock / CrowRoundSeconds) + ((seed % 991) / 991.0);
@@ -595,7 +572,7 @@ public partial class VillageMap
             Vector2 from = CrowPatchAfter(home, k - 1, Gleaned), to = CrowPatchAfter(home, k, Gleaned);
             for (int c = 0; c < crows; c++)
             {
-                var spot = new Vector2(Hash01((int)seed, c, 8847) - 0.5f, Hash01(c, (int)seed, 8849) - 0.5f) * 0.7f;
+                var spot = new Vector2(Hash01((int)seed, c, 8847) - 0.5f, Hash01(c, (int)seed, 8849) - 0.5f) * CrowsApartTiles;
                 float facing = Hash01((int)seed, c + (int)k, 8851) < 0.5f ? -1f : 1f;
                 float through = (float)Math.Clamp((within - (c * 0.18)) / CrowFlightSeconds, 0.0, 1.0);
                 if (through > 0f && through < 1f && from != to)
@@ -604,8 +581,8 @@ public partial class VillageMap
                     Vector2 way = (to - from).Normalized();
                     float high = Mathf.Sin(Mathf.Pi * through) * 0.5f;
                     float beat = (float)(_peopleClock * Mathf.Tau * 3.2) + c;
-                    DrawABirdAloft(ToScreen(at) + (SkyShadowWay * high * u), way, span, beat, AtNight(SkyShadow with { A = 0.18f * shows }), neck: false);
-                    DrawABirdAloft(ToScreen(at), way, span, beat, AtNight(CrowInk with { A = 0.9f * shows }), neck: false);
+                    DrawABirdsShadow(CrowAloft, ToScreen(at), way, beat, high, 0.19f * shows);
+                    DrawABirdAloft(CrowAloft, ToScreen(at), way, beat, shows);
                     continue;
                 }
 
