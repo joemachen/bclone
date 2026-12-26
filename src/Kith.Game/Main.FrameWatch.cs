@@ -9,7 +9,7 @@ namespace Kith.Game;
 public partial class Main
 {
     /// <summary>The first three seconds of a village are its own build, not play.</summary>
-    private readonly FrameWatch _frameWatch = new(warmUpMs: 3000d);
+    private readonly FrameWatch _frameWatch = new(warmUpMs: SampleSetting("SAVE") is null ? 3000d : 8000d);
 
     /// <summary>Close the frame before this one and log it if it ran long. Debug builds only print.</summary>
     private void TheFrameBegins()
@@ -18,7 +18,8 @@ public partial class Main
         FrameWatch.Frame? longOne = _frameWatch.Begin(
             nowMs, _map.TakeTheDrawTime(), System.GC.CollectionCount(0), System.GC.CollectionCount(2));
 
-        if (longOne is { } frame && OS.IsDebugBuild())
+        NoteTheEnginesOwnTimes();
+        if (longOne is { } frame && OS.IsDebugBuild() && _frameWatch.Kept is null)
         {
             GD.Print($"[frame] long: {frame}");
         }
@@ -67,17 +68,24 @@ public partial class Main
     /// <summary>Found the config's own valley at the sample's speed — <c>_Ready</c>'s door when a sample is asked for.</summary>
     private void StartTheFrameSample(SimConfig config)
     {
-        NewGameSettings defaults = NewGame.Defaults(config, config.Seed.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        FoundTheVillage(NewGame.Apply(config, defaults), NewGame.ShareCode(config, defaults), defaults.Values);
+        if (SampleSetting("SAVE") is string save)
+        {
+            OpenTheVillage(config, save);
+            if (_title is not null)
+            {
+                GD.PushError($"[frame] {save} did not open.");
+                GetTree().Quit(1);
+                return;
+            }
+        }
+        else
+        {
+            NewGameSettings defaults = NewGame.Defaults(config, config.Seed.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            FoundTheVillage(NewGame.Apply(config, defaults), NewGame.ShareCode(config, defaults), defaults.Values);
+        }
 
-        double speed = double.TryParse(
-            System.Environment.GetEnvironmentVariable("KITH_FRAME_SAMPLE_SPEED"),
-            System.Globalization.NumberStyles.Float,
-            System.Globalization.CultureInfo.InvariantCulture,
-            out double asked) && asked > 0d
-            ? asked
-            : 1d;
-
+        PoseTheSample();
+        double speed = SampleSpeed;
         SetSpeed(speed);
         _sampleStartedMs = System.Diagnostics.Stopwatch.GetTimestamp() * 1000d / System.Diagnostics.Stopwatch.Frequency;
         GD.Print($"[frame] sample: {FrameSampleSeconds:0.#} s at {speed:0.#}x, {DisplayServer.WindowGetSize()} window, vsync {DisplayServer.WindowGetVsyncMode()}");
@@ -97,6 +105,7 @@ public partial class Main
         }
 
         GD.Print($"[frame] sample done at tick {_loop.World.Tick:N0}: {_frameWatch.Summary}");
+        TellTheSample();
         _sampleStartedMs = double.NaN;
         GetTree().Quit();
     }
