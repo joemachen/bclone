@@ -112,16 +112,11 @@ public partial class VillageMap
     private static readonly Color CutStone = new("#e2ddd2");
     private static readonly Color YardIron = new("#4b4e54");
     private static readonly Color YardWater = new("#6f97ad");
-    private static readonly Color HideColour = new("#c79c6a");
     private static readonly Color FishSilver = new("#c4ced2");
-    private static readonly Color MeatRed = new("#8e4a3a");
     private static readonly Color Ore = new("#8e4c32");
     private static readonly Color OvenClay = new("#b9693f");
     private static readonly Color Seedling = new("#5e8f3a");
     private static readonly Color Wool = new("#e4dac0");
-    private static readonly Color Charcoal = new("#2b2826");
-    private static readonly Color BoatHull = new("#4d6a80");
-    private static readonly Color NetTwine = new("#a99c82");
     private static readonly Color Pavement = new("#cfc8b8");
     private static readonly Color Wicker = new("#9a7b4a");
     private static readonly Color[] Linen = { new("#e9e1cf"), new("#6f86a6"), new("#a5574a"), new("#d4b25a"), new("#8a9a6a") };
@@ -1046,15 +1041,6 @@ public partial class VillageMap
         PaintedThing(k, "stump", YardThing.Stump, at, r * 1.12f, r * 1.12f, 0f);
     }
 
-    private static void Chips(YardKit k, Vector2 at, float r, int count, int seed)
-    {
-        for (int i = 0; i < count; i++)
-        {
-            Vector2 p = at + new Vector2((Hash01(seed, i, 41) * 2f - 1f) * r, (Hash01(seed, i, 42) * 2f - 1f) * r);
-            k.Fill("chips", Box(p, 0.045f, 0.022f, Hash01(seed, i, 43) * 3f), EndGrain);
-        }
-    }
-
     private static void Planks(YardKit k, Vector2 at, float turn, float length = 0.7f, float depth = 0.25f)
     {
         k.Shade("planks shadow", Box(at, length, depth, turn));
@@ -1103,124 +1089,6 @@ public partial class VillageMap
     private static void Crate(YardKit k, string part, Vector2 at, float turn, float s = 0.17f)
     {
         PaintedThing(k, part, YardThing.Crate, at, s / 2, s / 2, turn);
-    }
-
-    private static void Dock(YardKit k, Vector2 at, float turn, float length, float width = 0.24f)
-    {
-        k.Shade("dock shadow", Box(at, length, width, turn), 0.5f);
-        k.Thing("dock", Box(at, length, width, turn), new Color("#a8875e"), 0.85f);
-        var boards = new List<Vector2>();
-        int count = Mathf.Max(2, Mathf.RoundToInt(length / 0.07f));
-        for (int i = 1; i < count; i++)
-        {
-            float x = (-length / 2) + (i * length / count);
-            boards.Add(Tn(at, x, -width / 2, turn));
-            boards.Add(Tn(at, x, width / 2, turn));
-        }
-
-        k.Strokes("dock", boards, TimberDark with { A = 0.5f }, 0.07f);
-        foreach (float x in new[] { (-length / 2) + 0.05f, (length / 2) - 0.04f })
-        {
-            foreach (float y in new[] { (-width / 2) - 0.02f, (width / 2) + 0.02f })
-            {
-                k.Thing("dock post", Oval(Tn(at, x, y, turn), 0.03f, 0.03f, 0f, 8), TimberDark, 0.6f);
-            }
-        }
-    }
-
-    private static void Boat(YardKit k, Vector2 at, float turn)
-    {
-        const float l = 0.7f;
-        const float w = 0.24f;
-        var hull = new[] { new Vector2(-l / 2, 0), new Vector2(-l / 4, -w / 2), new Vector2(l / 4, -w / 2), new Vector2(l / 2, 0), new Vector2(l / 4, w / 2), new Vector2(-l / 4, w / 2) };
-        var outer = new Vector2[hull.Length];
-        var inner = new Vector2[hull.Length];
-        for (int i = 0; i < hull.Length; i++)
-        {
-            outer[i] = at + hull[i].Rotated(turn);
-            inner[i] = at + (new Vector2(hull[i].X * 0.78f, hull[i].Y * 0.62f)).Rotated(turn);
-        }
-
-        k.Shade("boat shadow", outer, 0.3f);
-        k.Thing("boat", outer, BoatHull, 0.9f);
-        k.Fill("boat", inner, new Color("#9a7a56"));
-        k.Strokes("boat", new List<Vector2> { Tn(at, -0.1f, -0.07f, turn), Tn(at, -0.1f, 0.07f, turn), Tn(at, 0.1f, -0.07f, turn), Tn(at, 0.1f, 0.07f, turn) }, TimberDark, 0f, 1.2f);
-    }
-
-    private static void NetFrame(YardKit k, Vector2 at, float turn, float length = 0.6f)
-    {
-        const float h = 0.2f;
-        k.Thing("net", Box(at, length, h, turn), NetTwine with { A = 0.75f }, 0.5f);
-        var mesh = new List<Vector2>();
-        for (int i = 1; i < 9; i++)
-        {
-            float x = (-length / 2) + (i * length / 9);
-            mesh.AddRange(new[] { Tn(at, x - 0.035f, -h / 2, turn), Tn(at, x + 0.035f, h / 2, turn), Tn(at, x + 0.035f, -h / 2, turn), Tn(at, x - 0.035f, h / 2, turn) });
-        }
-
-        k.Strokes("net", mesh, new Color("#5f5444") with { A = 0.55f }, 0.035f);
-        k.Line("net pole", Tn(at, (-length / 2) - 0.04f, 0, turn), Tn(at, (length / 2) + 0.04f, 0, turn), TimberDark, 1.5f);
-    }
-
-    /// <summary>A rack on two feet with things hung on it (fish, meat, herbs) — <paramref name="hung"/> of them.</summary>
-    private static void Rack(YardKit k, string part, Vector2 at, float turn, float length, int hung, Color colour, Vector2 size)
-    {
-        k.Strokes(part, new List<Vector2>
-        {
-            Tn(at, -length / 2, 0, turn), Tn(at, length / 2, 0, turn),
-            Tn(at, -length / 2, -0.09f, turn), Tn(at, -length / 2, 0.09f, turn),
-            Tn(at, length / 2, -0.09f, turn), Tn(at, length / 2, 0.09f, turn),
-        }, TimberDark, 0f, 1.5f);
-        for (int i = 0; i < hung; i++)
-        {
-            float x = (-length / 2) + ((i + 0.5f) * length / hung);
-            k.Thing(part + " hung", Oval(Tn(at, x, 0.045f, turn), size.X, size.Y, turn, 10), colour, 0.7f);
-        }
-    }
-
-    private static void Creels(YardKit k, Vector2 at)
-    {
-        for (int i = 0; i < 3; i++)
-        {
-            Vector2 c = at + new Vector2(i * 0.1f, (i % 2) * 0.065f);
-            k.Thing("creel", Oval(c, 0.055f, 0.055f, 0f, 10), new Color("#8c7448"), 0.8f);
-            k.Strokes("creel", new List<Vector2> { c + new Vector2(-0.04f, 0), c + new Vector2(0.04f, 0), c + new Vector2(0, -0.04f), c + new Vector2(0, 0.04f) }, TimberDark with { A = 0.6f });
-        }
-    }
-
-    private static void HideFrame(YardKit k, Vector2 at, float turn, bool hide, int seed)
-    {
-        const float s = 0.42f;
-        k.Pieces.Add(new RoofPiece(RoofPieceKind.Line, "hide frame", k.On(Box(at, s, s, turn)), TimberDark, Width: 2f, Closed: true));
-        if (hide)
-        {
-            k.Thing("hide", Blob(at, s * 0.36f, s * 0.4f, turn, seed, 0.18f, 16), HideColour, 0.8f);
-            var laces = new List<Vector2>();
-            foreach ((float x, float y) in new[] { (-1f, -1f), (1f, -1f), (1f, 1f), (-1f, 1f) })
-            {
-                laces.Add(Tn(at, x * s * 0.3f, y * s * 0.32f, turn));
-                laces.Add(Tn(at, x * s / 2, y * s / 2, turn));
-            }
-
-            k.Strokes("hide", laces, TimberDark with { A = 0.7f });
-        }
-    }
-
-    private static void HayRick(YardKit k, Vector2 at, float r)
-    {
-        k.Shade("hay rick shadow", Oval(at, r, r, 0f, 16), 0.6f);
-        k.Thing("hay rick", Oval(at, r, r, 0f, 18), Straw, 0.85f);
-        k.Fill("hay rick", new[] { at + new Vector2(-r * 0.9f, -r * 0.1f), at + new Vector2(r * 0.1f, -r * 0.95f), at + new Vector2(-r * 0.7f, -r * 0.7f) }, new Color("#efdb92") with { A = 0.6f });
-        var straws = new List<Vector2>();
-        for (int i = 0; i < 10; i++)
-        {
-            float a = i * Mathf.Pi / 5f;
-            var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            straws.Add(at + (way * r * 0.2f));
-            straws.Add(at + (way * r * 0.9f));
-        }
-
-        k.Strokes("hay rick", straws, new Color("#a68a3c") with { A = 0.5f });
     }
 
     private static void WashingLine(YardKit k, Vector2 from, Vector2 to, int seed)
@@ -1281,50 +1149,6 @@ public partial class VillageMap
         }
     }
 
-    private static void Basket(YardKit k, Vector2 at, Color? fill, int seed)
-    {
-        k.Thing("basket", Oval(at, 0.085f, 0.085f, 0f, 12), Wicker, 0.8f);
-        if (fill is Color full)
-        {
-            k.Fill("basket goods", Oval(at, 0.06f, 0.06f, 0f, 10), full);
-            for (int i = 0; i < 4; i++)
-            {
-                k.Fill("basket goods", Oval(at + new Vector2((Hash01(seed, i, 91) - 0.5f) * 0.07f, (Hash01(seed, i, 92) - 0.5f) * 0.07f), 0.015f, 0.015f, 0f, 6), full.Darkened(0.3f));
-            }
-        }
-    }
-
-    private static void SeedlingBed(YardKit k, Vector2 at, float turn, float length, float depth, int seed)
-    {
-        k.Thing("seedling bed", Box(at, length, depth, turn), new Color("#6e5238"), 0.7f);
-        int rows = Mathf.Max(2, Mathf.RoundToInt(depth / 0.07f));
-        int cols = Mathf.Max(2, Mathf.RoundToInt(length / 0.07f));
-        for (int j = 0; j < rows; j++)
-        {
-            for (int i = 0; i < cols; i++)
-            {
-                float x = (-length / 2) + ((i + 0.5f) * length / cols);
-                float y = (-depth / 2) + ((j + 0.5f) * depth / rows);
-                float r = 0.022f + (0.008f * Hash01(seed, (j * 31) + i, 95));
-                k.Fill("seedling", Oval(Tn(at, x, y, turn), r, r, 0f, 6), Seedling.Lightened(0.15f * Hash01(seed, (j * 31) + i, 96)));
-            }
-        }
-    }
-
-    private static void ToolRack(YardKit k, Vector2 at, float turn, float length = 0.44f)
-    {
-        var lines = new List<Vector2> { Tn(at, -length / 2, 0, turn), Tn(at, length / 2, 0, turn) };
-        for (int i = 0; i < 4; i++)
-        {
-            float x = (-length / 2) + ((i + 0.5f) * length / 4);
-            lines.Add(Tn(at, x, 0, turn));
-            lines.Add(Tn(at, x, 0.14f, turn));
-            k.Fill("tool", Box(Tn(at, x, 0.15f, turn), 0.045f, 0.026f, turn), YardIron);
-        }
-
-        k.Strokes("tool rack", lines, Timber, 0f, 1.3f);
-    }
-
     private static void Ladder(YardKit k, Vector2 at, float turn, float length = 0.55f)
     {
         PaintedThing(k, "ladder", YardThing.Ladder, at, length / 2, 0.079f, turn);
@@ -1370,12 +1194,6 @@ public partial class VillageMap
         {
             k.Fill("notice", Box(Tn(at, x, 0, turn), 0.055f, 0.065f, turn), new Color("#efe8d6"));
         }
-    }
-
-    private static void Trough(YardKit k, Vector2 at, float turn, float length = 0.5f)
-    {
-        k.Thing("trough", Box(at, length, 0.14f, turn), Timber, 0.85f);
-        k.Fill("trough water", Box(at, length - 0.05f, 0.085f, turn), YardWater);
     }
 
     // ------------------------------------------------------------------ 7F's farmyard (A505, `farmyard-art.md §3`)
@@ -1527,17 +1345,6 @@ public partial class VillageMap
         }
     }
 
-    private static void Barrow(YardKit k, Vector2 at, float turn, Color? load)
-    {
-        k.Thing("barrow", new[] { Tn(at, -0.13f, -0.08f, turn), Tn(at, 0.08f, -0.08f, turn), Tn(at, 0.12f, 0, turn), Tn(at, 0.08f, 0.08f, turn), Tn(at, -0.13f, 0.08f, turn) }, TimberLight, 0.85f);
-        k.Fill("barrow", Box(Tn(at, 0.16f, 0, turn), 0.08f, 0.028f, turn), new Color("#2f2b28"));
-        k.Strokes("barrow", new List<Vector2> { Tn(at, -0.13f, -0.065f, turn), Tn(at, -0.27f, -0.08f, turn), Tn(at, -0.13f, 0.065f, turn), Tn(at, -0.27f, 0.08f, turn) }, TimberDark, 0f, 1.3f);
-        if (load is Color c)
-        {
-            k.Thing("barrow load", Oval(Tn(at, -0.015f, 0, turn), 0.06f, 0.06f, 0f, 10), c, 0.6f);
-        }
-    }
-
     private static void ClothLine(YardKit k, Vector2 from, Vector2 to, bool cloth)
     {
         k.Thing("cloth line post", Oval(from, 0.03f, 0.03f, 0f, 8), TimberDark, 0.6f);
@@ -1550,20 +1357,6 @@ public partial class VillageMap
             Vector2 c = from.Lerp(to, (i + 0.5f) / Dyes.Length);
             k.Thing("cloth", Box(Tn(c, 0, 0.07f, turn), 0.75f / Dyes.Length * length, 0.14f, turn), Dyes[i], 0.6f);
         }
-    }
-
-    private static void Wheel(YardKit k, Vector2 at, float r)
-    {
-        k.Pieces.Add(new RoofPiece(RoofPieceKind.Line, "wheel", k.On(Oval(at, r, r, 0f, 18)), TimberDark, Width: 2f, Closed: true));
-        var spokes = new List<Vector2>();
-        for (int i = 0; i < 6; i++)
-        {
-            float a = i * Mathf.Pi / 3f;
-            spokes.Add(at);
-            spokes.Add(at + (new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r));
-        }
-
-        k.Strokes("wheel", spokes, Timber);
     }
 
     /// <summary>
@@ -1673,7 +1466,7 @@ public partial class VillageMap
                     LogPile(k, l.P(0.05f, -0.45f) + ClearOfTheRoof(shape, l, 0.12f), t, 4);
                 }
 
-                Chips(k, l.P(-0.45f, 0.5f), 0.15f, 14, seed);
+                Chips(k, l.P(-0.45f, 0.5f), 0.15f, seed);
                 ChoppingBlock(k, l.P(-0.5f, 0.55f));
                 Sawhorse(k, l.P(0.4f, 0.5f), t + 0.1f);
                 break;
@@ -1693,10 +1486,10 @@ public partial class VillageMap
 
             case YardKind.Hunter:
                 YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
-                HideFrame(k, l.P(-0.15f, -0.35f), t + 0.1f, s.Stock2 > 0, seed);
+                HideFrame(k, l.P(-0.15f, -0.35f), t + 0.1f, s.Stock2 > 0);
                 if (s.Stock > 0)
                 {
-                    Rack(k, "smoking rack", l.P(0.1f, 0.6f), t, 0.55f, 1 + s.Stock, MeatRed, new Vector2(0.045f, 0.065f));
+                    Rack(k, "smoking rack", WorkThing.Meat, l.P(0.1f, 0.6f), t, 0.55f, 1 + s.Stock);
                 }
 
                 Stump(k, l.P(0.7f, -0.45f));
@@ -1704,28 +1497,30 @@ public partial class VillageMap
 
             case YardKind.Forager:
                 YardGround(k, l.YardAt, l.YardLong * 0.9f, l.YardShort, t, seed);
-                Basket(k, l.P(-0.55f, 0.1f), s.Working ? new Color("#a3283a") : null, seed);
-                Basket(k, l.P(-0.15f, 0.35f), s.Working ? new Color("#d8c7a6") : null, seed + 1);
-                Basket(k, l.P(0.25f, 0.05f), s.Working ? new Color("#4f7a35") : null, seed + 2);
+
+                // ⭐ A647: either side of the doorstep, which lay over the middle basket — two one side, one and the herbs the other.
+                Basket(k, l.P(-0.81f, 0.667f), s.Working ? WorkThing.Berries : WorkThing.Basket);
+                Basket(k, l.P(-0.47f, -0.23f), s.Working ? WorkThing.Mushrooms : WorkThing.Basket);
+                Basket(k, l.P(0.38f, -0.33f), s.Working ? WorkThing.Greens : WorkThing.Basket);
                 if (s.Working)
                 {
-                    Rack(k, "herb rack", l.P(0.62f, 0.6f), t + (Mathf.Pi / 2f), 0.34f, 3, Seedling, new Vector2(0.04f, 0.055f));
+                    Rack(k, "herb rack", WorkThing.Herbs, l.P(0.78f, 0.92f), t + (Mathf.Pi / 2f), 0.34f, 3);
                 }
 
                 break;
 
             case YardKind.Forester:
                 YardGround(k, l.YardAt, l.YardLong * 0.9f, l.YardShort, t, seed);
-                SeedlingBed(k, l.P(-0.2f, 0f), t, l.YardLong * 1.1f, l.YardShort * 1.3f, seed);
+                SeedlingBed(k, l.P(-0.46f, -0.42f), t, l.YardLong * 0.92f); // A647: out past the doorstep, and half aside of it
                 break;
 
             case YardKind.Fisher:
                 YardGround(k, l.YardAt, l.YardLong * 0.9f, l.YardShort, t, seed, null, 0.35f);
-                NetFrame(k, l.P(-0.62f, 0.6f), t + (Mathf.Pi / 2f), 0.34f);
-                Creels(k, l.P(-0.15f, 0.2f));
+                NetFrame(k, l.P(-0.78f, 0.75f), t + (Mathf.Pi / 2f), 0.34f);
+                Creels(k, l.P(-0.16f, -0.33f), t + Mathf.Pi); // A647: out past the doorstep, which lay over one
                 if (s.Stock > 0)
                 {
-                    Rack(k, "fish rack", l.P(0.62f, 0.6f), t + (Mathf.Pi / 2f), 0.34f, 1 + s.Stock, FishSilver, new Vector2(0.032f, 0.07f));
+                    Rack(k, "fish rack", WorkThing.Fish, l.P(0.78f, 0.92f), t + (Mathf.Pi / 2f), 0.34f, 1 + s.Stock);
                 }
 
                 if (s.Water >= 0)
@@ -1758,15 +1553,14 @@ public partial class VillageMap
 
             case YardKind.Smith:
                 YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
-                Barrel(k, "quench", l.P(0f, -0.55f), 0.1f, YardWater);
-                Heap(k, "charcoal", l.P(0.2f, 0.25f), 0.17f, Charcoal, new Color("#55504a"), seed);
-                Wheel(k, l.P(-0.6f, 0.5f), 0.11f);
+
+                // ⭐ A647: each clear of the next — the grindstone stood on the charcoal's edge, under half the iron.
+                Barrel(k, "quench", l.P(0.45f, -0.78f), 0.1f, YardWater);
+                Grindstone(k, l.P(-0.37f, -0.4f), 0.125f);
+                CharcoalHeap(k, l.P(0.19f, 0.15f), 0.17f);
                 if (s.Working)
                 {
-                    foreach (float y in new[] { 0.55f, 0.65f, 0.75f })
-                    {
-                        k.Thing("iron", Box(l.P(-0.1f, y), 0.36f, 0.035f, t), YardIron, 0.5f);
-                    }
+                    IronBars(k, l.P(0f, 0.79f), t);
                 }
 
                 break;
@@ -1778,7 +1572,7 @@ public partial class VillageMap
                     Stones(k, "blocks", l.P(0f, -0.4f), 5, seed, 0.15f, CutStone, 0.08f);
                 }
 
-                Barrow(k, l.P(0f, 0.5f), t + (Mathf.Pi / 2f), s.Working ? CutStone : null);
+                Barrow(k, l.P(0f, 0.5f), t + (Mathf.Pi / 2f), s.Working);
                 break;
 
             case YardKind.Mine:
@@ -1815,7 +1609,7 @@ public partial class VillageMap
                 YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
                 Planks(k, l.P(0f, -0.45f), t + (Mathf.Pi / 2f), 0.5f, 0.22f);
                 Sawhorse(k, l.P(0f, 0.45f), t + (Mathf.Pi / 2f));
-                Chips(k, l.P(0f, 0.45f), 0.14f, 8, seed);
+                Chips(k, l.P(0f, 0.45f), 0.14f, seed);
                 break;
 
             case YardKind.Bakery:
@@ -1842,7 +1636,7 @@ public partial class VillageMap
                 }
 
                 ToolRack(k, l.P(0.1f, -0.5f), t);
-                Barrow(k, l.P(0.6f, 0.2f), t + 0.3f, null);
+                Barrow(k, l.P(0.6f, 0.2f), t + 0.3f, false);
                 break;
 
             case YardKind.Mill:

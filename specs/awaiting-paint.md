@@ -4,7 +4,7 @@
 > yards' ground (A620, Joe's *"Yes, A for all"*), then the woodshed, bench, sundial, water butt, doorstep and washing line (A621, his *"Yes to all"*).
 > ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME, merged and pushed (`1b518d4f`, in `ada6b66c`; A631, his *"A for all"*; A634).
 > ✅ Batch 4, the windows' small parts, PAINTED AND IN THE GAME, merged and pushed (`ac501841`, A643, his *"A for all"*). ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). ✅ Badges over buildings IN THE GAME, merged and pushed (`1fb5a1af`, A640, the same words) (§7).
-> ⏸️ Batch 5, the yards in most villages: round one MOCKED (A646), waiting for his picks; round two not mocked (§8).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> ✅ Batch 5, the yards in most villages: round one PAINTED AND IN THE GAME on `art` (A647, his *"A for all"*), not merged; round two not mocked (§8).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked
@@ -144,9 +144,11 @@ Sheets 37–44 and `NOTE-badges.md`. In place of the ring round a full store and
   stays either way.
 - Grain kept to eat, firewood kept for the winter and a firewood limit too low are none of the eight pictures: the missing badge with grain or firewood (`KeptForTheVillage`).
 
-## 8. Batch 5 — the yards in most villages (round one mocked A646; waiting for Joe's picks)
+## 8. Batch 5 — the yards in most villages (round one mocked A646; ✅ built A647, all A, on `art`; round two not mocked)
 
 Sheets 56–61 and `NOTE-yards.md`. Two mock sheets on one layout, 2048 painted, 1024 shown; sources in `D:/Projects/brushes/yards/`. Each thing at the place and about the size it is drawn now.
+
+**Built (A647): every pick A.** `textures/buildings/work_things.png`, 1024 square, twenty-five things in the boxes of `WorkThingBox`, laid by `VillageMap.WorkThings.cs` (`WorkQuad`). A rack is one painting and each joint, fish or bunch on it another, so a rack still shows its stock. The chips are one painting, turned by the yard's own number. Before and now: sheets 62 and 63.
 
 | Yard (sheet) | A (the advice) | B |
 |---|---|---|
@@ -160,13 +162,13 @@ Sheets 56–61 and `NOTE-yards.md`. Two mock sheets on one layout, 2048 painted,
 | Barn (61) | round roped rick | square stack, cut |
 | Trough, at a barn and a well (61) | hollowed log | boards and iron |
 
-- Not on a sheet: the stone in a working quarry's barrow, painted with the barrow.
-- To put right when they are painted: a smithy's grindstone stands on its charcoal, under half the iron; a doorstep covers part of a forager's basket, a forester's bed and a fisher's creel.
+- With them: the stone in a working quarry's barrow, and the orchard's baskets.
+- Put right: a smithy's grindstone stood on its charcoal, under half the iron; a doorstep covered part of a forager's basket, a forester's bed and a fisher's creel. Each now stands clear.
 - **Round two, not mocked:** brewery and tavern, the school's playground, the sty, coop, goats' rack, pork, eggs and fleeces, the fold's hurdles, the boat's ropes and stakes, the snow along a woven fence.
 
 ## 9. What has to hold
 
-- Nothing moves: every thing stands where it stood, at the size it was.
+- Nothing moves: every thing stands where it stood, at the size it was, but where it lay on something else (§8).
 - It reads at the game's own zooms: a thing here is 20–60 px across, so the ink is thick and the detail large.
 - A household's card, the garden's words and what a click hits are unchanged.
-- **Probe:** `goods painted:` (batch 3), `home things:` (`TheHomeThingsHold`) and `kitchen garden and rye:` (`VillageMap.GardenProbe.cs`), which read what each laid piece shows on its sheet.
+- **Probe:** `work things:` (`VillageMap.WorkThingsProbe.cs`, batch 5), `goods painted:` (batch 3), `home things:` (`TheHomeThingsHold`) and `kitchen garden and rye:` (`VillageMap.GardenProbe.cs`), which read what each laid piece shows on its sheet.

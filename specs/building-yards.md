@@ -78,7 +78,7 @@ over the nearest water, a boat moored by it, a net drying on two poles, the fish
 stretched on a frame, the smoking rack, a stump; forager — three baskets (berries, mushrooms, herbs), a herb rack; forester
 — two beds of seedlings; builder — planks, cut stone, a ladder, a tool rack; granary — the hoist's beam out over the yard,
 the sacks under it, a ramp; warehouse — crates, barrels, bales, a made cart; market — A85's stalls with baskets, crates and
-its cart; smithy — charcoal heap, quench barrel, iron bars, a cart wheel; quarry — white blocks, a barrow; mine — the ore
+its cart; smithy — charcoal heap, quench barrel, iron bars, a grindstone (a cart wheel until A647); quarry — white blocks, a barrow; mine — the ore
 heap, rails and a tub; workshop — planks and a sawhorse; bakery — a clay bread oven and its firewood; tailor — dyed cloth
 on a line (madder, woad, weld), wool bales; trading post — crates and barrels; farmhouse — grain sacks, a tool rack, a
 barrow; mill — sacks at the door; barn — the hay rick, a trough; library — a paved walk, two benches, a sundial; town hall
