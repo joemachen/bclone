@@ -208,12 +208,20 @@ public sealed partial class SimWorld
             _plotsAsked.Clear();
         }
 
-        PlotShape plot = ShapeThePlot(front, facing, householdId);
+        // ⭐ SHAPED ONCE A FACING, THEN MOVED (D1398). The tiles are tested from the house's own centre, so a plot is the same shape
+        // wherever it stands (`APlotIsTheSameShapeWhereverItStands`), and moving one is a few additions where shaping it was the
+        // chooser's cost: a full village asks every painted tile at all 64 turns.
+        PlotShape plot = front == AtTheOrigin
+            ? ShapeThePlot(front, facing, householdId)
+            : PlotFor(AtTheOrigin, facing, householdId).MovedTo(front);
         _plotsAsked[key] = plot;
         return plot;
     }
 
-    private PlotShape ShapeThePlot(GridPos front, Angle facing, int householdId)
+    /// <summary>Where a plot is shaped, to be moved from (D1398).</summary>
+    internal static readonly GridPos AtTheOrigin = new(0, 0);
+
+    internal PlotShape ShapeThePlot(GridPos front, Angle facing, int householdId)
     {
         Point centre = HomeAnchorOn(front, facing);
         Footprint footprint = FootprintOf(BuildingKind.Home, centre, facing);

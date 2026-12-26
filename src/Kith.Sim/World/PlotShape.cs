@@ -65,6 +65,33 @@ public readonly record struct PlotShape
     /// </summary>
     public int Unreached { get; init; }
 
+    /// <summary>The same plot with its front tile here instead (D1398) — every tile of it moved by the same whole number of tiles.</summary>
+    internal PlotShape MovedTo(GridPos front)
+    {
+        int dx = front.X - Front.X;
+        int dy = front.Y - Front.Y;
+        return this with
+        {
+            Front = front,
+            House = Moved(House, dx, dy),
+            Tiles = Moved(Tiles, dx, dy),
+            Lane = Moved(Lane, dx, dy),
+            Door = new GridPos(Door.X + dx, Door.Y + dy),
+            Doorstep = new GridPos(Doorstep.X + dx, Doorstep.Y + dy),
+        };
+    }
+
+    private static GridPos[] Moved(IReadOnlyList<GridPos> tiles, int dx, int dy)
+    {
+        var moved = new GridPos[tiles.Count];
+        for (int i = 0; i < moved.Length; i++)
+        {
+            moved[i] = new GridPos(tiles[i].X + dx, tiles[i].Y + dy);
+        }
+
+        return moved;
+    }
+
     /// <summary>
     /// The quarter a facing is nearest — north for <see cref="Angle.Zero"/>, then east, south, west.
     /// </summary>

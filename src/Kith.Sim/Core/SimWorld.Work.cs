@@ -103,6 +103,12 @@ public sealed partial class SimWorld
             return null;
         }
 
+        // ⭐ A herbalist's hut gathers what it makes from (D1397): short of herbs is its ordinary day, not a fault.
+        if (workplace.Kind == JobKind.Herbalist)
+        {
+            return AtTheBuilding(workplace, HerbalistIdleReason(workplace));
+        }
+
         // Every batch trade by its row (W1): the one copy of its reasons.
         if (Batches.For(workplace.Kind) is not null)
         {

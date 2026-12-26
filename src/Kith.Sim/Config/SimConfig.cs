@@ -3790,6 +3790,14 @@ public sealed record SimConfig
     public int HomePathSearchTiles { get; init; } = 8;
 
     /// <summary>
+    /// The smallest yard that counts as one, in fenced tiles beside the house's own (D1398, Joe: *"no yard of its own??"*). A new
+    /// house takes a spot with at least this wherever the paint has one; only when it has none does a house go up with less.
+    /// </summary>
+    /// <remarks>Two is a whole kitchen garden, <see cref="GardenBeds"/>, one of its beds inside the gate. 0 switches the rule off.</remarks>
+    [JsonPropertyName("home_smallest_yard_tiles")]
+    public int HomeSmallestYardTiles { get; init; } = 2;
+
+    /// <summary>
     /// How much a tile of walk to the nearest well weighs against a tile of walk to work, in percent
     /// (D427, P6) — so houses gather round the wells the player places.
     /// </summary>
@@ -9604,6 +9612,11 @@ public sealed record SimConfig
                         $"{key} cannot hold {values[i]}: an exact half tile puts the yard's edge on a row of tile centres (D331).");
                 }
             }
+        }
+
+        if (HomeSmallestYardTiles < 0)
+        {
+            throw new SimConfigException($"home_smallest_yard_tiles cannot be negative (got {HomeSmallestYardTiles}); zero lets a house stand without a yard.");
         }
 
         if (HomePathSearchTiles <= 0)

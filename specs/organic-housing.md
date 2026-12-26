@@ -1,6 +1,6 @@
 # Spec: Organic housing — plots and lanes
 
-**Decisions:** D386 (this document), D388, D411 (§9), D412 (§9.11), D1355 (§3.3, off fences and others' ground), D1365 (§3.3, work paint clears home paint). Joe, 2026-09-17: *"organic housing - and then i think i want to
+**Decisions:** D386 (this document), D388, D411 (§9), D412 (§9.11), D1355 (§3.3, off fences and others' ground), D1365 (§3.3, work paint clears home paint), D1398 (§3.7, a yard of its own and off the neighbours'). Joe, 2026-09-17: *"organic housing - and then i think i want to
 go back to building out the professions and their buildings."* The picture is his, from a
 *Foundation* screenshot (DESIGN §4, Phase 5): *a painted zone, a hand-placed well, houses auto-placed
 each in its own fenced irregular yard, packed like fields, with dirt lanes between them running to
@@ -13,7 +13,7 @@ yard modules the player attaches; the kitchen garden comes later, *after plots*)
 **Status:** ✅ **BUILT (2026-09-17, D386): slice 1 the sim, slice 2 the view.** Built with D387 (the
 birth gate reads the harvest, `storage-and-distribution.md §12.4`). **✅ Joe's play notes built
 (2026-09-18, D388): the lane picks the door and the fence is built with the house (§3.3, §3.5).**
-Suite 1184 passing, 0 failing, 2 skipped of 1186. **Slice 3, a village and not a street (§9): specced (D411), slices A + B BUILT AND MERGED (D412, D413, §9.11) — Joe: *"looks good. i really like fixture seed 4. plays nicely too"*, *"merge"*. Slice C (the well): BUILT, PLAYED AND MERGED (D427, D428, §9.12) — Joe: *"Looks good! merge and push"*; every 20 days, weight 50. §3.3's seam rule (B5): BUILT (D498), PLAYED AND MERGED (D499).** Owner:
+Suite 1184 passing, 0 failing, 2 skipped of 1186. **Slice 3, a village and not a street (§9): specced (D411), slices A + B BUILT AND MERGED (D412, D413, §9.11) — Joe: *"looks good. i really like fixture seed 4. plays nicely too"*, *"merge"*. Slice C (the well): BUILT, PLAYED AND MERGED (D427, D428, §9.12) — Joe: *"Looks good! merge and push"*; every 20 days, weight 50. §3.3's seam rule (B5): BUILT (D498), PLAYED AND MERGED (D499).** ⭐ **§3.7, a yard of its own: BUILT (D1398) on `slice/house-with-a-yard`, not merged.** Owner:
 Joe + Claude Code.
 
 ---
@@ -71,7 +71,7 @@ the yards.
   by three); *a full plot first, a clipped one only if none* was the second, and in a cramped
   valley it sent the founders' second house twelve tiles from the hut past a clipped plot six
   away. **A clipped tile costs a tile of walk in the score (§3.3)** — the exchange rate the
-  sentence can say — and nothing else.
+  sentence can say — and nothing else. ⚠️ **Until the yard is under two tiles (§3.7, D1398):** then the spot waits until no other has one.
 - A plot's ground is **not an obstacle.** A fence is a line the view draws round owned ground, as
   it draws a farm's; villagers cross yards. A fence that walls is a later slice (`tech-tree.md
   §9.6`, Joe's call of 2026-09-16).
@@ -167,7 +167,7 @@ counts it: *"N on a stone or iron seam"*. Cleared ground inside the paint still 
 shouldn't be possible."* The rule above read the tiles whose **centre** the house covers — the obstacle's tiles, which is
 right for an obstacle — but a house turned to any 1/64 reaches into tiles whose centre it does not, and stood half on
 stone. The check is now the house's own rectangle against every seam tile's square within its reach
-(`Household.ReachesASeam`, `Footprint.Overlaps` — touching is apart, so a house flush against stone still stands). His
+(`Household.ReachesASeam`, `ReachesASeamOrAFence` since D1398, `Footprint.Overlaps` — touching is apart, so a house flush against stone still stands). His
 call: houses go round, exactly — no margin, no quarrying under a house. ⭐ **`AHouseGoesRoundASeam`'s own village
 reproduced it**: with iron under the first pick, the chooser moved the house one tile and turned it 16°, and the
 rectangle still reached the iron. Guards: `ATurnedHouseDoesNotReachOntoASeam` (three non-square turns, a stone tile the
@@ -290,6 +290,52 @@ neighbour now (it charged the open sides, which packed plots until fences shut d
   the granary, facing the lane to the south, beside the Ashfords."* — from the terms that chose it,
   held on the household when the site was chosen (a string is cheaper than re-deriving it, and it
   is what the chooser *said*).
+
+### 3.7 A yard of its own, and off the neighbours' (D1398)
+
+Joe, 2026-12-25, with a picture of Millbrook's Crofts: *"what is going on with this house built on another house's yard with no yard
+of its own??"* The fix put to him, *"Yes, fix it"*. Two gaps in §3.3 made it. **No yard was only a price:** six tiles of walk, so a
+near spot with none beat a far one with a whole yard. **And the neighbour's ground was asked of the plot's tiles alone:** with the
+yard gone the plot was the house's two tiles, by their centres, and its corner lay 0.20 of a tile over the Groves' yard unasked.
+
+- ⛔ **The house's drawn rectangle reaches over no tile of anybody's plot and nothing inside a pasture's fence**, at any turn
+  (`ReachesASeamOrAFence`, D557's test for seams, asked of both). Touching is apart, as there.
+- ⭐ **The smallest yard that counts is two fenced tiles** (`home_smallest_yard_tiles`, 0 = off): a whole kitchen garden
+  (`garden_beds` 2), one of its beds just inside the gate. Asking for three housed one family fewer and changed little else.
+- ⭐ **"Within reach" is anywhere painted that the family can walk to** — there is no distance limit, as there is none for a house at
+  all (D120). Three searches, each only where the one before found nothing (`LookForASite`):
+  1. every painted tile the usual ways round (§9.5's few), a spot with a yard only;
+  2. the same at all 64 turns (`EveryWayRound`) — about one family in fifteen gets its yard only so;
+  3. the search as D411 made it, yard or none. **Nobody is left without a house for want of a yard.**
+  Within a search the score is as it was, so the *nearest* spot with a yard wins. ⛔ Not D386's *a full plot first*, which sent the
+  founders twelve tiles out: *a* yard, not a full one.
+- **The third search says so.** The log warns: *"The Croft household is building without a yard — no painted spot they can take has room
+  for one. Paint more land for houses, and the next family gets its yard."* (or *"with only 1 tile of yard"*), and the card ends
+  *"no painted spot had room for a yard"* (`MarkHome`, `TheReason`).
+- **Houses already standing stay**, and an old save loads as it did. A house rebuilt goes through the chooser and is covered; one
+  raised as a larger kind keeps its place and its fence; a house is never moved by hand.
+
+**Measured.** *His saves, 61 copies, eight new families each (323 sited):* 126 had under two tiles of yard; now most have one, at up to
+16 more tiles to the store. *The same copies six years on, old rule and new:* alive 1,668 and 1,666, starved 1 and 2, homes with under two
+tiles 24 and 3 (of 76 and 77), over a neighbour's yard 7 and 0, the walk to the store 11.8 and 13.2 tiles on average, 37 and 42 at
+most; all 61 load to the same hash. *A hundred fresh valleys, fifty years, unattended:* alive 531 and 537, starved 589 and 556, homes with
+under two tiles 64 and 7 (of 389 and 391), the walk to the store 6.6 and 7.0. *The founders' first houses:* in fifty shipped valleys the
+same to the tile; in twenty-six of the tests' cramped ones, 8 of 52 had no yard and now none, at 2 tiles more to the store at most.
+⚠️ **The price is at the farm:** over 183 of the tests' valleys 69 % of what was sown was reaped before and 67 % after.
+
+**The chooser is quicker than it was** (the same sitings): 146 ms on average and 891 at most before, 82 and 706 after. The second search
+first took up to 3.8 s with the paint full; a plot is the same shape wherever it stands, so it is shaped once a facing
+(`PlotShape.MovedTo`) and refused at a glance (`RefusedAtAGlance`) before the fence is worked out.
+
+⏸️ **Seen and not changed:** a road, or a field's or pasture's paint, laid later may still pass under a standing house's drawn corner, and
+a new house's corner may still reach over a lane, water, a field or a wood (its tiles are asked, its rectangle is not). *"N of the yard
+clipped off"* does not count a tile a building's drawn edge took.
+
+Guards (`OrganicHousingTests`, `HomesOffWorkGroundTests`): `TheChooserFindsAYardWhereverThePaintHasOne` (forty ragged patches, every tile and
+turn asked by hand where the chooser finds none), `AFamilyWalksFurtherForAYard`, `NoHouseReachesOverANeighboursYard`,
+`NoHouseReachesOverAPasturesFence`, `EveryWayRoundIsAllSixtyFourTurnsNearestFirst`, `APlotIsTheSameShapeWhereverItStands`,
+`ASmallestYardBelowNothingIsRefused`. Broken eighteen ways, sixteen red; ⚠️ two score zero and are kept: the glance's lane test (the full
+test refuses the same) and *off* skipping the second search.
 
 ## 4. Data model
 

@@ -199,13 +199,7 @@ public sealed partial class BehaviorSystem
             return;
         }
 
-        int perTrip = world.HerbsAGatherAt(hut);
-        int herbs = perTrip * villager.Vigour / 100;
-        if (herbs < 1 && perTrip > 0)
-        {
-            herbs = 1;
-        }
-
+        int herbs = world.HerbsATripBy(villager, hut);
         villager.Carried.Receive(Goods.Herbs, herbs);
         world.MadeAt(hut, Goods.Herbs, herbs);
         if (world.Logs(LogLevel.Debug))
