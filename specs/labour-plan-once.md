@@ -1,6 +1,6 @@
 # The labour plan, made once
 
-> Status: **✅ built and measured on `slice/labour-plan-once`, not merged** (D1403). The report that found it: `big-village-report.md` §3 (D1400).
+> Status: **✅ built, measured and merged into `main` (`efe50788`) at Joe's *"Merge it"*, not pushed** (D1403). The report that found it: `big-village-report.md` §3 (D1400).
 > Joe, 2026-12-26: *"yes to all"* to the order (D1401), and *"Yes, start it"*.
 > Owner: Joe + Claude Code. The village itself does not change: no golden may move.
 
