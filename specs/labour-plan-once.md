@@ -79,19 +79,18 @@ Before and after timed at 1× on the poses of 109, 207 and 306 and on copies of 
 
 ## 8. What it did
 
-Windowed, 2560 × 1440, 1×, zoom 24, panels closed, the wait for the screen off, the build `run.bat` plays, 22 s a run, one at a time. Before is `main` at `374d0a60`.
+Windowed, 2560 × 1440, 1×, zoom 24, panels closed, the wait for the screen off, the build `run.bat` plays, 22 s a run, one at a time on a quiet PC, two runs each. Before is `main` at `c1d15756`, after is this branch with it taken in.
 
 | Village | Frames a second, before → after | Ordinary frame, middle | Nineteen in twenty under |
 |---|---|---|---|
-| 207 people, posed | 16, 16 → **38, 43** | 62, 60 → 25, 22 ms | 76, 74 → 32, 27 ms |
-| 306, posed | 19 → **33, 31** | 49 → 28, 29 ms | 58 → 34, 35 ms |
-| Elderwood, 75, real | 43, 41 → **81** | 22, 23 → 12 ms | 27, 30 → 16 ms |
-| 109, posed | 84, 77 → **91, 83** | 10.9, 11.7 → 10.1, 11.1 ms | 15.4, 16.7 → 14.0, 15.4 ms |
-| Willowdale, 137, real | 75, 78 → **78, 81** | 12.0, 11.6 → 11.8, 11.4 ms | 17.3, 16.4 → 16.1, 15.9 ms |
+| 207 people, posed | 16, 16 → **41, 41** | 61, 59 → 23, 23 ms | 75, 70 → 28, 28 ms |
+| 306, posed | 19, 18 → **32, 32** | 50, 51 → 29, 29 ms | 59, 59 → 35, 35 ms |
+| Elderwood, 75, real | 44, 43 → **77, 79** | 21.6, 21.8 → 11.8, 11.8 ms | 27, 27 → 17, 16 ms |
+| 109, posed | 78, 76 → **85, 83** | 11.8, 12.1 → 10.8, 11.1 ms | 16.6, 17.3 → 14.8, 15.1 ms |
+| Willowdale, 137, real | 79, 79 → **80, 79** | 11.4, 11.5 → 11.5, 11.6 ms | 16.2, 16.5 → 15.4, 15.7 ms |
 
-- The gain is where the empty workplaces are, as D1400's trial said (44, 34, 88 and no change for Willowdale). Willowdale's three frames, and most of the 109's, are what two runs of the
-  same game differ by.
-- Each figure is a run. Five more were thrown out: the art lane's games or tests ran under them (one before and one after at 207, both spare befores at 306, one after in Elderwood).
+- The gain is where the empty workplaces are, as D1400's trial said (44, 34, 88 and no change for Willowdale).
+- An earlier set, before the painted workshops came in, said the same: 207 people 16 to 38 and 43, 306 19 to 33 and 31, Elderwood 43 and 41 to 81. Five of its runs were thrown out, other sessions' games or tests under them.
 - **What is left at 207 and 306 people is over the budget** (11 ms, at 150): the fences are the next cost, and Joe's to call.
 
 **The words.** On eight saves of the five villages, run on for 45 s each with a number changed by hand every fifth tick: 22,290 looks at every building's three sentences and every trade's numbers, the kept plan against a
