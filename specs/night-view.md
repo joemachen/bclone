@@ -53,7 +53,8 @@ own rule for *inside* (`VillageMap.Indoors`), the family's own people (`night-vi
   uniform (`night_tint`, with `night_grey` taking the ground's colour part way to grey first), and everything the map draws by its own
   `SelfModulate`. No re-bake, no extra pass, no per-frame rebuild; a second's fade moves the two values and nothing else.
 - **What is lifted back.** A draw that should not darken is drawn as its colour ÷ the tint, which the multiply returns exactly:
-  **people** to 80 % of daylight; the player's **marks** wholly; ⭐ a painted mark over the map, a building's badge (A640) and an illness's face, picture and jar (A641), a waiting visitor's bubble (A644), as people are
+  **people** to 80 % of daylight; the player's **marks** wholly; ⭐ a painted mark over the map, a building's badge (A640) and an illness's face, picture and jar (A641), a waiting visitor's bubble (A644), a tag over goods under
+  the trees (A645), as people are
   (`MarkTint`).
 - **The marks need night colours.** Today's are dark inks, chosen for parchment; at night they vanish. Each has a pale partner of the same hue
   (may build `#8fe0a4`, unwise `#f2cf6a`, refused `#ff8f86`, selection `#cda4ff`, housing's edge `#e8bd7c`, work ground's `#7fd6e0`,

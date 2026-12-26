@@ -62,6 +62,7 @@ public partial class VillageMap
             }
 
             Color dayMark = spare.MarkTint, dayPaper = spare.BubbleInks.Paper;
+            var dayTag = spare.HeapTagInks;
 
             // A player's setting read as a village opens is the night at once; a switch on one on screen fades over a second, paused or not.
             spare.ShowNight(true);
@@ -136,6 +137,14 @@ public partial class VillageMap
             if (dayPaper != BubblePaper || !Near(paper, BubblePaper * mark))
             {
                 faults.Add($"a greeting bubble's paper is drawn {dayPaper.ToHtml()} by day and {paper.ToHtml()} by night (want {BubblePaper.ToHtml()}, and it × a badge's tint)");
+            }
+
+            // ⭐ A645: and a tag over goods under the trees — paper, ink, string and picture, each itself by day and × a badge's tint by night.
+            var tag = spare.HeapTagInks;
+            if (dayTag != (BubblePaper, BubbleInk, BubbleInk with { A = 0.8f }, Colors.White)
+                || !Near(tag.Paper, BubblePaper * mark) || !Near(tag.Ink, BubbleInk * mark) || !Near(tag.String, (BubbleInk * mark) with { A = 0.8f }) || !Near(tag.Picture, mark))
+            {
+                faults.Add($"a heap's tag is drawn {dayTag} by day and {tag} by night (want a bubble's paper and ink, and each × a badge's tint)");
             }
 
             // The three shaders take it, and are told day again — a title's map borrows the live one's uniforms, the night's with them.
