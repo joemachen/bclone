@@ -1,6 +1,6 @@
 # The freeze in a very big village
 
-> Status: **✅ built, checked and merged into `main` at Joe's *"Merge it"*, 2026-12-26; not pushed** (D1402). The report that found it: `big-village-report.md` §2 (D1400).
+> Status: **✅ built, checked and merged into `main` at Joe's *"Merge it"* and pushed at his *"Yes, push"*, 2026-12-26** (D1402). The report that found it: `big-village-report.md` §2 (D1400).
 > Joe, 2026-12-26, *"yes to all"* (D1401): the freeze first, and 300 people *"never freezes"*.
 > Owner: Joe + Claude Code. View only: nothing here touches the sim, so no golden can move.
 
