@@ -43,7 +43,17 @@ public sealed partial class SimWorld
     /// every reason has to be sayable before it is allowed to light anything up.
     /// </para>
     /// </remarks>
-    public string? IdleNote(Workplace workplace)
+    public string? IdleNote(Workplace workplace) => IdleReasonOf(workplace)?.Note;
+
+    /// <summary>
+    /// ⭐ <see cref="IdleNote"/>'s whole answer (D1396, `the-cards.md §2b`): the kind of reason and the good it turns on, beside the
+    /// sentence and from the branch that writes it, or <c>null</c> when the building can do its job.
+    /// </summary>
+    /// <remarks>
+    /// What the badge over a stopped building is chosen by, so the view never reads a reason out of a sentence's words. Every
+    /// branch below names its <see cref="IdleKind"/> as it is written; `IdleReasonTests` finds each in the source and wants it posed.
+    /// </remarks>
+    public IdleReason? IdleReasonOf(Workplace workplace)
     {
         ArgumentNullException.ThrowIfNull(workplace);
 
@@ -56,7 +66,7 @@ public sealed partial class SimWorld
         // It has fallen in: nobody works a ruin until the builders mend it (`building-condition.md §4.5`, D555).
         if (workplace.Closed)
         {
-            return $"{Capitalised(workplace.Name)} has fallen in — it waits on the builders.";
+            return new IdleReason(IdleKind.FallenIn, $"{Capitalised(workplace.Name)} has fallen in — it waits on the builders.");
         }
 
         // "Nobody here" is an instruction when the player typed it (D136's null-versus-zero).
@@ -82,7 +92,7 @@ public sealed partial class SimWorld
             // ⚠️ Still flagged when the village DOES want hands here, because that is a real
             // shortage with a real remedy — and `LabourSystem` narrates the same state on its edge.
             return LabourQuota.For(this).For(workplace.Kind) > 0
-                ? $"Nobody is working {workplace.Name}."
+                ? new IdleReason(IdleKind.NobodyWorksHere, $"Nobody is working {workplace.Name}.")
                 : null;
         }
 
@@ -96,24 +106,27 @@ public sealed partial class SimWorld
         // Every batch trade by its row (W1): the one copy of its reasons.
         if (Batches.For(workplace.Kind) is not null)
         {
-            return WhyTheBatchWaits(workplace) is string waits ? $"{workplace.Name}: {waits}" : null;
+            return AtTheBuilding(workplace, BatchIdleReason(workplace));
         }
 
         return workplace.Kind switch
         {
-            JobKind.Forester => ForesterIdleNote(workplace),
-            JobKind.Woodcutter => WoodcutterIdleNote(workplace),
-            JobKind.Smith => SmithyIdleNote(workplace),
-            JobKind.Quarrier or JobKind.Miner =>
-                WhyTheFaceIsIdle(workplace) is string idle ? $"{workplace.Name}: {idle}" : null,
-            JobKind.Forager => ForagerIdleNote(workplace),
-            JobKind.Farmer => FarmIdleNote(workplace),
+            JobKind.Forester => ForesterIdleReason(workplace),
+            JobKind.Woodcutter => WoodcutterIdleReason(workplace),
+            JobKind.Smith => AtTheBuilding(workplace, ForgeIdleReason(workplace)),
+            JobKind.Quarrier or JobKind.Miner => AtTheBuilding(workplace, FaceIdleReason(workplace)),
+            JobKind.Forager => ForagerIdleReason(workplace),
+            JobKind.Farmer => FarmIdleReason(workplace),
 
             // Builders and marketers are idle whenever the village has nothing to build or
             // move, which is the ordinary state of a settled village rather than a fault.
             _ => null,
         };
     }
+
+    /// <summary>A reason a trade's own method gives, its sentence opened with the building's name for the card.</summary>
+    private static IdleReason? AtTheBuilding(Workplace workplace, IdleReason? reason) =>
+        reason is IdleReason stopped ? stopped with { Note = $"{workplace.Name}: {stopped.Note}" } : null;
 
     /// <summary>
     /// Whether this workplace's own buffer is <b>worth a trader's trip</b> (D171, D185).
