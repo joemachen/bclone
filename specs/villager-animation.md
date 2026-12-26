@@ -205,7 +205,7 @@ way a person walks looks random. **Fixed:** toward or away the lifted foot rises
 alternate too, the hem swings toward the stepping leg (±0.03), the hand opposite the stepping foot comes up (0.045), and
 the body tilts foot to foot (1.3° a step, as far out). **Now 77–162 at the closest zoom** (long gowns 96–102, elders
 70–81) before the tilt. ⚠️ Beat 0 of a walker toward or away is no longer A93's picture.
-**And "after pausing":** a pose not drawn for 600 frames is let go, so in a long pause (one pose shown for minutes) every
+**And "after pausing":** a pose not drawn for 600 frames is let go (and, since D1402, the longest unused past 3,072 kept: `big-village-freeze.md`), so in a long pause (one pose shown for minutes) every
 walker's other step went and the village repainted them when it ran again, holding the old pose meanwhile. **Fixed:** a
 person's other poses are kept while any one of them is drawn (`KeepTheOtherPoses`). *(The beginning of a game still
 paints everyone in their first second or two, A93's budget of four a frame; a person holds the pose they have until then.)*

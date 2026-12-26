@@ -41,7 +41,32 @@ public partial class VillageMap
 
         public required PaintedFigure Figure { get; init; }
 
+        /// <summary>When it was last of use: drawn, or another pose of somebody drawn.</summary>
         public ulong LastSeen { get; set; }
+
+        /// <summary>When it was last drawn itself, by any map that has it.</summary>
+        public ulong LastDrawn { get; private set; }
+
+        /// <summary>The map that painted it, which is the one that frees it; a still picture only borrows it (D1402).</summary>
+        public VillageMap? PaintedBy { get; init; }
+
+        public bool Freed { get; private set; }
+
+        public void DrawnAt(ulong frame) => LastSeen = LastDrawn = frame;
+
+        /// <summary>Both of its textures freed now, not when .NET next looks: the wrapper, then the picture it holds.</summary>
+        public void Free()
+        {
+            if (Freed)
+            {
+                return;
+            }
+
+            Freed = true;
+            Texture2D picture = Texture.DiffuseTexture;
+            Texture.Dispose();
+            picture.Dispose();
+        }
     }
 
     /// <summary>Every painted person, by everything their picture depends on — painted once, kept until unused a while.</summary>
@@ -466,7 +491,8 @@ public partial class VillageMap
     /// </remarks>
     private PersonCache? CachedPerson(FigureKey key, ulong frame, bool mayPaint)
     {
-        if (_people.TryGetValue(key, out PersonCache? held))
+        PersonCache? held = KeptPerson(key);
+        if (held is not null)
         {
             return held;
         }
@@ -493,8 +519,9 @@ public partial class VillageMap
             DiffuseTexture = ImageTexture.CreateFromImage(image),
             TextureFilter = TextureFilterEnum.LinearWithMipmaps,
         };
-        var held = new PersonCache { Texture = texture, Figure = figure, LastSeen = frame };
+        var held = new PersonCache { Texture = texture, Figure = figure, LastSeen = frame, PaintedBy = this };
         _people[key] = held;
+        KeepOnlyWhatTheEngineCanHold();
         _personBakes++;
         return held;
     }
@@ -532,7 +559,7 @@ public partial class VillageMap
     /// <summary>The painted person for a key if kept; else its painting is asked for (or already running) and null.</summary>
     private PersonCache? PaintedOrAsked(FigureKey key)
     {
-        if (_people.TryGetValue(key, out PersonCache? held))
+        if (KeptPerson(key) is PersonCache held)
         {
             return held;
         }
@@ -588,9 +615,10 @@ public partial class VillageMap
         }
     }
 
-    /// <summary>Lets go of people not drawn for a while — a coat taken off, a load put down, a villager gone.</summary>
+    /// <summary>Lets go of people not drawn for a while — a coat taken off, a load put down, a villager gone. Freed at the next draw (D1402).</summary>
     private void ForgetUnseenPeople(ulong frame)
     {
+        FreeThePeopleLetGo(frame);
         if (frame - _peopleSwept < 300)
         {
             return;
@@ -613,7 +641,7 @@ public partial class VillageMap
 
         foreach (FigureKey key in gone)
         {
-            _people.Remove(key);
+            LetThePersonGo(key, _people[key]);
         }
     }
 
@@ -819,7 +847,7 @@ public partial class VillageMap
                 continue;
             }
 
-            held.LastSeen = frame;
+            held.DrawnAt(frame);
             KeepTheOtherPoses(key, frame);
             PaintedFigure f = held.Figure;
             float tall = f.FeetY / PersonPainter.FeetFromTop * scale;
@@ -933,6 +961,7 @@ public partial class VillageMap
         }
 
         _peopleWaitingLastFrame = waiting;
+        _peopleDrawnAt = frame;
         foreach (int id in _lastPersonKey.Keys.Where(id => !stillAlive.Contains(id)).ToList())
         {
             _lastPersonKey.Remove(id);

@@ -261,7 +261,7 @@ so the Professions panel's teacher is still the modder's grey: a one-line system
 - **`VillageMap.People.cs`** — with the watercolour tick on, `DrawVillagers` hands over to `DrawThePeople`: back to
   front by screen y; each villager's `FigureKey` (id, stage, trade, pose, mirrored, hands, walking, tool out, good, coat,
   cart, cold) painted **once** into a mipmapped texture and kept (CLAUDE.md's rule — the roofs' shape, A85), unused ones
-  let go after 600 frames; **at most 4 paintings a frame** — a person over the budget keeps the look they had, or shows
+  let go after 600 frames, and since D1402 never more than 3,072 kept (`big-village-freeze.md`); **at most 4 paintings a frame** — a person over the budget keeps the look they had, or shows
   their dot for a frame. ⭐ **Since D1193 the map's people are painted off the frame**: a look not yet kept is painted on the
   thread pool (as many at once as the machine has cores, less two) and kept when done, up to 24 a frame, the same rule
   meanwhile — the look they had, or the dot. At 20× on Joe's Year 65 Willowdale four a frame never caught up and the painting

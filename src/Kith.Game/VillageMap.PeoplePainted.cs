@@ -27,7 +27,10 @@ public partial class VillageMap
             if (value != _peopleFromTheKit)
             {
                 _peopleFromTheKit = value;
-                _people.Clear();
+                foreach ((FigureKey key, PersonCache held) in _people)
+                {
+                    LetThePersonGo(key, held); // removing while walking is allowed since .NET Core 3
+                }
             }
         }
     }
