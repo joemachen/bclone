@@ -1,6 +1,6 @@
 # Spec: The big village, a stress test
 
-> Status: **✅ built, run and merged at Joe's *"yes to all"*; what it found is in `big-village-report.md`, and nothing it found is fixed yet** (D1399–D1401)
+> Status: **✅ built, run and merged at Joe's *"yes to all"*; what it found is in `big-village-report.md`, and the first thing it found, the freeze, is fixed on its own branch (`big-village-freeze.md`, D1402)** (D1399–D1401)
 > Owner: Joe + Claude Code. Measure only: nothing found by it is fixed in the slice that finds it.
 
 ## 1. The question

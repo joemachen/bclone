@@ -1053,13 +1053,13 @@ public partial class VillageMap
     private void DrawTobin(TobinsPose pose)
     {
         (FigureKey key, PersonMotion motion) = TobinsFigureNow(pose, PersonPixels >= PosesFromPixels);
-        ulong frame = (ulong)Engine.GetFramesDrawn();
+        ulong frame = Engine.GetProcessFrames(); // the clock every kept figure is dated by: on another he looks long unseen (D1402)
         if (CachedPerson(key, frame, true) is not { } held)
         {
             return;
         }
 
-        held.LastSeen = frame;
+        held.DrawnAt(frame);
         KeepTheOtherPoses(key, frame);
         PaintedFigure fig = held.Figure;
         float scale = PersonPixels / PersonPainter.BakeHeight, tall = fig.FeetY / PersonPainter.FeetFromTop * scale;

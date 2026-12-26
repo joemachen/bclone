@@ -50,3 +50,4 @@ project/assembly_name="Kith.Game"
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+2d/batching/uniform_set_cache_size=8192
