@@ -37,7 +37,7 @@ public partial class Main
 
         _picturesAsked++;
         _pictureAskedFor = System.IO.Path.Combine(_saveFolder, TitleSnapshot.FileName);
-        if (NothingIsWritten || !(leaving || _map.WatercolourShown))
+        if ((NothingIsWritten && SampleSaveFolder is null) || !(leaving || _map.WatercolourShown))
         {
             return;
         }
