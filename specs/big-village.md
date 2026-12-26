@@ -1,6 +1,6 @@
 # Spec: The big village, a stress test
 
-> Status: **🔨 the posed village and the measuring run are built, on `slice/big-village`, not merged; no timed run has been taken yet** (D1399)
+> Status: **✅ built and run, on `slice/big-village`, not merged; what it found is in `big-village-report.md`, and nothing it found is fixed** (D1399, D1400)
 > Owner: Joe + Claude Code. Measure only: nothing found by it is fixed in the slice that finds it.
 
 ## 1. The question
@@ -87,6 +87,7 @@ largest size only.
   is a copy, and a timed run is given a private `APPDATA`. The one folder a sample saves to is the one it is given, and one inside anybody's Godot
   data is refused.
 - The pictures are imported before a run (`--import`), or the game draws without some of its painted windows and is timed that way.
+- **A pose is checked against a real save for what the frame draws**, not only for people and buildings: the Year 200 pose has 307 unburied dead, and drawing them was most of its cost (D1400).
 - The PC is quiet: no other session building, no game open. A number taken otherwise is thrown away.
 
 ## 6. How to run it
@@ -99,7 +100,7 @@ bash tools/harness/big_village.sh frame <a-save> <out.csv> [NAME=value …] # ne
 
 `YEAR=200` poses an older village; `TICKS=` is how long `time` runs (960, two years); `CONFIG=Debug` times the build `run.bat` plays, where
 Release is the default. `frame` needs `GODOT` and `APPDATA_COPY` (a private folder) set, plays the view as it was last built, and takes `SCREEN=none`
-for a trial without a window, whose numbers mean nothing. `SIZE=1920x1080` sets its window's size. `CORES=F0000` before `time` or `frame` holds it to this
+for a trial without a window, whose numbers mean nothing. ⚠️ `SIZE=1920x1080` is meant to set its window's size and does not: the game goes full screen as it starts, so resize the window from outside and check it (D1400). `CORES=F0000` before `time` or `frame` holds it to this
 PC's four slower cores (§7).
 
 The frame sample's settings, all optional, all read only when `KITH_FRAME_SAMPLE` is set:
