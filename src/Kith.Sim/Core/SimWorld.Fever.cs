@@ -112,6 +112,78 @@ public sealed partial class SimWorld
         return share <= 0 ? 0 : Math.Max(1, Config.HerbsPerGather * share / (ring * ShareScale));
     }
 
+    /// <summary>What this keeper brings home from one gather: <see cref="HerbsAGatherAt"/> by their strength, never none of some.</summary>
+    internal int HerbsATripBy(Villager keeper, Workplace hut)
+    {
+        int gather = HerbsAGatherAt(hut);
+        return gather <= 0 ? 0 : Math.Max(1, gather * keeper.Vigour / 100);
+    }
+
+    private const string NoWoodsForTheHerbs = "No woods grow within reach of the hut, so it gathers no herbs.";
+
+    /// <summary>
+    /// ⭐ Why a staffed herbalist's hut is stopped, or null while its keeper's day goes on (D1397, `health.md §6.3`).
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>Not <see cref="WhyTheBatchWaits"/>, which asks whether a remedy can be made this minute.</b> One is made the moment there are
+    /// herbs for it, so that answer is <i>"holds 1 herbs, and a remedy takes 2"</i> most of a good year, and Joe's hut wore the badge
+    /// for missing herbs while its keeper was out gathering them. This reads on down `KeepTheHerbs`' order: a remedy, a heap to
+    /// fetch, herbs to gather, the winter's wait. Said only; the keeper never asks it.
+    /// </remarks>
+    private IdleReason? HerbalistIdleReason(Workplace hut)
+    {
+        // A remedy can be made, or the village has as many as it was asked to keep.
+        if (BatchIdleReason(hut) is not IdleReason waits)
+        {
+            return null;
+        }
+
+        if (waits.Kind == IdleKind.EnoughAlready)
+        {
+            return waits;
+        }
+
+        // In winter the keeper waits there for the sick (D960), and nothing the player does would bring herbs: the gatherer's rule.
+        if (!SeasonRules.IsGatherable(Clock.Season))
+        {
+            return null;
+        }
+
+        // The keeper can gather more, or a remedy's herbs are coming in some other way.
+        bool noWoods = HerbsAGatherAt(hut) <= 0;
+        if ((!noWoods && !LimitIsMet(Goods.Herbs)) || HerbsAreOnTheirWay(hut))
+        {
+            return null;
+        }
+
+        if (noWoods)
+        {
+            return new IdleReason(IdleKind.NoGround, NoWoodsForTheHerbs);
+        }
+
+        // ⭐ The herbs limit met, and too few on the shelf for a remedy: they are missing and nobody will fetch more. Never "enough
+        // already": the village is short of remedies, and the limit is what the player can change.
+        return waits with
+        {
+            Note = $"{waits.Note} No more are gathered: you asked the village to keep {StockLimits.For(Goods.Herbs)?.Grouped()} "
+                + $"{GoodsCatalog.NameOf(Goods.Herbs)} and it has {HeldAgainstItsLimit(Goods.Herbs).Grouped()}.",
+        };
+    }
+
+    /// <summary>Whether a remedy's herbs are coming to the hut whatever the limit says: in its keeper's arms, or in a heap to fetch.</summary>
+    private bool HerbsAreOnTheirWay(Workplace hut)
+    {
+        int held = hut.Store[Goods.Herbs];
+        for (int i = 0; i < hut.WorkerIds.Count; i++)
+        {
+            held += FindVillager(hut.WorkerIds[i])?.Carried[Goods.Herbs] ?? 0;
+        }
+
+        return held >= HerbsARemedyTakes(hut) || AHeapForTheHut(hut) is not null;
+    }
+
+    private int HerbsARemedyTakes(Workplace hut) => BatchAt(hut)?.InputPerBatch ?? 0;
+
     /// <summary>⛔ Whether fever may kill here yet (Joe's call 3): a full <c>fever_grace_years</c> since the village's first illness.</summary>
     internal bool FeverCanKill =>
         HerbsKnownSince is ulong first && Tick >= first + ((ulong)Config.FeverGraceYears * (ulong)Config.TicksPerYear);
@@ -332,9 +404,13 @@ public sealed partial class SimWorld
     /// <summary>
     /// ⭐ The herbalist's hut's card (§6.3; Joe's call 11): who keeps it and who they are with — and the homes more than a walk of
     /// <c>fever_crisis_day</c> − 2 days away, where a fever's crisis comes before the herbalist can (D843's trap: a reach counted on
-    /// the card). <i>"Mabel keeps the herbs. Four homes are more than three days' walk from here; fever turns dangerous on its fifth
-    /// day."</i>
+    /// the card). <i>"Mabel is gathering herbs. Each trip brings back 1, because the woods here are thin. A remedy takes 2. Four homes
+    /// are more than three days' walk from here; fever turns dangerous on its fifth day."</i>
     /// </summary>
+    /// <remarks>
+    /// ⭐ Kept, it is stopped exactly when <see cref="IdleReasonOf"/> has a reason, in that reason's words (D1397), so the card's light and the
+    /// badge over the roof are one answer; otherwise how the herbs are coming in.
+    /// </remarks>
     public (bool Working, string Sentence) SayTheHerbalistsHut(Workplace hut)
     {
         ArgumentNullException.ThrowIfNull(hut);
@@ -354,18 +430,85 @@ public sealed partial class SimWorld
 
         string doing = keeper.TendingWhom != 0 && FindVillager(keeper.TendingWhom) is Villager patient
             ? $"{keeper.Name} is with {patient.Name}, who has a fever."
-            : IsAnInfirmary(hut) ? $"{keeper.Name} keeps the beds." : $"{keeper.Name} keeps the herbs.";
+            : IsAnInfirmary(hut) ? $"{keeper.Name} keeps the beds." : $"{keeper.Name} {HowTheHerbsAreKept(keeper)}.";
         // ⭐ Call 7's promise: a hut with no woods in its ring gathers nothing, and says so (D959 — found measuring: one hut among
         // his cleared homes made not a remedy in five years, and nothing told the player why).
-        string woods = !IsAnInfirmary(hut) && HerbsAGatherAt(hut) <= 0
-            ? " No woods grow within reach of the hut, so it gathers no herbs." : string.Empty;
+        // ⭐ And a hut that is stopped says why, one that is not how it goes (D1397).
+        IdleReason? stopped = IsAnInfirmary(hut) ? null : HerbalistIdleReason(hut);
+        string why = stopped is IdleReason reason && reason.Kind != IdleKind.NoGround ? $" {reason.Note}" : string.Empty;
+        string herbs = IsAnInfirmary(hut) ? string.Empty
+            : HerbsAGatherAt(hut) <= 0 ? $" {NoWoodsForTheHerbs}"
+            : stopped is null ? HowTheHerbsComeIn(keeper, hut)
+            : string.Empty;
         int far = HomesTooFarFrom(hut);
         int days = Math.Max(1, Config.FeverCrisisDay - 2);
         string reach = far == 0
             ? string.Empty
             : $" {Capitalised(Spelled(far))} {(far == 1 ? "home is" : "homes are")} more than {(days == 1 ? "a day's" : $"{CountWord(days)} days'")} walk "
                 + $"from here; fever turns dangerous on its {Ordinal(Config.FeverCrisisDay)} day.";
-        return (true, BedsLineOf(hut) + doing + woods + reach);
+        return (stopped is null, BedsLineOf(hut) + doing + why + herbs + reach);
+    }
+
+    /// <summary>Whose rings lie over this hut's: the one hut by its name, so the player can see which to move, or <i>"other huts gather"</i>.</summary>
+    private string WhoSharesTheWoodsOf(Workplace hut)
+    {
+        Workplace? one = null;
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            Workplace other = Workplaces[i];
+            if (other.Id == hut.Id || other.IsSite || other.GatheringRadius <= 0
+                || Math.Abs(other.Tile.X - hut.Tile.X) + Math.Abs(other.Tile.Y - hut.Tile.Y) > other.GatheringRadius + hut.GatheringRadius)
+            {
+                continue;
+            }
+
+            if (one is not null)
+            {
+                return "other huts gather";
+            }
+
+            one = other;
+        }
+
+        return one is null ? "other huts gather" : $"{one.Name} gathers";
+    }
+
+    /// <summary>What the keeper is at, for the hut's card: <i>"is gathering herbs"</i>; asleep, eating or helping out, <i>"keeps the herbs"</i>.</summary>
+    private static string HowTheHerbsAreKept(Villager keeper) => keeper.State switch
+    {
+        _ when IsGatheringHerbs(keeper) => "is gathering herbs",
+        VillagerState.FetchingHerbsOffTheGround => "is fetching herbs off the ground",
+        VillagerState.TravelingToABatch or VillagerState.WorkingABatch => "is making a remedy",
+        VillagerState.WaitingAtTheHut => "is at the hut, ready for the sick",
+        _ => "keeps the herbs",
+    };
+
+    /// <summary>Out for herbs, picking them, or on the way home with them — a remedy nobody needed goes home in the same state.</summary>
+    private static bool IsGatheringHerbs(Villager keeper) => keeper.State is VillagerState.WalkingToTheHerbs or VillagerState.GatheringHerbs
+        || (keeper.State == VillagerState.CarryingHerbs && keeper.Carried[Goods.Herbs] > 0);
+
+    /// <summary>
+    /// ⭐ What a trip brings back, why so little, and what a remedy takes (D1397) — so a shelf that never fills explains itself: <i>" Each
+    /// trip brings back 1, because the woods here are thin. A remedy takes 2."</i> In winter, when herbs are gathered again; at the
+    /// herbs limit, nothing.
+    /// </summary>
+    private string HowTheHerbsComeIn(Villager keeper, Workplace hut)
+    {
+        if (!SeasonRules.IsGatherable(Clock.Season))
+        {
+            return IsGatheringHerbs(keeper) ? string.Empty : " Herbs are gathered again in spring."; // the autumn's last trip
+        }
+
+        if (LimitIsMet(Goods.Herbs))
+        {
+            return string.Empty;
+        }
+
+        // Under half of what full woods give: the ring's own trees are few, or other huts' rings lie over them (D260's share).
+        string little = HerbsAGatherAt(hut) * 2 >= Config.HerbsPerGather ? string.Empty
+            : ForestTilesWithin(hut.Tile, hut.GatheringRadius) * 2 < VillageEconomy.TilesInRing(hut.GatheringRadius) ? ", because the woods here are thin"
+            : $", because {WhoSharesTheWoodsOf(hut)} in the same woods";
+        return $" Each trip brings back {HerbsATripBy(keeper, hut)}{little}. A remedy takes {HerbsARemedyTakes(hut)}.";
     }
 
     /// <summary>

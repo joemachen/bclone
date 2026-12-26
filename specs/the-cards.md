@@ -1,7 +1,7 @@
 # Spec: The cards — one building or person, five parts, and nothing else
 
 **Decisions:** D376 (this document), D377, D378, D379, D380, D488 (B3, *What's here*), D431–D432 (§2a, a person's card), D1396 (§2b, why a building stopped, as data); §4a and §5's Resources rows superseded by D410. Neighbours: D80, D104, D113, D147, D169, D311, D350, D367, D372.
-**Status:** ✅ **§2b, why a building stopped, as data — BUILT (D1396), merged and pushed (`dd1152e4`); the badges that replace the rings read it (A640, `awaiting-paint.md §7`), on `art`, not merged.** ✅ **§6, the Established line (D784), MERGED INTO `main` AND PUSHED AT JOE'S WORD (D785, *"Merge and push"*) — its cases as recommended, merged as built.** ✅ **Slice 1 BUILT (2026-09-15, D376), the controls folded onto the card the same day (D377), and slice 2 — the two top bars — BUILT the same day (D378): the Overview panel is gone; Joe's four notes on the lot are D379, his next four D380.** 🔨 **§2a — a person's card in sections — BUILT (2026-09-29, D431), played, and cut down on his notes (D432) — played (*"villager cards are perfect for now"*) and merged (D433).** ✅ ***What's here* fits its text, opens on top and beside its tile, and stays shut until asked — BUILT (2026-10-04, D488, B3), played (*"works perfectly"*) and merged (D489).** Owner: Joe + Claude Code.
+**Status:** ✅ **§2b, why a building stopped, as data — BUILT (D1396), merged and pushed (`dd1152e4`); the badges that replace the rings read it (A640, `awaiting-paint.md §7`), merged and pushed (`1fb5a1af`); a herbalist's hut on its round no longer counted as stopped (D1397), on `slice/herbalist-badge`, not merged.** ✅ **§6, the Established line (D784), MERGED INTO `main` AND PUSHED AT JOE'S WORD (D785, *"Merge and push"*) — its cases as recommended, merged as built.** ✅ **Slice 1 BUILT (2026-09-15, D376), the controls folded onto the card the same day (D377), and slice 2 — the two top bars — BUILT the same day (D378): the Overview panel is gone; Joe's four notes on the lot are D379, his next four D380.** 🔨 **§2a — a person's card in sections — BUILT (2026-09-29, D431), played, and cut down on his notes (D432) — played (*"villager cards are perfect for now"*) and merged (D433).** ✅ ***What's here* fits its text, opens on top and beside its tile, and stays shut until asked — BUILT (2026-10-04, D488, B3), played (*"works perfectly"*) and merged (D489).** Owner: Joe + Claude Code.
 
 ---
 
@@ -174,11 +174,11 @@ and `IdleNote` is its sentence: one branch writes all three, so the badge and th
 |---|---|---|
 | `FallenIn` | the building is a ruin | — |
 | `NobodyWorksHere` | the village wants hands here and it has none | — |
-| `NoGround` | no ground painted (forester, farm, orchard, quarry, mine); nothing left to fell or plant; no trees in a forager's ring | — |
+| `NoGround` | no ground painted (forester, farm, orchard, quarry, mine); nothing left to fell or plant; no trees in a forager's ring or a herbalist's (D1397) | — |
 | `EnoughAlready` | a met limit; the homes have their firewood; the ovens their flour; every adult a coat, or the warm one; every household a handcart; a planting-only wood grown again; a farm stopped at its limit | — |
 | `WaitingOutTheWinter` | the forester's ground is frozen | — |
 | `HarvestStanding` | a crop or fruit stands in autumn and **the hands there cannot take it** | — |
-| `GoodMissing` | no store holds a batch's input, a hut's own shelf is short, no logs to split, a part of the forge's recipe | the one that is short |
+| `GoodMissing` | no store holds a batch's input, a herbalist's shelf is short **and its herbs limit is met** (D1397), no logs to split, a part of the forge's recipe | the one that is short |
 | `KeptForTheVillage` | grain the village needs to eat; firewood the homes want first, or its limit set too low | the grain, or firewood |
 
 - **Two goods in the sentence, one in the data.** An oven or a forge may name two (*"the 4 iron and 4 firewood"*). The good is the
@@ -186,6 +186,10 @@ and `IdleNote` is its sentence: one branch writes all three, so the badge and th
   beside the recipe's first good — a warehouse has the flour and no firewood, so the badge says firewood.
 - ⚠️ **`HarvestStanding` is not "nobody works the farm".** An unstaffed farm with a ripe crop is `NobodyWorksHere`, and a staffed one
   reaping is not idle; it is said only of a crop still unripe in autumn or one nobody can walk to.
+- ⭐ **A herbalist's hut on its round is not stopped (D1397; `health.md §6.3`).** The keeper asks *can a remedy be made this minute?*
+  (`WhyTheBatchWaits`), and the answer is no most of a good year, since one is made the moment there are herbs for it. The badge asks
+  *has the hut stopped?* (`HerbalistIdleReason`): no while herbs can be gathered or are on their way, nor in winter. The keeper's
+  question is as it was.
 - **The goods-not-made-at-a-forge sentence** (a mod's smithy set to a good with no recipe; the card refuses it) is `GoodMissing`,
   that good.
 - **A new reason cannot be added without a kind.** The branch has to return an `IdleReason`, and

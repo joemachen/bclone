@@ -965,6 +965,271 @@ public sealed class HerbalistTests
         Assert.Contains("No woods grow within reach of the hut, so it gathers no herbs.", world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
     }
 
+    /// <summary>The woods of a hut's ring felled, all but <paramref name="leaving"/> tiles.</summary>
+    internal static void FellTheRing(SimWorld world, Workplace hut, int leaving)
+    {
+        int radius = hut.GatheringRadius + 1;
+        for (int dy = -radius; dy <= radius; dy++)
+        {
+            for (int dx = -radius; dx <= radius; dx++)
+            {
+                var at = new GridPos(hut.Tile.X + dx, hut.Tile.Y + dy);
+                if (world.Map.Contains(at) && world.Map.TerrainAt(at) == Terrain.Forest && Math.Abs(dx) + Math.Abs(dy) <= hut.GatheringRadius && leaving-- <= 0)
+                {
+                    world.SetTerrain(at, Terrain.Grass);
+                }
+            }
+        }
+    }
+
+    private static Villager KeeperOf(SimWorld world, Workplace hut) => world.Villagers.Single(v => v.WorkplaceId == hut.Id);
+
+    /// <summary>
+    /// 🐞⭐ <b>A hut whose keeper is on their round is not stopped</b> (D1397, Joe: <i>"why does the herbalist hut say there is nothing to
+    /// make…"</i>). A remedy is made the moment there are herbs for one, so the shelf is nearly always short of the next: through a
+    /// whole year with room under both limits the hut has no reason to be stopped, while the keeper's own question — whether a
+    /// remedy can be made this minute — goes on being answered as it was.
+    /// </summary>
+    [Fact]
+    public void AHutOnItsRoundIsNotStopped()
+    {
+        SimLoop loop = Founded();
+        SimWorld world = loop.World;
+        Workplace hut = RaiseAHut(world);
+        world.StockLimits.Set(Goods.Herbs, 500);
+        world.StockLimits.Set(Goods.Remedy, 500);
+        int shortOfHerbs = 0;
+        var seasons = new HashSet<Season>();
+        for (int t = 0; t < world.Config.TicksPerYear; t++)
+        {
+            loop.StepOnce();
+            if (!hut.WorkerIds.Any())
+            {
+                continue;
+            }
+
+            seasons.Add(world.Clock.Season);
+            shortOfHerbs += world.WhyTheBatchWaits(hut) is null ? 0 : 1;
+            Assert.True(world.IdleReasonOf(hut) is null, $"{world.Clock}: {world.IdleNote(hut)}");
+        }
+
+        Assert.Equal(4, seasons.Count);
+        Assert.True(shortOfHerbs > world.Config.TicksPerYear / 4, $"the premise: the shelf is often short of a remedy's herbs ({shortOfHerbs})");
+        Assert.True(world.Workplaces.Single(w => w.Id == hut.Id).Store[Goods.Remedy] > 0, "the premise: remedies were made");
+    }
+
+    /// <summary>
+    /// The herbs limit met with too few on the shelf for a remedy (D1397): herbs are missing and nobody will fetch them, so it says
+    /// so, and that the limit is why — but not while the keeper is bringing home enough, nor while some lie on the ground to fetch.
+    /// </summary>
+    [Fact]
+    public void AHerbsLimitTooLowForARemedyIsHerbsMissing()
+    {
+        SimWorld world = Founded().World;
+        Workplace hut = RaiseAHut(world);
+        Assert.Null(world.IdleReasonOf(hut));
+        world.StockLimits.Set(Goods.Herbs, 1);
+        hut.Store.Receive(Goods.Herbs, 1);
+        Assert.Equal((IdleKind.GoodMissing, (Goods?)Goods.Herbs), (world.IdleReasonOf(hut)!.Value.Kind, world.IdleReasonOf(hut)!.Value.Good));
+        Assert.EndsWith("holds 1 herbs, and a remedy takes 2. No more are gathered: you asked the village to keep 1 herbs and it has 1.",
+            world.IdleNote(hut), StringComparison.Ordinal);
+
+        // One in the arms and one on the shelf is a remedy: on the way, not missing.
+        Villager keeper = KeeperOf(world, hut);
+        keeper.State = VillagerState.CarryingHerbs;
+        keeper.Carried.Receive(Goods.Herbs, 1);
+        Assert.True(world.LimitIsMet(Goods.Herbs), "the premise: a load on its way home counts");
+        Assert.Null(world.IdleReasonOf(hut));
+        Assert.True(keeper.Carried.TryTake(Goods.Herbs, 1));
+
+        // And a heap on the ground is fetched, limit or no limit.
+        Assert.NotNull(world.IdleReasonOf(hut));
+        world.SetDown(world.Map.FoundingSite, Goods.Herbs, 3);
+        Assert.NotNull(world.AHeapForTheHut(hut));
+        Assert.Null(world.IdleReasonOf(hut));
+    }
+
+    /// <summary>Winter is not a fault (D147, D960): with an empty shelf, no woods and the herbs limit met, the keeper waits for the sick.</summary>
+    [Fact]
+    public void AHutInWinterIsNotStopped()
+    {
+        SimWorld world = Founded().World;
+        Workplace hut = RaiseAHut(world);
+        FellTheRing(world, hut, leaving: 0);
+        world.StockLimits.Set(Goods.Herbs, 0);
+        Assert.Equal(IdleKind.NoGround, world.IdleReasonOf(hut)!.Value.Kind);
+        At(world, 3);
+        Assert.Null(world.IdleReasonOf(hut));
+        KeeperOf(world, hut).State = VillagerState.WaitingAtTheHut;
+        (bool working, string said) = world.SayTheHerbalistsHut(hut);
+        Assert.True(working);
+        Assert.Contains("is at the hut, ready for the sick.", said, StringComparison.Ordinal);
+
+        // A met remedy limit is still "enough already", in any season, and first of all the reasons.
+        world.StockLimits.Set(Goods.Remedy, 0);
+        Assert.Equal(IdleKind.EnoughAlready, world.IdleReasonOf(hut)!.Value.Kind);
+        At(world, 1);
+        Assert.Equal(IdleKind.EnoughAlready, world.IdleReasonOf(hut)!.Value.Kind);
+    }
+
+    /// <summary>
+    /// ⭐ The card says how it is going (D1397): what the keeper is at, what a trip brings back and why so little, and what a remedy takes —
+    /// the number the trip really brings.
+    /// </summary>
+    [Fact]
+    public void TheCardSaysHowTheHerbsAreComingIn()
+    {
+        SimLoop loop = Founded();
+        SimWorld world = loop.World;
+        Workplace hut = RaiseAHut(world);
+        Villager keeper = KeeperOf(world, hut);
+        world.StockLimits.Set(Goods.Herbs, 500);
+        keeper.Vigour = 100;
+        FellTheRing(world, hut, leaving: VillageEconomy.TilesInRing(hut.GatheringRadius) * 35 / 100);  // his ring in Millbrook, 35% wooded
+
+        Assert.Equal(1, world.HerbsAGatherAt(hut));
+        const string Thin = " Each trip brings back 1, because the woods here are thin. A remedy takes 2.";
+        foreach ((VillagerState state, string doing) in new[]
+        {
+            (VillagerState.WalkingToTheHerbs, "is gathering herbs."), (VillagerState.GatheringHerbs, "is gathering herbs."),
+            (VillagerState.WorkingABatch, "is making a remedy."), (VillagerState.TravelingToABatch, "is making a remedy."),
+            (VillagerState.FetchingHerbsOffTheGround, "is fetching herbs off the ground."), (VillagerState.TravelingHome, "keeps the herbs."),
+        })
+        {
+            keeper.State = state;
+            Assert.StartsWith($"{keeper.Name} {doing}{Thin}", world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
+        }
+
+        // Carrying: herbs are the gather's last leg; a remedy nobody needed, on its way back to the shelf, is not.
+        keeper.State = VillagerState.CarryingHerbs;
+        Assert.StartsWith($"{keeper.Name} keeps the herbs.", world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
+        keeper.Carried.Receive(Goods.Herbs, 1);
+        Assert.StartsWith($"{keeper.Name} is gathering herbs.", world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
+
+        // At the limit nobody gathers, so nothing is said of a trip; in winter, when they will again.
+        world.StockLimits.Set(Goods.Herbs, 0);
+        Assert.DoesNotContain("Each trip", world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
+        hut.Store.Receive(Goods.Herbs, 2);
+        Assert.True(world.SayTheHerbalistsHut(hut).Working, "the premise: herbs for a remedy, so the hut is at work");
+        Assert.DoesNotContain("Each trip", world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
+        world.StockLimits.Set(Goods.Herbs, 500);
+        At(world, 3);
+        Assert.DoesNotContain("again in spring", world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal); // the last load, still coming home
+        keeper.State = VillagerState.TravelingHome;
+        Assert.Contains(" Herbs are gathered again in spring.", world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
+        Assert.DoesNotContain("Each trip", world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
+    }
+
+    /// <summary>Good woods are not called thin, and the number is what this keeper carries home: an old one brings less (D1397).</summary>
+    [Fact]
+    public void TheCardsTripIsTheTripTheKeeperMakes()
+    {
+        SimLoop loop = Founded(Config with { HerbsPerGather = 40 });
+        SimWorld world = loop.World;
+        Workplace hut = RaiseAHut(world);
+        Villager keeper = KeeperOf(world, hut);
+        for (int i = 0; i < world.Map.Tiles.Count; i++)
+        {
+            if (world.Map.Tiles[i] == Terrain.Grass)
+            {
+                world.SetTerrain(world.Zones.PositionOf(i), Terrain.Forest);
+            }
+        }
+
+        world.StockLimits.Set(Goods.Herbs, 5000);
+        world.StockLimits.Set(Goods.Remedy, 5000);
+        int checkedTrips = 0;
+        for (int t = 0; t < world.Config.TicksPerDay * 30; t++)
+        {
+            string before = world.SayTheHerbalistsHut(hut).Sentence;
+            int had = keeper.Carried[Goods.Herbs];
+            loop.StepOnce();
+            int brought = keeper.Carried[Goods.Herbs] - had;
+            if (brought > 0)
+            {
+                checkedTrips++;
+                Assert.Contains($" Each trip brings back {brought}. A remedy takes 2.", before, StringComparison.Ordinal);
+            }
+        }
+
+        Assert.True(checkedTrips > 0, "no trip was made, so this proves nothing");
+        keeper.Vigour = 50;
+        int half = world.HerbsAGatherAt(hut) / 2;
+        Assert.Contains($" Each trip brings back {half}. A", world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
+    }
+
+    /// <summary>A small trip out of good woods is the other huts' doing (D260's share), and the card says that, not that the woods are thin.</summary>
+    [Fact]
+    public void AWoodSharedWithOtherHutsIsNotCalledThin()
+    {
+        SimWorld world = Founded().World;
+        Workplace hut = RaiseAHut(world);
+        for (int i = 0; i < world.Map.Tiles.Count; i++)
+        {
+            if (world.Map.Tiles[i] == Terrain.Grass)
+            {
+                world.SetTerrain(world.Zones.PositionOf(i), Terrain.Forest);
+            }
+        }
+
+        // ⭐ His Millbrook: three trees in five of the ring's ground, and the gatherer's hut close by working them too — named.
+        Assert.DoesNotContain("because", world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
+        Workplace beside = Assert.Single(world.Workplaces, w => w.Id != hut.Id && w.GatheringRadius > 0);
+        int ring = VillageEconomy.TilesInRing(hut.GatheringRadius);
+        FellTheRing(world, hut, leaving: ring * 3 / 5);
+        Assert.InRange(world.ForestTilesWithin(hut.Tile, hut.GatheringRadius), (ring + 1) / 2, ring);
+        Assert.InRange(world.WoodedShareAround(hut) / SimWorld.ShareScale, 1, (ring - 1) / 2);
+        Assert.Contains($" Each trip brings back 1, because {beside.Name} gathers in the same woods. A remedy takes 2.",
+            world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
+
+        // Several: no one of them to name.
+        for (int i = 0; i < 4; i++)
+        {
+            FoodChainTests.RaiseA(world, BuildingKind.HerbalistsHut);
+        }
+
+        Assert.Equal(1, world.HerbsAGatherAt(hut));
+        Assert.Contains(" Each trip brings back 1, because other huts gather in the same woods. A remedy takes 2.",
+            world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
+    }
+
+    /// <summary>⭐ The card's light and the badge are one answer (D1397): stopped on the card exactly when there is a reason, and its words there.</summary>
+    [Fact]
+    public void TheHutsCardIsStoppedExactlyWhenItsBadgeIs()
+    {
+        SimLoop loop = Founded();
+        SimWorld world = loop.World;
+        Workplace hut = RaiseAHut(world);
+        int stopped = 0, going = 0;
+        void Agree()
+        {
+            (bool working, string said) = world.SayTheHerbalistsHut(hut);
+            IdleReason? reason = world.IdleReasonOf(hut);
+            Assert.Equal(reason is null, working);
+            stopped += working ? 0 : 1;
+            going += working ? 1 : 0;
+            if (reason is IdleReason why)
+            {
+                Assert.Contains(why.Note[$"{hut.Name}: ".Length..], said, StringComparison.Ordinal);
+            }
+
+            Assert.True(said.Split("No woods grow").Length <= 2, $"said twice: {said}");
+        }
+
+        world.StockLimits.Set(Goods.Remedy, 3);
+        for (int t = 0; t < world.Config.TicksPerDay * 60; t++)
+        {
+            loop.StepOnce();
+            Agree();
+        }
+
+        FellTheRing(world, hut, leaving: 0);
+        Agree();
+        world.StockLimits.Set(Goods.Remedy, 500);
+        Agree();
+        Assert.True(stopped > 0 && going > 0, $"{stopped} stopped, {going} going: this proves nothing");
+    }
+
     /// <summary>A ring with no woods gives no herbs (call 7: a hut with no woods near gathers nothing).</summary>
     [Fact]
     public void ABaldRingGivesNoHerbs()
