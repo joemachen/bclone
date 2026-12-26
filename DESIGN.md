@@ -1437,6 +1437,7 @@ D750–D751; systems complete its seventh item, D774–D776)." until D1225.)*
 - 🔨 Joe's Hollowmere notes, systems — wrong hints fixed; the orchard about Year 30; a good's words under the pointer; the herbalist's hut learned the day the founders' chest is gone; that chest kept when the cart is pulled down; on `slice/hollowmere-notes`, not merged (D1381–D1385).
 - ✅ Joe's Millbrook notes, systems — painted ground ending at the river's drawn bank, and the alert's line full again under the pointer; the pot's alert waiting for a tavern; merged and pushed (`b9b0fbaf`, `b297a5b1`, D1393–D1395).
 - ✅ Badges over stopped buildings in place of the rings: the reason as data (D1396, `dd1152e4`), the pictures and the view (A638–A640, `1fb5a1af`); merged and pushed.
+- 🔨 A new house keeps a yard and stays off its neighbours' — being built on `slice/house-with-a-yard` (D1398).
 - 🔨 The herbalist's hut: no "herbs missing" badge while its keeper is on their round, and a card that says what a trip brings and why — built on `slice/herbalist-badge`, not merged (D1397).
 - ✅ Four small faults (one name for a building that is two things; *an insulated*; a bridge's end off a yard; a building that turned round with its door) — merged and pushed (`bb7dff1f`, D1389–D1392).
 
