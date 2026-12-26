@@ -47,7 +47,7 @@ a second. A village of 109 meets it now (10.5 and 15); one of 159 does not (14.9
 - **Not the build.** The optimised build froze as well: four times in one 250-second run, the longest 70 s.
 - ✅ **Found since, and fixed (D1402, `big-village-freeze.md`): it is the villagers' painted pictures, not the shapes suspected below. And Willowdale can reach it at 20×: one of eight runs of the unfixed game stopped for 1.1 s.**
 - **What I had not found: which things are freed twice.** The suspicion, no more, is shapes the map remakes as the village changes and leaves for .NET to clear up. The engine's log names the drawing call that was waiting, not the culprit.
-- **Has it reached you?** Not known either way. The engine keeps only its last five logs, and the five on this PC that night were all headless probe runs, not your play. (An earlier version of this line called them yours.) It would look like the game hanging, then carrying on.
+- **Has it reached you?** Asked since, Joe said *"i dont think so?"* (2026-12-26): his recollection, not a firm no. The logs cannot say. The engine keeps only its last five logs, and the five on this PC that night were all headless probe runs, not your play. (An earlier version of this line called them yours.) It would look like the game hanging, then carrying on.
 
 ## 3. The map's drawing
 
