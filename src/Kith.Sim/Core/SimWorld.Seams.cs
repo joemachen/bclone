@@ -408,7 +408,10 @@ public sealed partial class SimWorld
     /// null when it can. <b>One copy</b>, read by the hand before the walk and after every dig, and
     /// by the card (D76's lesson).
     /// </summary>
-    public string? WhyTheFaceIsIdle(Workplace workplace)
+    public string? WhyTheFaceIsIdle(Workplace workplace) => FaceIdleReason(workplace)?.Note;
+
+    /// <summary><see cref="WhyTheFaceIsIdle"/> with its kind (D1396).</summary>
+    private IdleReason? FaceIdleReason(Workplace workplace)
     {
         ArgumentNullException.ThrowIfNull(workplace);
         if (FaceOf(workplace) is not Terrain face)
@@ -419,14 +422,14 @@ public sealed partial class SimWorld
         Goods good = GoodOfTheFace(face);
         if (LimitIsMet(good))
         {
-            return $"Nothing to dig — you asked the village to keep {StockLimits.For(good)?.Grouped()} "
-                + $"{GoodsCatalog.NameOf(good)} and it has {HeldAgainstItsLimit(good).Grouped()} stored.";
+            return new IdleReason(IdleKind.EnoughAlready, $"Nothing to dig — you asked the village to keep {StockLimits.For(good)?.Grouped()} "
+                + $"{GoodsCatalog.NameOf(good)} and it has {HeldAgainstItsLimit(good).Grouped()} stored.");
         }
 
         if (Zones.WorkGroundTiles(workplace.Id) == 0)
         {
-            return $"No {FaceWord(face)} painted for it — give it ground on "
-                + $"{GoodsCatalog.SourceNameOf(good)}.";
+            return new IdleReason(IdleKind.NoGround, $"No {FaceWord(face)} painted for it — give it ground on "
+                + $"{GoodsCatalog.SourceNameOf(good)}.");
         }
 
         return null;

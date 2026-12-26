@@ -202,7 +202,7 @@ Three latches (`CreameryLearned`, `SmokehouseLearned`, `HotMealLearned`), saved,
 `Batched`, at the first cheese or smoked food. The two buildings' are said through `LearnedByDoing` (they introduce Lore); the hot
 meal's is a moment that does not stop the game. Each sets the starting limits of what it teaches (§0 call 12).
 
-⭐ **The hot meal is told where there is a tavern to serve it (D1395, on `slice/tavern-alert`, not merged).** Joe: *"'a pot on the tavern'
+⭐ **The hot meal is told where there is a tavern to serve it (D1395, merged into `main` and pushed, `b297a5b1`).** Joe: *"'a pot on the tavern'
 shows up even though i dont have a tavern built"*. The latch is set as it was; only the telling is split:
 
 | when the first cheese or smoked food comes out | said then | said when a tavern is finished |
