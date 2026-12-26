@@ -44,6 +44,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict MarkRelocation(GridPos from, Point to, Angle facing)
     {
+        ChangedOutsideTheTick();
         PlacementVerdict verdict = CanMoveTo(from, to, facing);
         if (!verdict.Allowed)
         {
@@ -311,6 +312,7 @@ public sealed partial class SimWorld
     /// <remarks>Nothing is lost: a move's site owes work and no materials, so there is nothing to give back.</remarks>
     public bool CallOffTheMove(GridPos from)
     {
+        ChangedOutsideTheTick();
         if (MoveUnderWay(from) is not Workplace site)
         {
             return false;
@@ -475,6 +477,7 @@ public sealed partial class SimWorld
             return PlacementVerdict.No("That is already being pulled down.");
         }
 
+        ChangedOutsideTheTick();
         // ⛔⛔ THE CART IS A BUILDING TO THE PLAYER AND NOT ONE TO THE CATALOGUE, AND THAT GAP TOLD
         // THEM A LIE (Joe, playing): *"when I try to demolish the cart, the UI tells me 'there is
         // nothing there to pull down'"* — while pointing at the wagon their founders arrived in,
@@ -686,6 +689,7 @@ public sealed partial class SimWorld
             return false;
         }
 
+        ChangedOutsideTheTick();
         RetireWorkplace(site);
         Narrate($"{Capitalised(site.Construction.Name)} is to stand after all. "
             + $"{Clock.SeasonAndYear()}.", LogCategory.Building);
@@ -820,6 +824,7 @@ public sealed partial class SimWorld
     /// </remarks>
     public void Demolish(StoreBuilding building)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(building);
 
         // ⚠️ THE PILE AND THE CART REFUNDED HALF A MARKET, and that was a free-timber press:
@@ -902,6 +907,7 @@ public sealed partial class SimWorld
     /// </remarks>
     public void Demolish(Workplace workplace)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(workplace);
 
         if (workplace.Construction is not null)
@@ -951,6 +957,7 @@ public sealed partial class SimWorld
     /// </remarks>
     public void Demolish(Well well)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(well);
 
         StandingChanged();

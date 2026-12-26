@@ -93,6 +93,8 @@ public sealed class SimLoop
                 // this seed to this tick and look — then fail loudly.
                 World.Log(LogLevel.Error, "sim",
                     $"System '{system.Name}' threw at tick {World.Tick}: {ex.GetType().Name}: {ex.Message}");
+                // The tick half-ran and its number will not move: what it did is a change from outside, to the screen's kept plan (D1403).
+                World.ChangedOutsideTheTick();
                 Fault = new SimSystemException(system.Name, World.Tick, ex);
                 throw Fault;
             }

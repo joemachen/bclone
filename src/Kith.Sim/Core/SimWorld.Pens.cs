@@ -289,6 +289,7 @@ public sealed partial class SimWorld
     /// </summary>
     public void Demolish(Pen pen)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(pen);
         StandingChanged();
         if (!Pens.Remove(pen))

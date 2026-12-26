@@ -58,12 +58,12 @@ public readonly partial record struct LabourQuota
     public static bool AsksForTooMany(SimWorld world) => AskedFor(world) > world.AbleAdults;
 
     /// <summary>Whether this trade is making do with fewer than the player asked, for want of people — what the sentences ask.</summary>
-    public static bool MakesDo(SimWorld world, JobKind kind)
+    public static bool MakesDo(SimWorld world, JobKind kind, KeptLabourPlan? kept = null)
     {
         ArgumentNullException.ThrowIfNull(world);
         return world.JobLimits.For(kind) is int number
             && AsksForTooMany(world)
-            && For(world).For(kind) < Math.Min(number, TotalCapacityFor(world, kind));
+            && KeptLabourPlan.OrFresh(kept, world).For(kind) < Math.Min(number, TotalCapacityFor(world, kind));
     }
 
     /// <summary>⭐ The numbers brought down to the hands there are. Nothing changes while there are enough.</summary>

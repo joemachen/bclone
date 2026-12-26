@@ -332,6 +332,7 @@ public sealed partial class SimWorld
     /// </summary>
     public bool RebuildAsAChurch(Workplace chapel)
     {
+        ChangedOutsideTheTick();
         if (WhyNoChurchRebuild(chapel) is not null)
         {
             return false;

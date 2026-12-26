@@ -10,6 +10,7 @@ public sealed partial class SimWorld
     /// </summary>
     public void LeaveACarcass(GridPos at, int meat)
     {
+        ChangedOutsideTheTick();
         Carcasses.Add(new Carcass
         {
             Position = at,

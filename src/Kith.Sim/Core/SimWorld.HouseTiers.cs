@@ -219,6 +219,7 @@ public sealed partial class SimWorld
     /// </summary>
     public string? SetHomesBuiltAs(BuildingKind dwelling)
     {
+        ChangedOutsideTheTick();
         if (WhyNotBuildHomesAs(dwelling) is string refused)
         {
             return refused;
@@ -336,6 +337,7 @@ public sealed partial class SimWorld
     /// </summary>
     public void SetRebuildsOlderHomes(bool on)
     {
+        ChangedOutsideTheTick();
         if (on == RebuildsOlderHomes)
         {
             return;
@@ -362,6 +364,7 @@ public sealed partial class SimWorld
     /// </summary>
     public void SetKeepsItsHouse(Household household, bool keep)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(household);
         if (keep == household.KeepsItsHouse)
         {

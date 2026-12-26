@@ -283,6 +283,7 @@ public sealed partial class SimWorld
     /// </remarks>
     public void SetPinnedTrade(Villager villager, JobKind? trade)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(villager);
 
         if (villager.PinnedTrade == trade)
@@ -303,6 +304,7 @@ public sealed partial class SimWorld
 
     public void SetStaffing(Workplace workplace, int places)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(workplace);
 
         if (places < 0)

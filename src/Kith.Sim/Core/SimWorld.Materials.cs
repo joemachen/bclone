@@ -539,6 +539,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict Reroof(GridPos site, BuildingKind kind, Goods roof)
     {
+        ChangedOutsideTheTick();
         if (!RoofingFor(site, kind).Contains(roof) || BuildingThatCouldBurnAt(site, kind) is not (Footprint footprint, Point position, Angle facing, string name))
         {
             return PlacementVerdict.No("That roof cannot be laid there now.");

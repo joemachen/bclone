@@ -67,6 +67,7 @@ public sealed partial class SimWorld
     /// </summary>
     public bool WelcomeTheBand()
     {
+        ChangedOutsideTheTick();
         if (BandComing is not BandOnTheRoad band || band.Welcomed)
         {
             return false;

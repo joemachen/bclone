@@ -77,7 +77,7 @@ public partial class VillageMap
     /// </summary>
     private YardState TwoGoodYardOf(SimWorld world, Workplace workplace)
     {
-        bool working = world.IdleNote(workplace) is null;
+        bool working = world.IdleNote(workplace, world.KeptPlan) is null;
         if (!_making.TryGetValue(workplace.Id, out var kept) || kept.Tick != world.Tick)
         {
             byte making = world.Batches.For(workplace.Kind) is BatchRow row ? MakingOf(world.BatchAt(workplace)?.Output, row.Output, row.OrOutput) : (byte)0;

@@ -160,6 +160,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict SetTradeBuyHead(int? head, int kind = 0)
     {
+        ChangedOutsideTheTick();
         if (kind < 0 || kind >= Config.Animals.Count)
         {
             return PlacementVerdict.No("No such beast is kept anywhere.");
@@ -224,6 +225,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict SendTheBoatOn()
     {
+        ChangedOutsideTheTick();
         if (!BoatIsDocked || Boat is not TradeBoat boat)
         {
             return PlacementVerdict.No("No boat is tied up at the post.");
@@ -241,6 +243,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict AskTheBoatToWait()
     {
+        ChangedOutsideTheTick();
         if (!BoatIsDocked || Boat is not TradeBoat boat)
         {
             return PlacementVerdict.No("No boat is tied up at the post.");

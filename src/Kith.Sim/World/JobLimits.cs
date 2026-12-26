@@ -72,6 +72,11 @@ public sealed class JobLimits
         return index < 0 ? null : _targets[index];
     }
 
+    /// <summary>
+    /// Bumped by every real change — how the kept labour plan notices one (D1403). <c>ZoneMap.Edits</c>' shape, and like it never hashed.
+    /// </summary>
+    public int Edits { get; private set; }
+
     /// <summary>Set or clear the target for one kind. Returns true if it changed anything.</summary>
     /// <remarks>
     /// Negative targets are clamped to zero rather than rejected, exactly as a stock limit is:
@@ -97,6 +102,7 @@ public sealed class JobLimits
         }
 
         _targets[index] = target;
+        Edits++;
         return true;
     }
 
@@ -126,6 +132,8 @@ public sealed class JobLimits
         {
             other._targets[i] = _targets[i];
         }
+
+        other.Edits++;
     }
 
     /// <summary>Each trade the player set a number for, by name — a trade they never touched is absent.</summary>

@@ -1,6 +1,6 @@
 # The big village: what the timed runs found
 
-> 2026-12-26, overnight, on `slice/big-village` (D1400). How it was measured: `big-village.md`. **Measure only: nothing here was fixed in that slice. The freeze has been since: `big-village-freeze.md` (D1402).**
+> 2026-12-26, overnight, on `slice/big-village` (D1400). How it was measured: `big-village.md`. **Measure only: nothing here was fixed in that slice. The freeze has been since: `big-village-freeze.md` (D1402); and the labour plan made for every empty workplace: `labour-plan-once.md` (D1403).**
 > **Joe's answer, 2026-12-26, *"yes to all"* (D1401):** fix the freeze first, then the empty workplaces; 150 smooth, 200 comfortable, 300 never freezes; merge this. The fixes get their own branches.
 
 ## 1. The short version
@@ -25,7 +25,7 @@ re-plan the whole village's labour, every frame, just to choose the badge over i
 Larkspur (111) 88, Willowdale (139) 85. So a posed village runs about like a real one of its size, unless it has empty workplaces.
 
 **The top three costs**
-1. **Re-planning labour for the badges**, every frame. Done once a tick instead, in a scratch copy: 207 people went from 17 to 44 fps, 306 from 19 to 34, Elderwood from 47 to 88. Willowdale, which has none, did not change (87 and 86).
+1. **Re-planning labour for the badges**, every frame. Done once a tick instead, in a scratch copy: 207 people went from 17 to 44 fps, 306 from 19 to 34, Elderwood from 47 to 88. Willowdale, which has none, did not change (87 and 86). ✅ **Fixed since (D1403, `labour-plan-once.md` §8).**
 2. **Yard fences**, sent to the screen one stroke at a time every frame. With them also left out at 306 people: 34 to 59 fps.
 3. **The winter cold check**, in the sim. For each person out of doors it searches every building in the village, so it grows with people *times* buildings. It is 45% of the tick at 306 people.
 

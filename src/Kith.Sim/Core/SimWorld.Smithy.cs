@@ -209,6 +209,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict SetForgeGood(Workplace smithy, Goods tool)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(smithy);
 
         if (smithy.Kind != JobKind.Smith)
@@ -242,6 +243,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict SetMakeGood(Workplace workshop, Goods made)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(workshop);
 
         // A hut whose recipe is the product's (the workshop, by its batch row — W1).

@@ -40,6 +40,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict SetHerdKind(Workplace barn, int? kind)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(barn);
         if (barn.Kind != JobKind.Herdsman)
         {

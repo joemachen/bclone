@@ -392,6 +392,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict FenceThePasture(Workplace barn)
     {
+        ChangedOutsideTheTick();
         if (WhyNotFence(barn) is string why)
         {
             return PlacementVerdict.No(why);
@@ -431,6 +432,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict TakeTheFenceDown(Workplace barn)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(barn);
         switch (FenceStateOf(barn))
         {
@@ -492,6 +494,7 @@ public sealed partial class SimWorld
     /// <summary><i>Keep the fence</i> (D600): the builders' take-down is called off; the fence stands as it was.</summary>
     public PlacementVerdict KeepTheFence(Workplace barn)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(barn);
         if (FenceDemolitionOf(barn) is not Workplace site)
         {
