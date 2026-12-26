@@ -30,7 +30,7 @@ on a copy of his save, the picture drawn four ways.
   draws a site (the outline filling as it is built) · **S2** the finished building faint under the fill · **C**.
 
 Found mocking: a repair (*"the builders mending it"*) is a site on a standing building — the map shows the building, so its
-picture is the painted building in every option. The idle and full rings stay on the picture as today.
+picture is the painted building in every option. The idle and full rings stay on the picture as today *(a badge at its corner since A640)*.
 
 ## 4. Joe's calls
 
@@ -58,7 +58,7 @@ picture is the painted building in every option. The idle and full rings stay on
   rectangle — then `Paint(map, point)` or `Paint(map, world, workplace)`. Scaled by the footprint (0.35 tile each side), centred
   on the building, the yard clipped at the picture's edge; the pen lines laid again for the picture's scale only when the
   map re-lays the building or the picture changes size (held, never dropped — A261's trap); a mill's sails where the map's
-  are; the idle and full rings as before. A site: the map's wash, band and edge (`SiteShapeOf`'s colours — orange while its
+  are; the idle and full rings as before *(a badge at the corner since A640)*. A site: the map's wash, band and edge (`SiteShapeOf`'s colours — orange while its
   ground is uncleared, the demolition's while it comes down), over the painted building when it stands (a repair).
 - **`Main.Cards.cs`**: the class moved out; one `Paint` line on the store, workplace, house, library, well and town hall cards;
   the picture 120 tall; the probe line printed from `TheCardsHoldTheirShape` (`Main.cs`'s list is the systems lane's).

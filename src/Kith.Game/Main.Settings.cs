@@ -93,6 +93,7 @@ public partial class Main
         new(FullScreenToggle, "full screen", true, "The window"),
         new("full_markers", "mark stores with no room", true, "On the map"),
         new("idle_markers", "mark buildings that cannot work", true, "On the map"),
+        new(EnoughMarkersToggle, "mark buildings that have made enough", false, "On the map"),
         new("snap", "snap buildings to the grid", false, "On the map"),
         new("grid", "draw the tile grid", false, "On the map"),
         new("topography", "show the land's height", false, "On the map"),
@@ -109,6 +110,9 @@ public partial class Main
     /// <summary>The well-coverage tick's key (D1022): every standing well's reach ringed — off unless the player ticks it.</summary>
     internal const string WellCoverageToggle = "well_coverage";
 
+    /// <summary>The "enough already" badge's tick key (A640, Joe: <i>"'enough already' can off by default in the settings"</i>).</summary>
+    internal const string EnoughMarkersToggle = "enough_markers";
+
     /// <summary>The heap tags' tick key (A518, Joe: <i>"it's a settings toggle on/off for all of the 'resources on the ground'
     /// alerts"</i>): the tags over the leaves for goods lying under them (A516) — on unless the player clears it.</summary>
     internal const string HeapTagsToggle = "heap_tags";
@@ -123,7 +127,9 @@ public partial class Main
     private static CheckBox Tick(string key)
     {
         PlayerTick row = TickRow(key);
-        return new CheckBox { Text = row.Label, ButtonPressed = row.Default };
+        var box = new CheckBox { Text = row.Label, ButtonPressed = row.Default };
+        BuildingBadge.Dress(box, key);
+        return box;
     }
 
     /// <summary>What the village's full-screen tick starts at when its Settings is built (A187): the player's, never the row's default.</summary>

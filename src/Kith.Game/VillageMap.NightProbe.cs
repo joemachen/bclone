@@ -93,9 +93,9 @@ public partial class VillageMap
                 }
             }
 
-            if (leastContrast < NightContrast || MarksAtNight.Count != 18)
+            if (leastContrast < NightContrast || MarksAtNight.Count != 16)
             {
-                faults.Add($"{MarksAtNight.Count} marks have a night colour (want 18) and the least stands off by {leastContrast:F1}, {least} (want {NightContrast:F1})");
+                faults.Add($"{MarksAtNight.Count} marks have a night colour (want 16) and the least stands off by {leastContrast:F1}, {least} (want {NightContrast:F1})");
             }
 
             // What is the valley's goes dark with it: ink, a fence, a wall, a palisade's stakes.

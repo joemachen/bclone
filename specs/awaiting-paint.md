@@ -3,7 +3,7 @@
 > **Status: ✅ batches 1 and 2 PAINTED AND IN THE GAME, merged into `main` and pushed (`b11b51a9`, A623, 2026-12-24): the vegetable beds, the handcart, the privy and the work
 > yards' ground (A620, Joe's *"Yes, A for all"*), then the woodshed, bench, sundial, water butt, doorstep and washing line (A621, his *"Yes to all"*).
 > ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME, merged and pushed (`1b518d4f`, in `ada6b66c`; A631, his *"A for all"*; A634).
-> 🔨 Batch 4, the windows' small parts, MOCKED (A637), waiting for his picks; nothing of it in the game. 🔨 Batch 7's birds PAINTED AND BUILT ON `art` (A639, his *"A for all"*), not merged. ⏸️ Badges over buildings PICKED at the same words, waiting for the sim's reason (§7).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> 🔨 Batch 4, the windows' small parts, MOCKED (A637), waiting for his picks; nothing of it in the game. ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). 🔨 Badges over buildings BUILT ON `art` (A640, the same words), not merged (§7).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked
@@ -87,7 +87,7 @@ owed medallion, the new-valley paper (30). The rename pencil and a store's tick 
 like one pointed at in Godot, so *held* wants a line of code. `UiLook.Bar` has to tint `bar-fill` if C is picked. The arrows typed inside words
 (*Settings ▾*, *Trade ▾*) were left as they are in the mocks.
 
-## 6. Batch 7, its birds (mocked A638; ✅ built on `art` A639, all A, not merged)
+## 6. Batch 7, its birds (mocked A638; ✅ built A639, all A; merged and pushed, `2b98fb6c`)
 
 Sheets 31–36 and `NOTE-birds.md`. Painted from above, heading up the page, wings level, up and pressed down; the ones on foot side on, facing right, standing,
 stepping and pecking. 256 px cells, the wingspan 900/1024 of a cell; sources in `D:/Projects/brushes/birds-badges/`.
@@ -104,7 +104,7 @@ Size is its own call (36): A as above, B today's. **As built** (`VillageMap.Bird
 softened, in the sky shadow's ink; a crow's place in its party spreads over 1.3 of a tile, not 0.7; the ducks' ink is heavier than the mock's. The new
 crow serves the carcass too. Bees, leaping fish, the carcass and fleeces are B7's rest.
 
-## 7. Badges over buildings (mocked A638; picked, all A, A639; the build waits for the sim)
+## 7. Badges over buildings (mocked A638; picked, all A, A639; ✅ built on `art` A640, not merged)
 
 Sheets 37–44 and `NOTE-badges.md`. In place of the ring round a full store and the ring round a stopped workplace. **A (the advice):** round paper, a small point below;
 **B:** the same picture in an oak rim. 41 px at every zoom, its point at the roof's top edge, drawn after the leaves with the sick marks
@@ -123,12 +123,14 @@ Sheets 37–44 and `NOTE-badges.md`. In place of the ring round a full store and
 
 - Two at once (a barn, market, stall or trading post): side by side, the stopped one on the left. An infirmary's stands at its edge, off most of the open beds.
 - Pointing at one tells the reason, on the tooltip's slip. A card's picture wears it at its corner; Settings, before its row; the words say *badge* for *ring*.
-- ⚠️ **It wants the sim's word:** `SimWorld.IdleNote` is a sentence. The kind of reason and the good have to come beside it; the view must not read them out of the words.
+- **The reason is the sim's word** (`SimWorld.IdleReasonOf`, D1396, `the-cards.md §2b`): its kind picks the picture, its good the icon, its sentence is what pointing says. The view reads nothing out of the words.
+- **As built:** `BuildingBadge.cs` (the picture, and how one is drawn), `VillageMap.Badges.cs` (where, and which show: `IdleBadgeOf`, `FullBadgeOf`, one rule for the map and the card),
+  `textures/ui/icons/badges/`. A missing good's icon and its red mark are laid on the blank paper as it is drawn; a modder's good with no icon shows its colour. The probe's `badges:` line.
 - **"Enough already" is off by default** (Joe, after the picks: *"'enough already' can off by default in the settings"*; three stopped buildings in four on his saves are stopped by it, D1396).
   Its own tick, `enough_markers`, under `idle_markers` in Settings' *On the map*: *"mark buildings that have made enough"*, default off, so a settings file
   without the entry means off. `idle_markers` off hides every badge for a stopped building, this one too, and a card's own marker button still hides that building's. The card's sentence
   stays either way.
-- Grain kept to eat, firewood kept for the winter and a firewood limit too low are none of the eight: the missing badge with grain or firewood is the advice.
+- Grain kept to eat, firewood kept for the winter and a firewood limit too low are none of the eight pictures: the missing badge with grain or firewood (`KeptForTheVillage`).
 
 ## 8. What has to hold
 

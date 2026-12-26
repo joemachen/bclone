@@ -469,6 +469,7 @@ public sealed partial class TitleScreen : Control
 
             var box = new CheckBox { Text = tick.Label, ButtonPressed = _doors.Value(tick.Key) };
             box.AddThemeFontSizeOverride("font_size", 16);
+            BuildingBadge.Dress(box, tick.Key);
             string key = tick.Key;
             box.Toggled += on => _doors.Changed(key, on);
             rows.AddChild(box);

@@ -337,19 +337,6 @@ public partial class VillageMap : Control
     /// </summary>
     internal static readonly Color CottageColour = StoneBridgeColour;
 
-    /// <summary>The ring round a store with no room left (D140).</summary>
-    /// <remarks>
-    /// Warm amber rather than red. A full store is not a disaster — it is usually a village
-    /// doing well at something — and §1.1 wants the player to look, not to panic.
-    /// </remarks>
-    private static readonly Color FullStoreColour = new("#5c3a01");
-
-    /// <summary>The ring a full store wears, for a card's picture (D376).</summary>
-    internal static Color FullStoreRing => FullStoreColour;
-
-    /// <summary>The ring an idle workplace wears, for a card's picture (D376).</summary>
-    internal static Color IdleWorkplaceRing => IdleWorkplaceColour;
-
     /// <summary>A store's map colour, for a card's picture (D376).</summary>
     internal static Color ColourOf(StoreKind kind) => kind switch
     {
@@ -364,15 +351,6 @@ public partial class VillageMap : Control
         StoreKind.Cart => HandcartColour,
         _ => MarketColour,
     };
-
-    /// <summary>The ring round a workplace that cannot do its job (D147).</summary>
-    /// <remarks>
-    /// <b>Cool, where the full-store ring is warm</b>, because they are different facts and the
-    /// player should be able to tell them apart without reading anything. A full store is
-    /// usually a village doing well at something; an idle hut never is. Still not red — the fix
-    /// is always a decision rather than an emergency (§0.1).
-    /// </remarks>
-    private static readonly Color IdleWorkplaceColour = new("#024665");
 
     /// <summary>A building marked out but not yet raised (D43).</summary>
     private static readonly Color SiteColour = new("#8f9aa8");
@@ -4640,7 +4618,6 @@ public partial class VillageMap : Control
             StoreBuilding building = world.StoreBuildings[i];
 
             Vector2 centre = ToScreen(building.Position);
-            float size = Mathf.Max(8f, _pixelsPerTile * 0.8f);
             // One table (D596): the card's picture and the map asked two copies of it, and the barn was missing from one.
             Color colour = ColourOf(building.Kind);
 
@@ -4696,27 +4673,6 @@ public partial class VillageMap : Control
                         DrawLine(crate[c], crate[(c + 1) % 4], HeapEdge, 1f);
                     }
                 }
-            }
-
-            // ⭐ A FULL STORE SAYS SO ON THE MAP (Joe, D140). D134 is the reason it has to:
-            // a village can sit at "Logs 15" with 1,968 stranded outside a warehouse that filled
-            // in year five, and every symptom of that reads as a shortage. The Overview line
-            // says it in words now; this is the same fact where the player is actually
-            // looking, on the building that is causing it.
-            //
-            // A ring rather than a badge, because it has to read at any zoom — the tile is
-            // eight pixels across when the valley is fitted to the window.
-            if (ShowsFullMarker(building) && building.Store.IsFull)
-            {
-                float halo = size * 0.85f;
-                DrawArc(
-                    centre,
-                    halo,
-                    0f,
-                    Mathf.Tau,
-                    24,
-                    AtNight(FullStoreColour),
-                    width: Mathf.Max(2f, _pixelsPerTile * 0.12f));
             }
         }
     }
@@ -8758,27 +8714,6 @@ public partial class VillageMap : Control
 
             // ⭐ A building where a technique was first worked out has its golden touch (`building-history.md §4`).
             DrawTheHistoricTouch(world, workplace, centre, workplace.ExtentWidth * share, workplace.ExtentHeight * share);
-
-            // ⭐ AND A BUILDING THAT CANNOT DO ITS JOB SAYS SO (Joe, D147). The same shape as
-            // D140's full-store ring, for the same reason and with the same switches — and it
-            // earns its place because three times in one session a hut looked idle because of a
-            // number set on a different panel. `SimWorld.IdleNote` is the one place that decides
-            // what counts, so the ring and the sentence in the inspector cannot drift apart.
-            //
-            // A COOLER RING THAN THE FULL-STORE ONE, because they are different facts and a
-            // player should be able to tell them apart at a glance without reading anything: a
-            // full store is usually a village doing well at something, an idle hut never is.
-            if (ShowsIdleMarker(workplace) && world.IdleNote(workplace) is not null)
-            {
-                DrawArc(
-                    centre,
-                    Mathf.Max(7f, _pixelsPerTile * 0.7f),
-                    0f,
-                    Mathf.Tau,
-                    24,
-                    AtNight(IdleWorkplaceColour),
-                    width: Mathf.Max(2f, _pixelsPerTile * 0.12f));
-            }
         }
 
         // ⭐ AND THE FREE BUILDINGS WAITING ON THEIR GROUND (D726), which are not sites and drew nothing at all (A36):

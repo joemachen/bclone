@@ -56,8 +56,6 @@ public partial class VillageMap
         [HarvestEdge] = new("#ffb765"),
         [DestroyEdge] = new("#ff8a94"),
         [WorkGroundEdge] = new("#7fd6e0"),
-        [FullStoreColour] = new("#f0bd6e"),
-        [IdleWorkplaceColour] = new("#93cdea"),
         [SiteEdge] = new("#c9d4e0"),
         [DemolishEdge] = new("#f0a26e"),
         [AdultColour] = new("#efe2c4"),
