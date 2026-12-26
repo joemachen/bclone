@@ -3,7 +3,7 @@
 > **Status: ✅ batches 1 and 2 PAINTED AND IN THE GAME, merged into `main` and pushed (`b11b51a9`, A623, 2026-12-24): the vegetable beds, the handcart, the privy and the work
 > yards' ground (A620, Joe's *"Yes, A for all"*), then the woodshed, bench, sundial, water butt, doorstep and washing line (A621, his *"Yes to all"*).
 > ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME, merged and pushed (`1b518d4f`, in `ada6b66c`; A631, his *"A for all"*; A634).
-> 🔨 Batch 4, the windows' small parts, PAINTED AND BUILT ON `art` (A643, his *"A for all"*), not merged. ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). ✅ Badges over buildings IN THE GAME, merged and pushed (`1fb5a1af`, A640, the same words) (§7).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> ✅ Batch 4, the windows' small parts, PAINTED AND IN THE GAME, merged and pushed (`ac501841`, A643, his *"A for all"*). ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). ✅ Badges over buildings IN THE GAME, merged and pushed (`1fb5a1af`, A640, the same words) (§7).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked
@@ -62,7 +62,7 @@ Mocked on sheets 10 to 16 (2026-12-25), painted in Photoshop for the mocks thems
 
 **As built:** `stock-piles.md §12`.
 
-## 5. Batch 4 — the windows' small parts (mocked A637; ✅ built A643, all A; on `art`)
+## 5. Batch 4 — the windows' small parts (mocked A637; ✅ built A643, all A; merged and pushed, `ac501841`)
 
 Mocked on sheets 19 to 30 (2026-12-25), painted in Photoshop for the mocks themselves (`D:/Projects/brushes/window-parts/ps/parts.jsx`), at his
 *"mock up the next painting set"*. **Picked: *"A for all"*, choices 1 to 9 and every single painting.**
@@ -138,7 +138,7 @@ Sheets 37–44 and `NOTE-badges.md`. In place of the ring round a full store and
 - **As built:** `BuildingBadge.cs` (the picture, and how one is drawn), `VillageMap.Badges.cs` (where, and which show: `IdleBadgeOf`, `FullBadgeOf`, one rule for the map and the card),
   `textures/ui/icons/badges/`. A missing good's icon and its red mark are laid on the blank paper as it is drawn; a modder's good with no icon shows its colour. The probe's `badges:` line.
 - **"Enough already" is off by default** (Joe, after the picks: *"'enough already' can off by default in the settings"*; three stopped buildings in four on his saves are stopped by it, D1396).
-  Its own tick, `enough_markers`, under `idle_markers` in Settings' *On the map*: *"mark buildings that have made enough"*, default off, so a settings file
+  Its own tick, `enough_markers`, under `idle_markers` in Settings' *On the map*: *"mark buildings that have met store limit"* (Joe's words, A644), default off, so a settings file
   without the entry means off. `idle_markers` off hides every badge for a stopped building, this one too, and a card's own marker button still hides that building's. The card's sentence
   stays either way.
 - Grain kept to eat, firewood kept for the winter and a firewood limit too low are none of the eight pictures: the missing badge with grain or firewood (`KeptForTheVillage`).

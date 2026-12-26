@@ -93,7 +93,7 @@ public partial class Main
         new(FullScreenToggle, "full screen", true, "The window"),
         new("full_markers", "mark stores with no room", true, "On the map"),
         new("idle_markers", "mark buildings that cannot work", true, "On the map"),
-        new(EnoughMarkersToggle, "mark buildings that have made enough", false, "On the map"),
+        new(EnoughMarkersToggle, "mark buildings that have met store limit", false, "On the map"),
         new("snap", "snap buildings to the grid", false, "On the map"),
         new("grid", "draw the tile grid", false, "On the map"),
         new("topography", "show the land's height", false, "On the map"),

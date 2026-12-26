@@ -8648,7 +8648,7 @@ public partial class Main : Control
         enough.AddThemeFontSizeOverride("font_size", 12);
         enough.Toggled += on => _map.ShowEnoughMarkers(on);
         body.AddChild(enough);
-        _viewToggles.Add((EnoughMarkersToggle, "buildings that have made enough", enough, () => _map.EnoughMarkersShown));
+        _viewToggles.Add((EnoughMarkersToggle, "buildings that have met store limit", enough, () => _map.EnoughMarkersShown));
 
         // ⭐ The wildlife is scenery rather than a marker, but it belongs with the other two:
         // all three answer *"what is drawn on the valley"*, and a player who wants a plainer
