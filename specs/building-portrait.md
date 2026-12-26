@@ -66,3 +66,10 @@ picture is the painted building in every option. The idle and full rings stay on
   stands, and any new building whose card calls only `Show` (W4's cemetery) — the rectangle, until it is painted.
 - **Probe `portrait:`** (`Main.PortraitProbe.cs`, `VillageMap.PortraitProbe.cs`): a store the map paints shows the map's own
   entry on its card (by reference), 120 tall; the rectangle with the painting off; a site's colours and fill are the map's.
+
+## 6. One drawing step (A642)
+
+From A262 the card laid the map's meshes with a copy of the map's step. The copy knew the shared roof materials (`RoofRun.Material`) and not a version's own
+sheet (`RoofRun.Sheet`, A609), so most roofs on cards were white. Now `DrawThePainting` calls `VillageMap.AddRun`, the map's own, for every piece. The
+probe's `portrait:` draws every kind (`EveryKindPainted`), in every version and roof, sound and fallen in (`EveryLookOf`), and holds each piece to the
+map's painting (`PaintingOf`). Not drawn from the map's pieces, so not covered: a site (§5), a bridge, the fountain, the Shining Rock, a holding pen.

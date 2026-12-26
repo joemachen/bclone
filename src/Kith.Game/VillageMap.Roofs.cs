@@ -810,20 +810,21 @@ public partial class VillageMap
     }
 
     /// <summary>One run's mesh added to a canvas, in its painting where it has one: without it a painted piece is a blank block (A629).</summary>
-    private void AddRun(Rid canvas, RoofRun run, Transform2D place, float alpha = 1f) => AddRun(canvas, run, place, new Color(1f, 1f, 1f, alpha));
+    internal CanvasTexture? AddRun(Rid canvas, RoofRun run, Transform2D place, float alpha = 1f) => AddRun(canvas, run, place, new Color(1f, 1f, 1f, alpha));
 
-    /// <summary>The same, drawn × a colour — a mark's, lifted out of the night (<see cref="MarkTint"/>).</summary>
-    private void AddRun(Rid canvas, RoofRun run, Transform2D place, Color tint)
+    /// <summary>The same, drawn × a colour — a mark's, lifted out of the night (<see cref="MarkTint"/>). Returns the painting it was drawn in, if any.</summary>
+    /// <remarks>⭐ The one way a painted run is drawn: a card's picture had a second of its own, which missed the versions' sheets (A642).</remarks>
+    private CanvasTexture? AddRun(Rid canvas, RoofRun run, Transform2D place, Color tint)
     {
         if (PaintingOf(run) is CanvasTexture painting)
         {
             float lift = 1f / RoofTextureMean;
             RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), place, new Color(lift * tint.R, lift * tint.G, lift * tint.B, tint.A), painting.GetRid());
+            return painting;
         }
-        else
-        {
-            RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), place, tint);
-        }
+
+        RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), place, tint);
+        return null;
     }
 
     /// <summary>The painting a run is drawn in: its own sheet's, else its material's; null for a run of flat colour or lines.</summary>

@@ -171,8 +171,14 @@ public sealed partial class BuildingPortrait : Control
     /// lines laid again for this scale (their width is in pixels). ⚠️ The meshes are held until they are laid again — one laid
     /// and dropped is freed before Godot draws it (A261's trap).
     /// </summary>
+    /// <remarks>
+    /// ⭐ Each run by the map's own <see cref="VillageMap.AddRun(Rid, VillageMap.RoofRun, Transform2D, float)"/> (A642): this had a copy
+    /// of it that knew the shared roof materials and not a version's own sheet, so every roof painted in versions (A608–A612) was
+    /// drawn here with no painting, white — Joe's <i>"Yes, fix them"</i>.
+    /// </remarks>
     private void DrawThePainting(VillageMap.RoofCache held, float ppt)
     {
+        _drawnIn.Clear();
         if (!ReferenceEquals(_laidFor, held) || _laidPpt != ppt)
         {
             _laid.Clear();
@@ -196,17 +202,19 @@ public sealed partial class BuildingPortrait : Control
 
             // A mill's sails stand where the map's are.
             Transform2D at = run.Turns ? place * VillageMap.SailsTurned(held.Hub, held.SailsAt) : place;
-            if (run.Material is RoofMaterial material)
-            {
-                CanvasTexture? painting = _map?.RoofTexture(material);
-                float lift = 1f / VillageMap.RoofTextureMean;
-                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), at, new Color(lift, lift, lift), painting?.GetRid() ?? default);
-            }
-            else
-            {
-                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), at, Colors.White);
-            }
+            _drawnIn.Add((run, _map!.AddRun(canvas, run, at)));
         }
+    }
+
+    /// <summary>What the picture last drew, and the painting each was drawn in.</summary>
+    private readonly List<(VillageMap.RoofRun Run, CanvasTexture? In)> _drawnIn = new();
+
+    /// <summary>The probe's: this building drawn into the picture now, with no frame, and what each run of it was drawn in.</summary>
+    internal IReadOnlyList<(VillageMap.RoofRun Run, CanvasTexture? In)> DrawnFor(VillageMap map, VillageMap.RoofCache held)
+    {
+        _map = map;
+        DrawThePainting(held, 40f);
+        return _drawnIn;
     }
 
     /// <summary>A site as <c>VillageMap.DrawWorkplaces</c> draws one: a wash, the band filled from its own bottom edge, the edge.</summary>

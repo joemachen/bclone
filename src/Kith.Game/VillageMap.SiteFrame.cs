@@ -80,9 +80,11 @@ public partial class VillageMap
     /// What a new building's site will stand as — its trade's own building, a store, or a house, a library or the hall by its kind —
     /// or null for any other kind (a fence, a field, a cemetery), which keeps the box.
     /// </summary>
-    internal (RoofLook Look, Color Colour)? SiteRoofOf(SimWorld world, Workplace workplace)
+    internal (RoofLook Look, Color Colour)? SiteRoofOf(SimWorld world, Workplace workplace) => StandsAs(world, workplace.Construction!.Kind);
+
+    /// <summary><see cref="SiteRoofOf"/>, asked of the kind itself.</summary>
+    internal (RoofLook Look, Color Colour)? StandsAs(SimWorld world, BuildingKind kind)
     {
-        BuildingKind kind = workplace.Construction!.Kind;
         // ⚠️ The trade the BUILDING will employ, never the site's own (A622): a site's trade is the builders' until it stands, so asked for
         // its own no trade's building ever went up as its frame — 26 kinds kept the plain box, the infirmary, the church and the orchard too.
         if (world.BuildingsCatalog.EmployedBy(kind) is JobKind trade)
