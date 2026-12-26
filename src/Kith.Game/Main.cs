@@ -746,6 +746,7 @@ public partial class Main : Control
         GD.Print(_map.TheDemolishTakesTheNearerDrawing());
         GD.Print(TheWellCoverageIsThePlayersAlone());
         GD.Print(TheHeapTagsAreThePlayers());
+        GD.Print(TheBadgesHold()); // A640, `awaiting-paint.md §7`
         GD.Print(TheFamiliesHaveTheirShields()); // D1318, `family-sigils.md §10`
         GD.Print(_map.ThePaintedDepositsHold());
         GD.Print(_map.ThePaintedCropsHold());
@@ -6831,7 +6832,7 @@ public partial class Main : Control
         RefreshInspector(_loop.World);
     }
 
-    /// <summary>Silence, or restore, the idle ring on the selected workplace.</summary>
+    /// <summary>Silence, or restore, the stopped badge on the selected workplace.</summary>
     private void ToggleSelectedIdleMarker()
     {
         if (SelectedWorkplace() is not { IsSite: false } workplace)
@@ -6843,7 +6844,7 @@ public partial class Main : Control
         RefreshInspector(_loop.World);
     }
 
-    /// <summary>Silence, or restore, the full-store ring on the selected store.</summary>
+    /// <summary>Silence, or restore, the full-store badge on the selected store.</summary>
     private void ToggleSelectedFullMarker()
     {
         if (SelectedStore() is not StoreBuilding store)
@@ -8627,13 +8628,20 @@ public partial class Main : Control
         body.AddChild(markers);
         _viewToggles.Add(("full_markers", "stores with no room", markers, () => _map.FullMarkersShown));
 
-        // The global half of D147's idle ring, beside the global half of D140's, because they
+        // The global half of D147's marker, beside the global half of D140's, because they
         // are the same kind of preference and a player looking for one will look for the other.
         var idle = Tick("idle_markers");
         idle.AddThemeFontSizeOverride("font_size", 12);
         idle.Toggled += on => _map.ShowIdleMarkers(on);
         body.AddChild(idle);
         _viewToggles.Add(("idle_markers", "buildings that cannot work", idle, () => _map.IdleMarkersShown));
+
+        // ⭐ "Enough already" is most of the badges and none of the trouble, so it has a tick of its own, off (Joe, A640).
+        var enough = Tick(EnoughMarkersToggle);
+        enough.AddThemeFontSizeOverride("font_size", 12);
+        enough.Toggled += on => _map.ShowEnoughMarkers(on);
+        body.AddChild(enough);
+        _viewToggles.Add((EnoughMarkersToggle, "buildings that have made enough", enough, () => _map.EnoughMarkersShown));
 
         // ⭐ The wildlife is scenery rather than a marker, but it belongs with the other two:
         // all three answer *"what is drawn on the valley"*, and a player who wants a plainer

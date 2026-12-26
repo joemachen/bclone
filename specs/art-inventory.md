@@ -591,7 +591,7 @@ what the game draws). Not a to-do list: each is the art lane's when Joe queues i
 | Tobin's track | The village's own painted path from the day his wheels pass (D1108) | Joe kept it (T1, A433); R2's ruts are the alternative |
 | Fishing boats | ⬜ nothing — not in the sim | §8 |
 | ~~The minimap~~ | ~~Flat marks, three kinds (§14 item 4)~~ | ⛔ removed at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*) |
-| Overlays | Rings, the full-store halo (🔨 badges picked in place of it and the stopped ring, A639, `awaiting-paint.md §7`), the fire's seal, the well's coverage, the brush's ghosts (§9) | Probably stay drawn |
+| Overlays | Rings (the full store's and the stopped building's are painted badges since A640, `awaiting-paint.md §7`), the fire's seal, the well's coverage, the brush's ghosts (§9) | Probably stay drawn |
 
 **Stale *"stand-in until the art lane's"* notes, for whoever next touches each file** (the art is in; the note is not true
 with the watercolour on, and is with it off): the fountain's row in `VillageMap.Roofs.cs` (painted A436), W8's three moments

@@ -21,11 +21,13 @@ public partial class VillageMap
     private readonly List<(Vector2 Face, bool Tended)> _sickOverHeads = new();
 
     /// <summary>
-    /// The sick faces — over the people ill out of doors, then over the sick houses — and the greeting bubbles over them all.
+    /// The badges over buildings (A640), then the sick faces — over the people ill out of doors, then over the sick houses — and the greeting bubbles over them all.
     /// Called by the people's pass with no canopy, by <c>_Draw</c> after the canopy with one.
     /// </summary>
     private void DrawTheMarksOverTheLeaves(SimWorld world)
     {
+        // ⭐ A640: the badges over buildings — under the faces, so an illness is never hidden by one.
+        DrawTheBadges(world);
         if (PaintsPeople)
         {
             foreach ((Vector2 face, bool tended) in _sickOverHeads)

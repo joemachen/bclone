@@ -189,7 +189,7 @@ slip past unchecked. That was red-checked: a colour planted in a copy of `Villag
 | | building sites: the fill keeps the kind of work, the line is its hue dark | `SiteEdge` `#38424e`, `DemolishEdge` `#6a310d`, waiting-for-clearing `HarvestEdge`; the waiting site's fill is now the clear zone's orange, not its edge |
 | **lines, marks, dots: L\* ≤ 29, hue kept** | adult, child, elder | `#e8e2d4` → `#454135`, `#8fc7e8` → `#02465f`, `#d9a05b` → `#5d3900` |
 | | wild game; meal mark; arrival chevron | `#8a6a3f` → `#573c13`; `#f5c76b` → `#543d01`; `#c9b48a` → `#4e3f1b` |
-| | full-store ring, idle ring, **selection (now violet)** | `#e8a13c` → `#5c3a01`, `#7fb2d9` → `#024665`, `#f2c14e` → `#59238e` |
+| | full-store ring, idle ring *(both painted badges since A640)*, **selection (now violet)** | `#e8a13c` → `#5c3a01`, `#7fb2d9` → `#024665`, `#f2c14e` → `#59238e` |
 | | zone edges — **housing dashed**, so it parts from clearing's near-identical brown | housing `#5d3902`, clear `#613700`, destroy `#880019`, work ground `#024851` (all opaque now) |
 | | placement ghosts and the brush's edge (opaque now) | fine `#004c1b`, warned `#523e01`, refused `#7e1b1d` |
 | | fences, palisade | `#583b1d`, `#3f2d1a` |

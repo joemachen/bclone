@@ -7,7 +7,7 @@ namespace Kith.Game;
 /// <summary>
 /// A building's own map drawing, scaled up to fill a card's picture (D376, Joe: *"add building's
 /// real map drawing scaled up"*): the footprint quad in the map's colour, turned as it is turned,
-/// with its ring when the map would draw one.
+/// with its badge at the corner when the map would draw one (A640).
 /// </summary>
 /// <remarks>
 /// ⭐⭐ <b>AND NOW THE BUILDING AS THE MAP PAINTS IT</b> (A262, `specs/building-portrait.md`; Joe's play note 5, <i>"on building
@@ -28,7 +28,7 @@ public sealed partial class BuildingPortrait : Control
     private float _wide = 0.8f;
     private float _tall = 0.8f;
     private ushort _facing;
-    private Color? _ring;
+    private BuildingBadge? _badge;
     private Condition _wear;
     private BuildingKind? _house;
 
@@ -39,6 +39,9 @@ public sealed partial class BuildingPortrait : Control
     private VillageMap.RoofCache? _laidFor;
     private float _laidPpt;
     private readonly List<VillageMap.RoofRun> _laid = new();
+
+    /// <summary>The badge at the picture's top right corner: its side and its room from the edges, logical px (A640).</summary>
+    private const float BadgeSide = 46f, BadgeIn = 8f, BadgeDown = 6f;
 
     public BuildingPortrait()
     {
@@ -68,14 +71,17 @@ public sealed partial class BuildingPortrait : Control
     /// <summary>The site this picture shows, or null (the probe asks).</summary>
     internal SiteLook? Site => _site;
 
+    /// <summary>The badge this picture wears, or null (the probe asks).</summary>
+    internal BuildingBadge? Badge => _badge;
+
     /// <remarks><c>house</c> is a house's row, for the marks its tier wears inside its walls (D722) — null for every other building.</remarks>
-    public void Show(Color fill, float wideTiles, float tallTiles, ushort facing, Color? ring, BuildingKind? house = null)
+    internal void Show(Color fill, float wideTiles, float tallTiles, ushort facing, BuildingBadge? badge, BuildingKind? house = null)
     {
         _fill = fill;
         _wide = wideTiles;
         _tall = tallTiles;
         _facing = facing;
-        _ring = ring;
+        _badge = badge;
         _house = house;
         Painted = null;
         _site = null;
@@ -124,7 +130,7 @@ public sealed partial class BuildingPortrait : Control
                 DrawTheSite(site, centre, ppt);
             }
 
-            DrawTheRing(centre, ppt);
+            DrawTheBadge();
             return;
         }
 
@@ -154,16 +160,11 @@ public sealed partial class BuildingPortrait : Control
             }
         }
 
-        DrawTheRing(centre, pixelsPerTile);
+        DrawTheBadge();
     }
 
-    private void DrawTheRing(Vector2 centre, float pixelsPerTile)
-    {
-        if (_ring is Color ring)
-        {
-            DrawArc(centre, pixelsPerTile * 0.8f * 0.85f, 0f, Mathf.Tau, 32, ring, 2f);
-        }
-    }
+    private void DrawTheBadge() =>
+        _badge?.Draw(this, new Rect2(Size.X - BadgeSide - BadgeIn, BadgeDown, BadgeSide, BadgeSide), Colors.White);
 
     /// <summary>
     /// The map's runs through one transform, its centre on the picture's: fills and paintings as the map laid them, the pen

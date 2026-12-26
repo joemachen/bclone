@@ -1306,7 +1306,7 @@ public partial class Main
         {
             case CardKind.Store:
             {
-                // The full-store ring, per building (Joe, D140).
+                // The full-store badge, per building (Joe, D140; a ring until A640).
                 (c.FullRow, HFlowContainer fullControls) = InspectorRow(body, Muted("When full:"));
                 c.FullMarker = new Button { Text = "Marker: ON" };
                 c.FullMarker.Pressed += () => Act(card, ToggleSelectedFullMarker);
@@ -1383,7 +1383,7 @@ public partial class Main
 
             case CardKind.Workplace:
             {
-                // The idle ring, per building (D270/D271).
+                // The stopped badge, per building (D270/D271; a ring until A640).
                 c.IdleLabel = Muted(string.Empty);
                 (c.IdleRow, HFlowContainer idleControls) = InspectorRow(body, c.IdleLabel);
                 c.IdleMarker = new Button { Text = "Marker: ON" };
@@ -1749,10 +1749,10 @@ public partial class Main
                 {
                     // ⭐ THE FOLD SPEAKS OF THE MARKER, NEVER OF THE WORK (the screens review, finding 2, D1286): it read
                     // "chapel 1 is working." under "No priest — the chapel holds no services", and the woodcutter's stop twice.
-                    // The card's status line says how the work goes; this row says only what the map's idle ring will do.
-                    c.IdleLabel!.Text = world.IdleNote(place) is not null
-                        ? "Stopped — the map rings it while its marker is on."
-                        : "If it stops, the map rings it while its marker is on.";
+                    // The card's status line says how the work goes; this row says only what the map's badge will do.
+                    c.IdleLabel!.Text = world.IdleReasonOf(place) is not IdleReason why ? "If it stops, the map shows a badge over it while its marker is on."
+                        : _map.BadgeTicked(why.Kind) ? "Stopped. The map shows its badge while its marker is on."
+                        : "Stopped. Its badge is turned off in Settings.";
                     c.IdleMarker!.Text = _map.IdleMarkerShownFor(place.Id) ? "Marker: ON" : "Marker: off";
                 }
 
@@ -2320,9 +2320,9 @@ public partial class Main
 
         card.Portrait.Show(
             VillageMap.ColourOf(store.Kind), store.ExtentWidth * 0.8f, store.ExtentHeight * 0.8f, store.Facing.Raw,
-            store.Store.IsFull && _map.FullMarkerShownFor(store.Id) ? VillageMap.FullStoreRing : null);
+            _map.FullBadgeOf(store)?.Badge);
         card.Portrait.Paint(_map, store.Position);
-        card.Caption.Text = $"{SimWorld.WithArticle(store.Kind.ToString().ToLowerInvariant())} · ring when full: {(_map.FullMarkerShownFor(store.Id) ? "on" : "off")}";
+        card.Caption.Text = $"{SimWorld.WithArticle(store.Kind.ToString().ToLowerInvariant())} · badge when full: {(_map.FullMarkerShownFor(store.Id) ? "on" : "off")}";
         return true;
     }
 
@@ -2506,10 +2506,9 @@ public partial class Main
         // The cemetery lists its dead (W4); nothing else on this card lists people.
         card.PeopleScroll.Visible = place is { Kind: JobKind.Groundskeeper, IsSite: false };
 
-        bool idleRing = !place.IsSite && world.IdleNote(place) is not null && _map.IdleMarkerShownFor(place.Id);
         card.Portrait.Show(
             TradeGlyph.ColourOf(place.Kind), place.ExtentWidth * 0.8f, place.ExtentHeight * 0.8f, place.Facing.Raw,
-            idleRing ? VillageMap.IdleWorkplaceRing : null);
+            _map.IdleBadgeOf(world, place)?.Badge);
         card.Portrait.Paint(_map, world, place);
         card.Caption.Text = place.Construction is { Repairing: true } ? "the builders mending it"
             : place.IsSite ? "a building site" : Workers(world, place);
