@@ -395,7 +395,7 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 | **B2 · The ground of every work yard** 🎨 *painted, A620* | left: the paving outside the library | §17.5: 1 |
 | **B3 · Goods lying in the open** ✅ *painted, A631 (`stock-piles.md §12`)* | nothing left | — |
 | **B4 · The windows' small parts** 🎨 *painted, A643 (`awaiting-paint.md §5`)* | left: the picture on the card of a bridge, the fountain, the Shining Rock and a holding pen | §17.10: 1 |
-| **B5 · The yards in most villages** 🎨 *round one painted, A647 (`awaiting-paint.md §8`)* | left, round two: the barn's sty, coop, goats' rack, pork, eggs and fleeces; the tavern and brewery; the school's playground; the fold's hurdles, the boat's rope and stake, the snow on a woven fence | §17.5: 17, 21, 24 · §17.3: 19, 22, 25 |
+| **B5 · The yards in most villages** 🎨 *round one painted, A647; round two mocked, A648, waiting for Joe's picks (`awaiting-paint.md §8`)* | left, round two: the barn's sty, coop, goats' rack, pork, eggs and fleeces; the tavern and brewery; the school's playground; the fold's hurdles, the boat's rope and stake, the snow on a woven fence | §17.5: 17, 21, 24 · §17.3: 19, 22, 25 |
 | **B6 · Buildings with no painted version** | the town hall, the quarry hut, the mine hut, the great library and its court, the founders' cart, the granary's hoist | §17.3: 1–4, 11 · §17.5: 19 |
 | **B7 · Small creatures** 🎨 *the birds painted, A639 (`awaiting-paint.md §6`)* | left: bees, leaping fish, the deer's carcass, fleeces | §17.2: 8–11, 13 |
 | **B8 · Building work** | a site on rough ground, repairs, pulling down, a building waiting to be set down | §17.3: 14, 15, 16 |
