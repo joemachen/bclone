@@ -9,7 +9,7 @@ namespace Kith.Game;
 /// rods woven between stakes about a quarter of a tile apart, the caps above the weave) along each of the walls the sim built (D404), whatever
 /// the house's tier: A86's cottage rail and manor stone give way to his picture. Collinear sides run on in one weave (the strip's length is
 /// read off the valley's own axis, so it never restarts at a tile's edge); a fence being built is faint, as before. In winter the snow lying
-/// on the ground lies on the top rod too. Built once a trace, never a frame. With the painting missing, A86's pieces by tier, as before.
+/// on the ground lies on the top rods too, in a painted blanket (A649). Built once a trace, never a frame. With the painting missing, A86's pieces by tier, as before.
 /// ⛔ View only: the walls are the sim's.
 /// </remarks>
 public partial class VillageMap
@@ -23,13 +23,8 @@ public partial class VillageMap
     /// <summary>How long one repeat of the strip is, in tiles: twelve stakes, one every 0.26 of a tile.</summary>
     internal const float WattleRepeatTiles = 1152f * WattleWidth / 96f;
 
-    /// <summary>The top rod's place across the strip (0 the caps' edge, 1 the shadow's), where the snow lies.</summary>
-    private const float WattleTopRod = 0.31f;
-
-    private static readonly Color WattleSnow = new("#f3f5f7");
-
     /// <summary>Each household side's strip in tile space and how much of it shows; null until first drawn after a trace.</summary>
-    private List<(Vector2[] Points, Vector2[] Uvs, int[] Indices, Vector2 SnowFrom, Vector2 SnowTo, float Shows)>? _wattleStrips;
+    private List<(Vector2[] Points, Vector2[] Uvs, int[] Indices, Vector2[] SnowUvs, float Shows)>? _wattleStrips;
 
     private CanvasTexture? _wattlePainting;
     private bool _wattleLooked;
@@ -37,8 +32,9 @@ public partial class VillageMap
     /// <summary>
     /// Pure: one wall's strip (tile space, the wall along a tile's edge): its four corners, the caps' edge up the screen for a wall running
     /// across and to the left for one running down; u the valley's own coordinate along the wall over the repeat, so collinear walls run on.
+    /// The snow's strip lies over it stake on stake, so its own u runs faster by the stakes it is short of (A649).
     /// </summary>
-    internal static (Vector2[] Points, Vector2[] Uvs, int[] Indices, Vector2 SnowFrom, Vector2 SnowTo) WattleStrip(Vector2 a, Vector2 b)
+    internal static (Vector2[] Points, Vector2[] Uvs, int[] Indices, Vector2[] SnowUvs) WattleStrip(Vector2 a, Vector2 b)
     {
         bool across = Mathf.Abs(b.X - a.X) >= Mathf.Abs(b.Y - a.Y);
         (Vector2 from, Vector2 to) = (across ? a.X <= b.X : a.Y <= b.Y) ? (a, b) : (b, a);
@@ -50,8 +46,7 @@ public partial class VillageMap
         Vector2[] points = { from - (n * half), to - (n * half), to + (n * half), from + (n * half) };
         float uFrom = (across ? from.X : from.Y) / WattleRepeatTiles, uTo = (across ? to.X : to.Y) / WattleRepeatTiles;
         Vector2[] uvs = { new(uFrom, 0f), new(uTo, 0f), new(uTo, 1f), new(uFrom, 1f) };
-        Vector2 rod = n * ((WattleTopRod - 0.5f) * WattleWidth);
-        return (points, uvs, new[] { 0, 1, 2, 0, 2, 3 }, from + rod, to + rod);
+        return (points, uvs, new[] { 0, 1, 2, 0, 2, 3 }, uvs.Select(uv => new Vector2(uv.X * WattleStakes / SnowStakes, uv.Y)).ToArray());
     }
 
     /// <summary>The household fences in wattle; false if the painting is missing (A86's pieces are drawn instead).</summary>
@@ -69,8 +64,8 @@ public partial class VillageMap
             {
                 if (from.DistanceSquaredTo(to) > 1e-8f)
                 {
-                    (Vector2[] points, Vector2[] uvs, int[] indices, Vector2 snowFrom, Vector2 snowTo) = WattleStrip(from, to);
-                    _wattleStrips.Add((points, uvs, indices, snowFrom, snowTo, standing ? 1f : 0.35f));
+                    (Vector2[] points, Vector2[] uvs, int[] indices, Vector2[] snowUvs) = WattleStrip(from, to);
+                    _wattleStrips.Add((points, uvs, indices, snowUvs, standing ? 1f : 0.35f));
                 }
             }
         }
@@ -78,13 +73,13 @@ public partial class VillageMap
         PenGivesWay();
         Rid canvas = GetCanvasItem();
         float snow = TheSnowNow().Lying;
-        float rod = Mathf.Max(1f, _pixelsPerTile * 0.035f);
-        foreach ((Vector2[] points, Vector2[] uvs, int[] indices, Vector2 snowFrom, Vector2 snowTo, float shows) in _wattleStrips)
+        CanvasTexture? lying = snow > 0f ? ThePaintedFenceSnow() : null;
+        foreach ((Vector2[] points, Vector2[] uvs, int[] indices, Vector2[] snowUvs, float shows) in _wattleStrips)
         {
             RenderingServer.CanvasItemAddTriangleArray(canvas, indices, OnScreen(points), new[] { AtNight(Colors.White with { A = shows }) }, uvs, texture: painting.GetRid());
-            if (snow > 0f)
+            if (lying is not null)
             {
-                RenderingServer.CanvasItemAddLine(canvas, ToScreen(snowFrom), ToScreen(snowTo), AtNight(WattleSnow with { A = 0.85f * snow * shows }), rod, antialiased: true);
+                RenderingServer.CanvasItemAddTriangleArray(canvas, indices, OnScreen(points), new[] { AtNight(Colors.White with { A = 0.95f * snow * shows }) }, snowUvs, texture: lying.GetRid());
             }
         }
 

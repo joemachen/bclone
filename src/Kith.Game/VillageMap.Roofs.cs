@@ -35,6 +35,12 @@ internal enum RoofMaterial
 
     /// <summary>Not a roof: the goods, and what they lie in (A631, `VillageMap.GoodsThings.cs`).</summary>
     GoodsThings,
+
+    /// <summary>Not a roof: what stands in the yards of most villages (A647, `VillageMap.WorkThings.cs`).</summary>
+    WorkThings,
+
+    /// <summary>Not a roof: what stands in the rarer yards (A649, `VillageMap.RareThings.cs`).</summary>
+    RareThings,
 }
 
 /// <summary>What a building is drawn as from above: a roof, or a shape that says what it is (`building-roofs.md §2`).</summary>
@@ -172,6 +178,8 @@ public partial class VillageMap
         [RoofMaterial.HomeThings] = HomeThingsAt,
         [RoofMaterial.YardGround] = YardGroundAt,
         [RoofMaterial.GoodsThings] = GoodsThingsAt,
+        [RoofMaterial.WorkThings] = WorkThingsAt,
+        [RoofMaterial.RareThings] = RareThingsAt,
     };
 
     /// <summary>The stockpile's ground, one painting a tile (A602, Joe's pick *"stockpile A"* of three, his *"stockpiles should not be transparent"*).</summary>

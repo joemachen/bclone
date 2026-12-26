@@ -78,7 +78,7 @@ over the nearest water, a boat moored by it, a net drying on two poles, the fish
 stretched on a frame, the smoking rack, a stump; forager — three baskets (berries, mushrooms, herbs), a herb rack; forester
 — two beds of seedlings; builder — planks, cut stone, a ladder, a tool rack; granary — the hoist's beam out over the yard,
 the sacks under it, a ramp; warehouse — crates, barrels, bales, a made cart; market — A85's stalls with baskets, crates and
-its cart; smithy — charcoal heap, quench barrel, iron bars, a cart wheel; quarry — white blocks, a barrow; mine — the ore
+its cart; smithy — charcoal heap, quench barrel, iron bars, a grindstone (a cart wheel until A647); quarry — white blocks, a barrow; mine — the ore
 heap, rails and a tub; workshop — planks and a sawhorse; bakery — a clay bread oven and its firewood; tailor — dyed cloth
 on a line (madder, woad, weld), wool bales; trading post — crates and barrels; farmhouse — grain sacks, a tool rack, a
 barrow; mill — sacks at the door; barn — the hay rick, a trough; library — a paved walk, two benches, a sundial; town hall
@@ -106,7 +106,7 @@ than the hip it was; in front, the earth well trodden, and on the roomier side o
 two, one, two, one, the round home, a pebble in the third), **a hoop and its stick** out by the edge on the other, **a ball**
 between, and **the school bell** on two posts and a beam at the far end — dressing, always there (§2). **The stove's wood** is
 stock: the school burns firewood like a house since D764 and keeps it in its own store, so it is stacked by the wall at the
-roomy end, its length by level, and gone when the pile is (`StockRead.Firewood`). `VillageMap.School.cs`; the yard kind, its
+roomy end, its length by level, and gone when the pile is (`StockRead.Firewood`). The playground is painted since A649 (`awaiting-paint.md §8`). `VillageMap.School.cs`; the yard kind, its
 layout and its read in `VillageMap.Yards.cs`; the school's row in `VillageMap.Roofs.cs`. Probe `school yard and the ward:`.
 
 ## 4. Homes
@@ -154,7 +154,7 @@ watercolour on, **every tier** now takes one painted strip (`textures/ground/wat
 `D:/Projects/brushes/stonebridge/ps/ground.jsx`, `wattle`: grey-brown hazel rods as ribbons woven over and under stakes, the caps above
 the weave, 1152 × 96, mipmapped) along each wall the sim built: 0.26 of a tile across, centred, 0.04 past each end to close a corner, a
 stake every 0.26 of a tile, the length read off the valley's axis so walls in a line are one weave; the caps' edge up the screen across
-and to the left down; a fence being built at 0.35; the snow lying on the ground drawn on the top rod (`VillageMap.Wattle.cs`). The
+and to the left down; a fence being built at 0.35; the snow lying on the ground drawn on the top rod (`VillageMap.Wattle.cs`; a painted blanket since A649). The
 cottage's post and rail and the manor's dry stone above give way to his picture; they are still drawn if the painting is missing. Every tier, not cabins only: Joe, 2026-12-21, *"Every house"*.
 Probed (`wattle:`, red-checked four breaks → four faults); seen in a window on his autosave-1 copy at 32, 48 and 96, summer, winter and night.
 

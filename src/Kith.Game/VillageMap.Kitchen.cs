@@ -26,7 +26,7 @@ public partial class VillageMap
 
     private static readonly Color CheeseRind = new("#d8a63c"), CheeseCut = new("#f1d98a"), MilkWhite = new("#f4f1e8"), ChurnTin = new("#a7aaa8");
     private static readonly Color PressStone = new("#9d978c"), Kipper = new("#b0783c"), KipperDark = new("#6e4424"), Flitch = new("#6e3220");
-    private static readonly Color FlitchFat = new("#e2c9a6"), PotIron = new("#2b2826"), Stew = new("#8a5a30"), Ember = new("#e0702a");
+    private static readonly Color FlitchFat = new("#e2c9a6");
 
     /// <summary>The smokehouse's racks: hung with fish (1) or a meat (2) while it smokes, by its card's pick — <c>YardState.Stock2</c>.</summary>
     internal const byte RackFish = 1, RackMeat = 2;
@@ -48,7 +48,7 @@ public partial class VillageMap
 
     /// <summary>The pot's middle among a building's pieces, where its steam rises; null if it has none.</summary>
     internal static Vector2? PotOf(List<RoofPiece> pieces) =>
-        pieces.FirstOrDefault(p => p.Kind == RoofPieceKind.Fill && p.Part == "pot") is RoofPiece pot ? CentreOf(pot.Points) : null;
+        pieces.FirstOrDefault(p => p.Kind == RoofPieceKind.Textured && p.Part == "pot") is RoofPiece pot ? CentreOf(pot.Points) : null;
 
     // ------------------------------------------------------------------ the milking (§2.4)
 
@@ -247,28 +247,5 @@ public partial class VillageMap
 
             k.Line("rack pole", a, b, Timber, 1.6f);
         }
-    }
-
-    /// <summary>
-    /// ⭐ The tavern's pot (§2.3) from above: a ring of stones round the embers, the tripod's three legs out to them, the black pot hung at its
-    /// middle and the stew in it — its middle the "pot" piece the steam rises from.
-    /// </summary>
-    private static void PotOnTheFire(YardKit k, Vector2 at)
-    {
-        const float r = 0.1f;
-        for (int i = 0; i < 7; i++)
-        {
-            float a = i * Mathf.Tau / 7f;
-            k.Thing("pot fire stone", Oval(at + (new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r), 0.024f, 0.02f, a, 8), YardStone, 0.6f);
-        }
-
-        k.Fill("pot embers", Oval(at, r * 0.75f, r * 0.75f, 0f, 12), Ember with { A = 0.75f });
-        foreach (float a in new[] { 0.5f, 2.6f, 4.7f })
-        {
-            k.Line("pot tripod", at + (new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r * 1.35f), at, YardIron, 1.4f);
-        }
-
-        k.Thing("pot iron", Oval(at, r * 0.62f, r * 0.62f, 0f, 14), PotIron, 0.9f);
-        k.Fill("pot", Oval(at, r * 0.45f, r * 0.45f, 0f, 12), Stew);
     }
 }

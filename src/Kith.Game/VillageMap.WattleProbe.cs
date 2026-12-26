@@ -39,13 +39,16 @@ public partial class VillageMap
             faults.Add("the caps' edge is not up the screen across and to the left down, or a wall running down is not read along its own axis");
         }
 
-        if (first.SnowFrom.Y <= first.Points[0].Y || first.SnowFrom.Y >= 5f)
+        // The snow (A649) is a painting of ten stakes over the wattle's twelve: a stake of one on a stake of the other, all along a wall.
+        static float Stake(float u, float stakes) => u * stakes;
+        if (ThePaintedFenceSnow() is not { DiffuseTexture: Texture2D fall } white || fall.GetWidth() != 640 || fall.GetHeight() != 64 || white.TextureRepeat != TextureRepeatEnum.Enabled
+            || fall.GetImage()?.HasMipmaps() != true || !first.SnowUvs.Zip(first.Uvs).All(z => Mathf.Abs(Stake(z.First.X, 10f) - Stake(z.Second.X, 12f)) < 1e-3f && z.First.Y == z.Second.Y))
         {
-            faults.Add("the snow is not on the top rod, inside the strip's upper half");
+            faults.Add("the snow's painting is missing, not 640 × 64, does not repeat, or its stakes are not the wattle's");
         }
 
         return faults.Count == 0
-            ? $"[widths] wattle: ✅ every household fence painted in woven wattle, {WattleWidth} of a tile across, a stake every {WattleRepeatTiles / 12f:F2}; two walls in a line one weave; the caps up and to the left; snow on the top rod"
+            ? $"[widths] wattle: ✅ every household fence painted in woven wattle, {WattleWidth} of a tile across, a stake every {WattleRepeatTiles / 12f:F2}; two walls in a line one weave; the caps up and to the left; the snow's painting on it, stake on stake"
             : "[widths] wattle: ⛔ " + string.Join("; ", faults);
     }
 }

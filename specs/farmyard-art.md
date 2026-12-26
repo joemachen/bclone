@@ -68,7 +68,7 @@ the last heads first). So for a kind slaughtered in autumn the heads above the s
 ### 2.4 The barn's yard — the sty and the coop on the barn's shape
 
 The barn keeps its picture (7F made no coop or sty buildings, and `farmyard.md §8` asks for them *"on the barn's shape"*); its
-yard strip takes the kind, at the strip's far end from the stock, in the trough's place:
+yard strip takes the kind, at the strip's far end from the stock, in the trough's place (all of it painted since A649, `awaiting-paint.md §8`):
 
 - **Pigs — a sty:** a muddy pen (`#8c7458`) with a board lean-to, its own trough, and wattle hurdles round with a gap for a gate;
   while pork waits in the buffer, **salt barrels** (the first open, a joint in its salt) where the fleeces stand for sheep.

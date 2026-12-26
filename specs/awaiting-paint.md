@@ -3,7 +3,8 @@
 > **Status: ✅ batches 1 and 2 PAINTED AND IN THE GAME, merged into `main` and pushed (`b11b51a9`, A623, 2026-12-24): the vegetable beds, the handcart, the privy and the work
 > yards' ground (A620, Joe's *"Yes, A for all"*), then the woodshed, bench, sundial, water butt, doorstep and washing line (A621, his *"Yes to all"*).
 > ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME, merged and pushed (`1b518d4f`, in `ada6b66c`; A631, his *"A for all"*; A634).
-> ✅ Batch 4, the windows' small parts, PAINTED AND IN THE GAME, merged and pushed (`ac501841`, A643, his *"A for all"*). ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). ✅ Badges over buildings IN THE GAME, merged and pushed (`1fb5a1af`, A640, the same words) (§7).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> ✅ Batch 4, the windows' small parts, PAINTED AND IN THE GAME, merged and pushed (`ac501841`, A643, his *"A for all"*). ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). ✅ Badges over buildings IN THE GAME, merged and pushed (`1fb5a1af`, A640, the same words) (§7).
+> ✅ Batch 5, the yards in most villages: both rounds PAINTED AND IN THE GAME on `art` (A647, A649, his *"A for all"* to each), not merged (§8).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked
@@ -143,9 +144,49 @@ Sheets 37–44 and `NOTE-badges.md`. In place of the ring round a full store and
   stays either way.
 - Grain kept to eat, firewood kept for the winter and a firewood limit too low are none of the eight pictures: the missing badge with grain or firewood (`KeptForTheVillage`).
 
-## 8. What has to hold
+## 8. Batch 5 — the yards in most villages (✅ round one mocked A646, built A647; ✅ round two mocked A648, built A649; all A, on `art`)
 
-- Nothing moves: every thing stands where it stood, at the size it was.
+Sheets 56–61 and `NOTE-yards.md`. Two mock sheets on one layout, 2048 painted, 1024 shown; sources in `D:/Projects/brushes/yards/`. Each thing at the place and about the size it is drawn now.
+
+**Built (A647): every pick A.** `textures/buildings/work_things.png`, 1024 square, twenty-five things in the boxes of `WorkThingBox`, laid by `VillageMap.WorkThings.cs` (`WorkQuad`). A rack is one painting and each joint, fish or bunch on it another, so a rack still shows its stock. The chips are one painting, turned by the yard's own number. Before and now: sheets 62 and 63.
+
+| Yard (sheet) | A (the advice) | B |
+|---|---|---|
+| Woodcutter, and the carpenter's chips (57) | chips where they fell | raked into a heap |
+| Hunter (57) | deer hide laced to poles, joints hung | scraped hide in a hoop, strips on slats |
+| Forager (58) | round baskets, herbs in bunches | trugs, herbs on slats |
+| Forester (58) | seedlings in a woven edge | open dug rows |
+| Fisher (59) | new boards, dark boat, net and fish hung | weathered boards, blue boat, net spread, fish split |
+| Smithy (60) | loose charcoal, flat grindstone, bars laid out | boarded bin, mounted stone, bars crossed |
+| Farmhouse, and the quarry's barrow (60) | tools on a rail, wooden barrow | tools on the ground, blue barrow |
+| Barn (61) | round roped rick | square stack, cut |
+| Trough, at a barn and a well (61) | hollowed log | boards and iron |
+
+- With them: the stone in a working quarry's barrow, and the orchard's baskets.
+- Put right: a smithy's grindstone stood on its charcoal, under half the iron; a doorstep covered part of a forager's basket, a forester's bed and a fisher's creel. Each now stands clear.
+
+**Round two (mocked A648).** Sheets 64–69 and `NOTE-yards-round-two.md`; `yards_mock2.jsx`, the same way.
+
+**Built (A649): every pick A.** `textures/buildings/rare_things.png`, 1024 square, twenty things in the boxes of `RareThingBox`, laid by `VillageMap.RareThings.cs` (`RareQuad`). Drawn each frame, as they come and go: a fleece on the grass, the fold's hurdles (the holding pen's `hurdle.png`, whole panels to a run), the boat's stake and its rope (`boat/boat_rope.png`, a ribbon kept with the stake), the snow (`ground/wattle_snow.png`, ten stakes to a repeat laid stake on stake over the wattle's twelve, as deep as the snow on the ground). The copper and the pot are found by name where their steam rises. Before and now: sheets 70 and 71.
+
+| Yard (sheet) | A (the advice) | B |
+|---|---|---|
+| Brewery (65) | brick setting, iron hoops, a paddle | fieldstones, hazel hoops, a ladle |
+| Tavern (65) | long table and benches, red sign, pot on three legs | round table and stools, a green bush, pot on a crossbar |
+| Playground (66) | scratched squares, wooden hoop, bell on a frame | flat stones, iron hoop, bell on a post |
+| Pigs (67) | woven pen, board roof, pork in barrels | stone pen, thatch, pork in crocks |
+| Hens (67) | thatched coop, eggs in round baskets | boarded coop, eggs on trays |
+| Goats' hay rack (68) | slatted manger | log crib |
+| Fleeces, in the yard and by the fold (68) | laid open | rolled and tied |
+| The fold's hurdles (68) | the holding pen's `hurdle.png` | split rails |
+| Trading boat's ropes (69) | pale rope, a wooden stake | tarred rope, a ring in a stone |
+| Snow on a woven fence (69) | one thick blanket | lumps, a cap on every stake |
+
+- Put right: the tavern's sign hung over a bench and its fire touched the table; a barn's rick touched the stock beside it; a boat's stake stood half under the trading post's roof. A stake now takes the nearest bank clear of every building's outline, and stays put where there is none.
+
+## 9. What has to hold
+
+- Nothing moves: every thing stands where it stood, at the size it was, but where it lay on something else (§8).
 - It reads at the game's own zooms: a thing here is 20–60 px across, so the ink is thick and the detail large.
 - A household's card, the garden's words and what a click hits are unchanged.
-- **Probe:** `goods painted:` (batch 3), `home things:` (`TheHomeThingsHold`) and `kitchen garden and rye:` (`VillageMap.GardenProbe.cs`), which read what each laid piece shows on its sheet.
+- **Probe:** `work things:` and `rare things:` (`VillageMap.WorkThingsProbe.cs`, `VillageMap.RareThingsProbe.cs`, batch 5), `goods painted:` (batch 3), `home things:` (`TheHomeThingsHold`) and `kitchen garden and rye:` (`VillageMap.GardenProbe.cs`), which read what each laid piece shows on its sheet.

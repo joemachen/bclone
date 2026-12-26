@@ -29,7 +29,7 @@ public partial class VillageMap
                 return new Vector2((d.X * Mathf.Cos(a)) + (d.Y * Mathf.Sin(a)), (-d.X * Mathf.Sin(a)) + (d.Y * Mathf.Cos(a)));
             }
 
-            static int Count(List<RoofPiece> pieces, string part) => pieces.Count(p => p.Part == part && p.Kind == RoofPieceKind.Fill);
+            static int Count(List<RoofPiece> pieces, string part) => pieces.Count(p => p.Part == part && p.Kind == RoofPieceKind.Textured);
             static bool Has(List<RoofPiece> pieces, string part) => pieces.Any(p => p.Part == part);
 
             // The table (§3): their yards, the brewery shingle, the tavern thatch, a chimney each.
@@ -44,7 +44,7 @@ public partial class VillageMap
             var brewing = new YardState(Working: true);
             List<RoofPiece> shut = Draw(brewery, 1.6f, 0.8f, 0, idle);
             List<RoofPiece> open = Draw(brewery, 1.6f, 0.8f, 0, brewing);
-            foreach (string part in new[] { "copper", "copper setting", "mash tun", "stillage", "cask" })
+            foreach (string part in new[] { "mash tun", "stillage" })
             {
                 if (!Has(shut, part) || !Has(open, part))
                 {
@@ -52,7 +52,7 @@ public partial class VillageMap
                 }
             }
 
-            foreach ((string part, bool whileBrewing) in new[] { ("wort", true), ("paddle", true), ("barley", true), ("copper lid", false) })
+            foreach ((string part, bool whileBrewing) in new[] { ("open copper", true), ("barley", true), ("copper", false) })
             {
                 if (Has(open, part) != whileBrewing || Has(shut, part) == whileBrewing)
                 {
@@ -80,10 +80,9 @@ public partial class VillageMap
             {
                 List<RoofPiece> drawn = Draw(tavern, 1.6f, 1.6f, 0, new YardState(Stock: level));
                 int casks = Count(drawn, "ale");
-                if (casks != level || !Has(drawn, "sign") || !Has(drawn, "sign arm") || Count(drawn, "trestle") != 1 || Count(drawn, "trestle bench") != 2)
+                if (casks != level || Count(drawn, "sign") != 1 || Count(drawn, "trestle") != 1)
                 {
-                    faults.Add($"the tavern at ale level {level}: {casks} casks, sign {Has(drawn, "sign")}, arm {Has(drawn, "sign arm")}, "
-                        + $"{Count(drawn, "trestle")} trestles, {Count(drawn, "trestle bench")} benches (want {level}, true, true, 1, 2)");
+                    faults.Add($"the tavern at ale level {level}: {casks} casks, {Count(drawn, "sign")} signs, {Count(drawn, "trestle")} tables (want {level}, 1, 1)");
                 }
             }
 
@@ -118,7 +117,7 @@ public partial class VillageMap
                 YardLayout layout = LayoutOf(YardKind.Tavern, 0.8f, 0.8f, new Vector2(0, 1), new Vector2(doorX, 0.8f), 5);
                 var pieces = new List<RoofPiece>();
                 YardUnder(pieces, frame, YardKind.Tavern, layout, new YardState(Stock: 2), 5);
-                float Mid(string part) => pieces.Where(p => p.Part == part && p.Kind == RoofPieceKind.Fill).Select(p => CentreOf(p.Points).X).DefaultIfEmpty(float.NaN).Average();
+                float Mid(string part) => pieces.Where(p => p.Part == part && p.Kind == RoofPieceKind.Textured).Select(p => CentreOf(p.Points).X).DefaultIfEmpty(float.NaN).Average();
                 float sign = Mid("sign"), casks = Mid("ale"), table = Mid("trestle");
                 if (!(Mathf.Abs(sign - doorX) < 0.4f) || !(Mathf.Sign(casks - doorX) == -Mathf.Sign(table - doorX)) || Mathf.Sign(sign - doorX) != Mathf.Sign(table - doorX))
                 {
