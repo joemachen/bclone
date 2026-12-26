@@ -7,6 +7,8 @@
 > (`7g_kitchen_looks.jpg` the sheet, `out2/figures.png` the figures; `game/` a scratch copy of `art` with the working files;
 > `patch.py` and `VillageMap.LookKitchen.cs` the temporary hook; `render.gd`, `run.sh` and `shots*.json` the windowed render;
 > `icons/` the icons' Photoshop script and PNGs; `cards_kitchen.jsx` and `card/` the build cards; `red/` the red-checks).
+> 🎨 **The things in both yards (§2.1, §2.2) are painted since A653** (`VillageMap.TradeThings.cs`, `awaiting-paint.md §10`): the churns of milk are wooden
+> pails, and the smokehouse's chopping block and axe are gone. What follows is how they were drawn.
 
 ## 1. What was there, read off the code (`ffe61ff1`)
 

@@ -26,15 +26,10 @@ public partial class VillageMap
 
     private static readonly Color SkepStraw = new("#d7b45e");
     private static readonly Color SkepMouth = new("#3a2a1c");
-    private static readonly Color CrockGlaze = new("#8a5a2e");
-    private static readonly Color CrockCloth = new("#efe4c8");
     private static readonly Color Clover = new("#f2eee6");
     private static readonly Color CloverPink = new("#d9a3b4");
     private static readonly Color BeeBody = new("#2e2418");
     private static readonly Color BeeWing = new("#f6f2e6");
-
-    /// <summary>The fruit an orchard's yard shows, by its crop: apples, pears, cherries.</summary>
-    private static readonly Color[] FruitInTheYard = { new("#b8402e"), new("#c4b44a"), new("#7a1f2b") };
 
     /// <summary>An orchard's yard (§2): its fruit by level, which fruit it grows, the season on screen.</summary>
     private YardState OrchardYardOf(SimWorld world, Workplace orchard)
@@ -48,63 +43,6 @@ public partial class VillageMap
     /// <summary>An apiary's yard (§2): its honey by level, and whether it is worn (<see cref="YardState.Stock2"/> 1).</summary>
     private static YardState ApiaryYardOf(SimWorld world, Workplace apiary) =>
         new(Stock: YardLevel(apiary.Store[Goods.Honey]), Stock2: (byte)(world.ConditionOf(apiary) >= Condition.Worn ? 1 : 0));
-
-    /// <summary>The orchard's yard: the ladder, the crates, the fruit while held.</summary>
-    private static void OrchardYard(YardKit k, YardLayout l, YardState s, int seed)
-    {
-        float t = l.Turn;
-        YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
-        Color fruit = FruitInTheYard[Math.Clamp((int)s.Stock2, 0, 2)];
-
-        // The picking ladder laid along the yard's back, tapering to its top.
-        var rails = new List<Vector2>();
-        foreach (float y in new[] { -1f, 1f })
-        {
-            rails.Add(l.P(-0.85f, -0.62f + (y * 0.13f)));
-            rails.Add(l.P(0.75f, -0.62f + (y * 0.06f)));
-        }
-
-        for (int i = 0; i < 7; i++)
-        {
-            float a = -0.78f + (i * 0.24f);
-            float w = 0.13f - ((a + 0.85f) / 1.6f * 0.07f);
-            rails.Add(l.P(a, -0.62f - w));
-            rails.Add(l.P(a, -0.62f + w));
-        }
-
-        k.Strokes("ladder", rails, Timber, 0f, 1.2f);
-
-        // Crates stacked by the shed, empty or full; the fruit in baskets before it while the shed holds any.
-        int crates = 2 + Math.Min(2, (int)s.Stock);
-        for (int i = 0; i < crates; i++)
-        {
-            Vector2 at = l.P(-0.55f + (i * 0.3f), 0.35f);
-            Crate(k, "crate", at, t + ((Hash01(seed, i, 501) - 0.5f) * 0.2f), 0.15f);
-            if (i < s.Stock)
-            {
-                FruitIn(k, at, 0.05f, fruit, seed + i);
-            }
-        }
-
-        for (int i = 0; i < Math.Min(3, (int)s.Stock); i++)
-        {
-            Basket(k, l.P(0.45f + (i * 0.17f), -0.1f + (i * 0.15f)));
-            FruitIn(k, l.P(0.45f + (i * 0.17f), -0.1f + (i * 0.15f)), 0.058f, fruit, seed + 11 + i);
-        }
-    }
-
-    /// <summary>Fruit heaped in a crate or basket: round dots of the fruit's colour, each with its lit side.</summary>
-    private static void FruitIn(YardKit k, Vector2 at, float r, Color fruit, int seed)
-    {
-        for (int i = 0; i < 6; i++)
-        {
-            float a = i * 1.07f + Hash01(seed, i, 503);
-            float d = r * 0.55f * Mathf.Sqrt(Hash01(seed, i, 504));
-            Vector2 p = at + new Vector2(Mathf.Cos(a) * d, Mathf.Sin(a) * d);
-            k.Thing("fruit", Oval(p, 0.022f, 0.022f, 0f, 8), fruit, 0.5f);
-            k.Fill("fruit light", Oval(p + new Vector2(-0.007f, -0.007f), 0.008f, 0.008f, 0f, 6), fruit.Lightened(0.4f));
-        }
-    }
 
     /// <summary>
     /// ⭐ The apiary (its whole ground, the door's side its front): a trodden patch and clover, the bench along the back, the skeps
@@ -140,11 +78,9 @@ public partial class VillageMap
         {
             // Worn (the condition's first step): the straw gone grey, grass up through the trodden ground.
             straw = straw.Lerp(new Color("#8f8a78"), 0.45f);
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < 6; i++)
             {
-                Vector2 at = P(-0.3f + (0.6f * Hash01(seed, i, 531)), 0.02f + (0.22f * Hash01(seed, i, 532)));
-                k.Line("grass", at, at + new Vector2(-0.012f, -0.04f), Clover.Darkened(0.2f));
-                k.Line("grass", at, at + new Vector2(0.014f, -0.035f), Clover.Darkened(0.2f));
+                GrassTuft(k, P(-0.3f + (0.6f * Hash01(seed, i, 531)), 0.02f + (0.22f * Hash01(seed, i, 532))));
             }
         }
 
@@ -208,15 +144,6 @@ public partial class VillageMap
             Vector2 at = P(0.36f - ((i % 2) * 0.12f), 0.1f + ((i / 2) * 0.12f));
             HoneyCrock(k, at, 0.05f * h / 0.4f);
         }
-    }
-
-    /// <summary>A crock of honey from above, a cloth tied over it.</summary>
-    private static void HoneyCrock(YardKit k, Vector2 at, float r)
-    {
-        Vector2[] crock = Oval(at, r, r, 0f, 10);
-        k.Shade("crock shadow", crock, 0.3f);
-        k.Thing("honey crock", crock, CrockGlaze, 0.85f);
-        k.Fill("crock cloth", Oval(at, r * 0.48f, r * 0.48f, 0f, 8), CrockCloth);
     }
 
     /// <summary>Pure: a painted version's straw (A617) — the drawn skeps' own, a little of the beekeeper's in it — as weathered as <paramref name="weathered"/> is.</summary>

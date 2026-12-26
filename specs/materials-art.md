@@ -7,6 +7,7 @@
 > `VillageMap.LookMaterials.cs` the temporary hook; `render.gd`, `run.sh` and `shots*.json` the windowed render, `out1`–`out5` its
 > shots; `icons/` the icons' Photoshop script and PNGs; `cards_materials.jsx` and `card/` the build cards; `red/` the red-checks).
 > ⏸️ **Not decided here, Joe's (`materials.md §12`):** the seven kinds drawn in slate or tile that burn — left as they are (§6).
+> 🎨 **What stands in the four yards (§2.1–§2.4) is painted since A653** (`VillageMap.TradeThings.cs`, `awaiting-paint.md §10`). What follows is how it was drawn.
 
 ## 1. What was there, read off the code (`281c11bd`, `main` merged into `art`)
 

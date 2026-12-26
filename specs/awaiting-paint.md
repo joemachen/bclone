@@ -5,7 +5,7 @@
 > ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME, merged and pushed (`1b518d4f`, in `ada6b66c`; A631, his *"A for all"*; A634).
 > ✅ Batch 4, the windows' small parts, PAINTED AND IN THE GAME, merged and pushed (`ac501841`, A643, his *"A for all"*). ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). ✅ Badges over buildings IN THE GAME, merged and pushed (`1fb5a1af`, A640, the same words) (§7).
 > ✅ Batch 5, the yards in most villages: both rounds PAINTED AND IN THE GAME merged and pushed (`7d2943ee`; A647, A649, his *"A for all"* to each) (§8).
-> 🎨 Batch 13, the rarer workshops: round one of two PAINTED AND IN THE GAME, merged and pushed (`96b03ad0`, A651, his *"A for all"*); round two mocked (A652), waiting for his picks (§10).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> 🎨 Batch 13, the rarer workshops: round one of two PAINTED AND IN THE GAME, merged and pushed (`96b03ad0`, A651, his *"A for all"*); round two PAINTED AND IN THE GAME on `art` (A653, his *"A for all"*), its merge at his word (§10).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked
@@ -192,7 +192,7 @@ Sheets 56–61 and `NOTE-yards.md`. Two mock sheets on one layout, 2048 painted,
 - A household's card, the garden's words and what a click hits are unchanged.
 - **Probe:** `work things:` and `rare things:` (`VillageMap.WorkThingsProbe.cs`, `VillageMap.RareThingsProbe.cs`, batch 5), `goods painted:` (batch 3), `home things:` (`TheHomeThingsHold`) and `kitchen garden and rye:` (`VillageMap.GardenProbe.cs`), which read what each laid piece shows on its sheet.
 
-## 10. Batch 13 — the rarer workshops (✅ round one painted, in the game, merged and pushed, `96b03ad0`, A651; 🎨 round two mocked, A652, waiting for Joe's picks)
+## 10. Batch 13 — the rarer workshops (✅ round one painted, in the game, merged and pushed, `96b03ad0`, A651; 🎨 round two painted and in the game on `art`, A653, its merge at his word)
 
 Round one is the six he builds most, counted in his 25 newest villages: tailor and mine 19 each, library 18, bakery 16, herbalist or infirmary 15. Round two is the rest, each in five or fewer: smokehouse 5, orchard and apiary 4 each, sawpit, mason, clay pit and kiln 3 each, creamery 1.
 
@@ -223,7 +223,7 @@ Sheets 72–75 and `NOTE-workshops.md`. Two mock sheets on one layout, 2048 pain
 - **Left out:** the ward's stove. It stood under its own chimney and was never seen.
 - **Probe** `workshop things:` reads the paintings' own solid pixels.
 
-### Round two (A652) — mocked, waiting for Joe's picks
+### Round two (A652) — mocked; every pick A, his *"A for all"*
 
 Sheets 78–82 and `NOTE-workshops-two.md`. Two mock sheets on one layout, 2048 by 2560 painted (`D:/Projects/brushes/yards/ps/yards_mock4.jsx`, made by `mk4.py`, painted in parts by `parts4.ps1`), laid over his Elderwood, which has all eight.
 
@@ -239,3 +239,12 @@ Sheets 78–82 and `NOTE-workshops-two.md`. Two mock sheets on one layout, 2048 
 | Apiary (82) | brown crocks tied with cloth | pale jars with wooden lids |
 
 - To mind when painted: the kiln's flue (`KilnVent`) stays at its crown, where the smoke and the glow come from; the smokehouse's own chopping block goes (it stood on the rack), its firewood stays; the orchard's baskets stand clear of the wall and the mason's slate rack inside the yard.
+
+### Round two built (A653)
+
+- **One sheet,** `textures/buildings/trade_things.png` (1024 square, thirty-six things): the approved A paintings pixel for pixel, packed with clear margins by `D:/Projects/brushes/yards/ps/pack_tr.py`.
+- **In the game:** `VillageMap.TradeThings.cs` lays all eight yards, each thing where the mock had it, but for the creamery's press, a fiftieth of a tile further from the cheese board: the check found their edges touching. The drawn versions, and the colours only they used, are gone from `VillageMap.Kitchen.cs`, `.Materials.cs`, `.Apiary.cs` and `.Yards.cs`.
+- **At work only:** the cheeses, churn and milk; the fish or the sides of bacon; the saw, the plank and the sawdust; the tooled block or the split slates; the spade, the plank and the cut clay; the kiln's fire and its wood.
+- **By what is made:** fish or meat; stone or slates; bricks or roof tiles; apples, pears or cherries.
+- **The kiln's flue** is still a piece of its own in the crown, so the smoke and the glow rise from it as before.
+- **Probe** `trade things:` reads the paintings' own solid pixels, in 480 yards.

@@ -48,11 +48,10 @@ public partial class VillageMap
 
             // §2.1: the creamery's yard — the press and the board always; the churns, the milk and the new wheels only while it works.
             List<RoofPiece> busy = Draw(creamery, 0, new YardState(Working: true)), still = Draw(creamery, 0, new YardState(Working: false));
-            Want(Has(busy, "cheese press") && Has(busy, "press stone") && Has(busy, "cheese board") && Has(busy, "cheese") && Has(busy, "churn")
-                && Has(busy, "churn dasher") && Has(busy, "milk churn") && Has(busy, "milk"),
-                "a working creamery's yard lacks the press, the board's wheels, the plunger churn or the churns of milk");
-            Want(Has(still, "cheese press") && Has(still, "cheese board") && Has(still, "milk churn") && !Has(still, "milk") && !Has(still, "cheese")
-                && !Has(still, "churn"), "an idle creamery's yard shows milk, wheels or the plunger churn (want the press, the bare board and one churn upturned)");
+            Want(Has(busy, "cheese press") && Has(busy, "cheeses") && Has(busy, "churn") && Has(busy, "milk pail"),
+                "a working creamery's yard lacks the press, the cheeses on their board, the plunger churn or the pails of milk");
+            Want(Has(still, "cheese press") && Has(still, "cheese board") && Has(still, "upturned pail") && !Has(still, "milk pail") && !Has(still, "cheeses")
+                && !Has(still, "churn"), "an idle creamery's yard shows milk, cheeses or the plunger churn (want the press, the bare board and one pail upturned)");
 
             // §2.2: the smokehouse's racks by its pick — fish for fish, flitches for any meat, bare when idle or with nothing picked.
             Want(RackOf(null) == 0 && RackOf(Goods.Fish) == RackFish && RackOf(Goods.Meat) == RackMeat && RackOf(Goods.Pork) == RackMeat
@@ -60,9 +59,9 @@ public partial class VillageMap
             List<RoofPiece> fish = Draw(smokehouse, 0, new YardState(Working: true, Stock2: RackFish)),
                 meat = Draw(smokehouse, 0, new YardState(Working: true, Stock2: RackMeat)),
                 cold = Draw(smokehouse, 0, new YardState(Working: false, Stock2: RackFish));
-            Want(Has(fish, "kipper") && !Has(fish, "flitch") && Has(meat, "flitch") && Has(meat, "flitch fat") && !Has(meat, "kipper"),
+            Want(Has(fish, "smoke rack of fish") && !Has(fish, "smoke rack of meat") && Has(meat, "smoke rack of meat") && !Has(meat, "smoke rack of fish"),
                 "the smokehouse's rack is not hung with fish for fish and with flitches for meat");
-            Want(Has(cold, "rack pole") && Has(cold, "rack trestle") && !Has(cold, "kipper") && !Has(cold, "flitch") && Has(fish, "smokehouse wood"),
+            Want(Has(cold, "smoke rack") && !Has(cold, "smoke rack of fish") && !Has(cold, "smoke rack of meat") && Has(fish, "smokehouse wood"),
                 "an idle smokehouse's rack is hung, or the rack or the wood is missing");
 
             // §2.3: the tavern's pot — on its tripod in the yard while it holds food, steaming; nothing when it is empty; never a copper.

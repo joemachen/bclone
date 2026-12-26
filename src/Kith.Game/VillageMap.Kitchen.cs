@@ -24,10 +24,6 @@ public partial class VillageMap
     /// <summary>⭐ The smokehouse (A508): a board-roofed shed, no chimney — the louvre on its ridge (<see cref="SmokehouseOver"/>).</summary>
     internal static readonly RoofLook SmokehouseLook = new(RoofForm.Roof, RoofMaterial.Boards, Yard: YardKind.Smokehouse);
 
-    private static readonly Color CheeseRind = new("#d8a63c"), CheeseCut = new("#f1d98a"), MilkWhite = new("#f4f1e8"), ChurnTin = new("#a7aaa8");
-    private static readonly Color PressStone = new("#9d978c"), Kipper = new("#b0783c"), KipperDark = new("#6e4424"), Flitch = new("#6e3220");
-    private static readonly Color FlitchFat = new("#e2c9a6");
-
     /// <summary>The smokehouse's racks: hung with fish (1) or a meat (2) while it smokes, by its card's pick — <c>YardState.Stock2</c>.</summary>
     internal const byte RackFish = 1, RackMeat = 2;
 
@@ -90,47 +86,7 @@ public partial class VillageMap
         return false;
     }
 
-    // ------------------------------------------------------------------ the yards (§2.1, §2.2)
-
-    /// <summary>
-    /// ⭐ The creamery's yard (§2.1), in the bakery's layout: the cheese press — a board under a round stone weight on its screw — and the
-    /// cheese board always; while it works (a batch keeps no stock, its things show while working, §2), the plunger churn with its dasher,
-    /// two tin milk churns open on the milk, a pail, and new wheels on the board. Idle, one churn stands scrubbed and upturned.
-    /// </summary>
-    private static void CreameryYard(YardKit k, YardLayout l, YardState s, int seed)
-    {
-        float t = l.Turn;
-        YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed, new Color("#c2b9a2"));
-        CheesePress(k, l.P(0f, -0.62f), t);
-        CheeseBoard(k, l.P(0f, 0.02f), t, s.Working ? 3 : 0);
-        if (s.Working)
-        {
-            PlungerChurn(k, l.P(-0.3f, 0.62f), 0.062f);
-            MilkChurn(k, l.P(0.38f, 0.5f), 0.05f, true);
-            MilkChurn(k, l.P(0.32f, 0.78f), 0.045f, true);
-        }
-        else
-        {
-            MilkChurn(k, l.P(0.2f, 0.6f), 0.05f, false);
-        }
-    }
-
-    /// <summary>
-    /// ⭐ The smokehouse's yard (§2.2), in the bakery's layout: the drying rack always — two trestles and three poles across; while it smokes,
-    /// split fish hung along the poles or dark flitches of bacon, by its card's pick, and the wood for its fire stacked by the wall.
-    /// </summary>
-    private static void SmokehouseYard(YardKit k, YardLayout l, YardState s, int seed)
-    {
-        float t = l.Turn;
-        YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed, new Color("#9e8f78"));
-        DryingRack(k, l.P(0f, -0.2f), t, s.Working ? s.Stock2 : (byte)0);
-        Firewood(k, "smokehouse wood", l.P(0f, 0.7f), t + (Mathf.Pi / 2f), 0.36f, s.Working ? 4 : 1);
-        k.Thing("chopping block", Oval(l.P(0.4f, 0.32f), 0.045f, 0.045f, 0f, 10), EndGrain, 0.8f);
-        if (s.Working)
-        {
-            k.Line("axe", l.P(0.33f, 0.24f), l.P(0.46f, 0.36f), TimberDark, 1.6f);
-        }
-    }
+    // ------------------------------------------------------------------ the louvre (§2.2); the yards' things are `VillageMap.TradeThings.cs`
 
     /// <summary>
     /// ⭐ The louvre along the smokehouse's ridge (§2.2), laid after its faces: a raised cap two-thirds of the ridge, lighter, with a vent's
@@ -155,97 +111,4 @@ public partial class VillageMap
 
     /// <summary>A vent's dark mouth on the smokehouse's louvre — a flue, as a chimney's mouth is.</summary>
     internal const string LouvreVent = "louvre vent";
-
-    // ------------------------------------------------------------------ the things
-
-    /// <summary>The cheese press from above: a square board on its frame, the round stone weight on it, the screw's head at its middle.</summary>
-    private static void CheesePress(YardKit k, Vector2 at, float turn)
-    {
-        k.Shade("cheese press shadow", Box(at, 0.2f, 0.2f, turn), 0.4f);
-        k.Thing("cheese press", Box(at, 0.18f, 0.18f, turn), TimberLight, 0.85f);
-        foreach ((float x, float y) in new[] { (-1f, -1f), (1f, -1f), (1f, 1f), (-1f, 1f) })
-        {
-            k.Fill("cheese press post", Box(Tn(at, x * 0.08f, y * 0.08f, turn), 0.03f, 0.03f, turn), TimberDark);
-        }
-
-        k.Thing("press stone", Oval(at, 0.062f, 0.062f, 0f, 14), PressStone, 0.8f);
-        k.Fill("press screw", Oval(at, 0.016f, 0.016f, 0f, 8), YardIron);
-    }
-
-    /// <summary>The cheese board: a plank on two trestles, the new wheels on it (yellow, a rind ring) — <paramref name="wheels"/> of them.</summary>
-    private static void CheeseBoard(YardKit k, Vector2 at, float turn, int wheels)
-    {
-        k.Shade("cheese board shadow", Box(at, 0.14f, 0.5f, turn), 0.3f);
-        k.Thing("cheese board", Box(at, 0.11f, 0.46f, turn), PlankColour, 0.8f);
-        for (int i = 0; i < wheels; i++)
-        {
-            Vector2 c = Tn(at, 0f, (i - ((wheels - 1) / 2f)) * 0.14f, turn);
-            k.Thing("cheese", Oval(c, 0.05f, 0.05f, 0f, 14), CheeseRind, 0.8f);
-            k.Fill("cheese top", Oval(c + new Vector2(-0.008f, -0.008f), 0.035f, 0.035f, 0f, 12), CheeseCut);
-        }
-    }
-
-    /// <summary>The plunger churn from above: a tall staved tub, its lid, the dasher's handle up through it — a little milk splashed by it.</summary>
-    private static void PlungerChurn(YardKit k, Vector2 at, float r)
-    {
-        k.Shade("churn shadow", Oval(at, r * 1.1f, r * 1.1f, 0f, 14), 0.5f);
-        k.Thing("churn", Oval(at, r, r, 0f, 16), Timber, 0.9f);
-        k.Pieces.Add(new RoofPiece(RoofPieceKind.Line, "churn hoop", k.On(Oval(at, r * 0.82f, r * 0.82f, 0f, 14)), YardIron with { A = 0.8f }, Closed: true));
-        k.Fill("churn lid", Oval(at, r * 0.62f, r * 0.62f, 0f, 12), TimberLight);
-        k.Thing("churn dasher", Oval(at, r * 0.22f, r * 0.22f, 0f, 8), TimberDark, 0.7f);
-        k.Fill("churn splash", Oval(at + new Vector2(r * 1.1f, r * 0.5f), r * 0.3f, r * 0.2f, 0.3f, 8), MilkWhite with { A = 0.85f });
-    }
-
-    /// <summary>A tin milk churn from above: its grey shoulder, open on the white milk — or shut, upturned and scrubbed, its base showing.</summary>
-    private static void MilkChurn(YardKit k, Vector2 at, float r, bool full)
-    {
-        k.Shade("milk churn shadow", Oval(at, r * 1.1f, r * 1.1f, 0f, 14), 0.5f);
-        k.Thing("milk churn", Oval(at, r, r, 0f, 16), ChurnTin, 0.85f);
-        if (full)
-        {
-            k.Fill("milk", Oval(at, r * 0.62f, r * 0.62f, 0f, 12), MilkWhite);
-        }
-        else
-        {
-            k.Fill("milk churn base", Oval(at, r * 0.72f, r * 0.72f, 0f, 12), ChurnTin.Lightened(0.2f));
-        }
-    }
-
-    /// <summary>
-    /// The drying rack from above: two trestle ends and three poles across between them, hung — by <paramref name="hung"/> — with split fish
-    /// in pairs (golden, the dark backs) or with flitches of bacon (dark, a pale band of fat), or bare.
-    /// </summary>
-    private static void DryingRack(YardKit k, Vector2 at, float turn, byte hung)
-    {
-        const float half = 0.36f, gap = 0.06f;
-        foreach (float y in new[] { -half, half })
-        {
-            k.Thing("rack trestle", Box(Tn(at, 0f, y, turn), 0.2f, 0.035f, turn), TimberDark, 0.8f);
-        }
-
-        for (int p = -1; p <= 1; p++)
-        {
-            Vector2 a = Tn(at, p * gap, -half, turn), b = Tn(at, p * gap, half, turn);
-            if (hung == RackFish)
-            {
-                for (int i = 0; i < 5; i++)
-                {
-                    Vector2 c = Tn(at, (p * gap) + 0.012f, -half + 0.12f + (i * 0.12f), turn);
-                    k.Thing("kipper", Oval(c, 0.024f, 0.045f, turn, 10), Kipper, 0.6f);
-                    k.Fill("kipper back", Oval(c + new Vector2(0f, -0.01f).Rotated(turn), 0.01f, 0.035f, turn, 8), KipperDark with { A = 0.7f });
-                }
-            }
-            else if (hung == RackMeat && p != 0)
-            {
-                for (int i = 0; i < 3; i++)
-                {
-                    Vector2 c = Tn(at, (p * gap) + 0.015f, -half + 0.16f + (i * 0.2f), turn);
-                    k.Thing("flitch", Box(c, 0.07f, 0.12f, turn), Flitch, 0.7f);
-                    k.Fill("flitch fat", Box(c + new Vector2(-0.024f, 0f).Rotated(turn), 0.016f, 0.11f, turn), FlitchFat);
-                }
-            }
-
-            k.Line("rack pole", a, b, Timber, 1.6f);
-        }
-    }
 }
