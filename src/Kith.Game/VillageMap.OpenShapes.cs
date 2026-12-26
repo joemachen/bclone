@@ -179,11 +179,9 @@ public partial class VillageMap
     /// <summary>What lies on the trodden ground before a version's hives: the honey's crocks, one a level (A497), and grass up through it when worn.</summary>
     private static void BeforeTheHives(YardKit k, PlacedShape placed, YardState yard, int seed)
     {
-        for (int i = 0; i < (yard.Stock2 > 0 ? 9 : 0); i++)
+        for (int i = 0; i < (yard.Stock2 > 0 ? 6 : 0); i++)
         {
-            Vector2 at = placed.On(new Vector2(-0.3f + (0.6f * Hash01(seed, i, 531)), -0.04f - (0.2f * Hash01(seed, i, 532))));
-            k.Line("grass", at, at + new Vector2(-0.012f, -0.04f), Clover.Darkened(0.2f));
-            k.Line("grass", at, at + new Vector2(0.014f, -0.035f), Clover.Darkened(0.2f));
+            GrassTuft(k, placed.On(new Vector2(-0.3f + (0.6f * Hash01(seed, i, 531)), -0.04f - (0.2f * Hash01(seed, i, 532)))));
         }
 
         foreach ((Vector2 at, float r, float _) in BaysBetweenTheTents(placed, yard.Stock))

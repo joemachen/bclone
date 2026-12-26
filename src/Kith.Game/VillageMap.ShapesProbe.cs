@@ -357,7 +357,7 @@ public partial class VillageMap
     }
 
     /// <summary>
-    /// An infirmary's ward with its roof off (A617): six beds on its own floor, none on another or on the stove, the stove under the
+    /// An infirmary's ward with its roof off (A617): six beds on its own floor, none on another or under the
     /// chimney it was painted with, a sleeper in each bed taken; and nothing of its louvre or dormers left on it.
     /// </summary>
     private static void WardHolds(PlacedShape placed, string called, Action<bool, string> want)
@@ -371,14 +371,13 @@ public partial class VillageMap
             return new Rect2(low, new Vector2(p.Points.Max(q => q.X), p.Points.Max(q => q.Y)) - low);
         }
 
-        List<RoofPiece> Of(string part) => drawn.Where(p => p.Part == part && p.Kind == RoofPieceKind.Fill).ToList();
+        List<RoofPiece> Of(string part) => drawn.Where(p => p.Part == part && p.Kind == RoofPieceKind.Textured).ToList();
         Vector2[][] walls = WardIn(placed).Walls;
         List<Rect2> beds = Of("bed").Select(b => Bounds(b).Grow(-0.005f)).ToList();
         want(beds.Count == InfirmaryBeds && Of("sleeper head").Count == 4 && Of("blanket folded").Count == 2 && Of("bedside remedy").Count == 2, $"{called}: {beds.Count} beds, {Of("sleeper head").Count} sleepers, {Of("blanket folded").Count} made (want 6, 4, 2)");
-        want(drawn.Where(p => p.Part is "bed" or "stool" or "stove").SelectMany(p => p.Points).All(p => walls.Any(w => Geometry2D.IsPointInPolygon(p, w))), $"{called}: a bed, a stool or the stove is in its wall");
+        want(drawn.Where(p => p.Part is "bed" or "stool").SelectMany(p => p.Points.Select(q => q.Lerp((p.Points[0] + p.Points[2]) / 2f, 0.12f))).All(p => walls.Any(w => Geometry2D.IsPointInPolygon(p, w))), $"{called}: a bed or a stool is in its wall");
         want(beds.All(a => beds.Count(b => a.Intersects(b)) == 1), $"{called}: two beds in one place");
-        List<RoofPiece> stoves = Of("stove");
-        want(stoves.Count == 1 && FluesOf(drawn).Length == 1 && Bounds(stoves[0]).HasPoint(FluesOf(drawn)[0]) && beds.All(b => !b.Intersects(Bounds(stoves[0]))), $"{called}: its stove is not under its chimney, or a bed is on it");
+        want(FluesOf(drawn).Length == 1 && beds.All(b => !b.Grow(0.06f).HasPoint(FluesOf(drawn)[0])), $"{called}: it has {FluesOf(drawn).Length} chimneys, or one stands on a bed");
         want(drawn.All(p => !p.Part.StartsWith("storey", StringComparison.Ordinal)), $"{called}: its roof is off and its louvre still there");
         float floor = Of("ward floor").Sum(p => AreaInside(p.Points)), room = walls.Sum(AreaInside);
         want(room > 1f && Mathf.Abs(floor - room) < 0.02f * room, $"{called}: {floor:F2} tiles of floor in walls round {room:F2}");

@@ -560,39 +560,60 @@ public partial class VillageMap
         RoofLook hut = RoofOf(JobKind.Herbalist);
         List<RoofPiece> Garden(float shown) => SiteFrameDrawing(hut, centre, 2f, 2f, 0, ColourOf(JobKind.Herbalist), null, centre, 4, shown);
         int all = HerbSlots - 1;
-        int seedlings = Count(Garden(1f), "seedling");
+        // How much of a part is laid, in whole beds or paths of it: the width each piece shows of its painting, over the whole's.
+        static float Laid(List<RoofPiece> pieces, string part, WorkshopThing whole) =>
+            pieces.Where(p => p.Part == part && p.Kind == RoofPieceKind.Textured).Sum(p => (p.Uvs![1].X - p.Uvs[0].X) * 1024f / WorkshopThingBox(whole).Size.X);
+        float seedlings = Laid(Garden(1f), "seedlings", WorkshopThing.SeededBed);
+        int panels = Count(Garden(1f), "wattle");
         foreach ((float shown, bool cord, int beds, bool path, bool wattle, int plants, bool rack) in new[]
                  {
                      (0f, true, 0, false, false, 0, false), (FootingsBy, true, 0, true, false, 0, false), (PlatesBy, false, all, true, true, 0, false),
-                     (0.8f, false, all, true, true, -1, false), (1f, false, all, true, true, seedlings, true),
+                     (0.8f, false, all, true, true, -1, false), (1f, false, all, true, true, all, true),
                  })
         {
             List<RoofPiece> drawn = Garden(shown);
-            int planted = Count(drawn, "seedling");
-            var got = (Count(drawn, "garden cord") > 0, drawn.Count(p => p.Part == "herb bed" && p.Kind == RoofPieceKind.Fill), Count(drawn, "garden path") > 0, Count(drawn, "wattle") > 0, Count(drawn, "drying rack") > 0);
-            if (got != (cord, beds, path, wattle, rack) || (plants < 0 ? planted <= 0 || planted >= seedlings : planted != plants))
+            float planted = Laid(drawn, "seedlings", WorkshopThing.SeededBed);
+            var got = (Count(drawn, "garden cord") > 0, drawn.Count(p => p.Part == "herb bed" && p.Kind == RoofPieceKind.Textured), Count(drawn, "garden path") > 0, Count(drawn, "wattle") > 0, Count(drawn, "drying rack") > 0);
+            if (got != (cord, beds, path, wattle, rack) || (plants < 0 ? planted <= 0f || planted >= seedlings : Mathf.Abs(planted - plants) > 1e-3f))
             {
-                faults.Add($"the herbalist's garden at {shown:F2}: cord, beds, path, wattle, rack {got}, {planted} seedlings of {seedlings} (want {(cord, beds, path, wattle, rack)}, {(plants < 0 ? "some" : plants)})");
+                faults.Add($"the herbalist's garden at {shown:F2}: cord, beds, path, wattle, rack {got}, {planted:F2} beds of seedlings of {seedlings:F2} (want {(cord, beds, path, wattle, rack)}, {(plants < 0 ? "some" : plants)})");
             }
         }
 
         List<RoofPiece> finished = RoofDrawing(hut, centre, 2f, 2f, 0, ColourOf(JobKind.Herbalist), 1f, null, centre, 4, false, default);
-        foreach (string part in new[] { "herb bed", "drying rack" })
+        foreach (string part in new[] { "herb bed", "drying rack", "garden path", "wattle" })
         {
-            List<RoofPiece> was = Garden(1f).Where(p => p.Part == part).ToList(), stands = finished.Where(p => p.Part == part).ToList();
-            if (was.Count != stands.Count || was.Count == 0 || was.Zip(stands).Any(z => z.First.Points[0].DistanceTo(z.Second.Points[0]) > 1e-3f))
+            List<RoofPiece> was = Garden(1f).Where(p => p.Part == part).ToList(), stands = finished.Where(p => p.Part == part || p.Part == part + " hung").ToList();
+            if (was.Count != stands.Count || was.Count == 0 || was.Zip(stands).Any(z => (z.First.Points[0] + z.First.Points[2]).DistanceTo(z.Second.Points[0] + z.Second.Points[2]) > 1e-3f))
             {
                 faults.Add($"the garden's {part} moves the day the hut stands ({was.Count} laid out, {stands.Count} standing)");
             }
         }
 
-        if (seedlings == 0 || At(0.8f).Any(p => p.Part is "herb bed" or "garden path"))
+        // Laid from the gate, a stone and a panel at a time: never less for more shown, and a half-laid path at the gate's end of the whole one.
+        float stonesWere = 0f;
+        int panelsWere = 0;
+        for (int i = 0; i <= 20; i++)
         {
-            faults.Add($"{seedlings} seedlings in the herbalist's garden, or a cabin has one");
+            List<RoofPiece> drawn = Garden(i / 20f);
+            float stones = Laid(drawn, "garden path", WorkshopThing.SteppingStones);
+            int up = Count(drawn, "wattle");
+            RoofPiece laidWhole = finished.First(p => p.Part == "garden path");
+            if (stones < stonesWere || up < panelsWere || (stones > 0f && drawn.First(p => p.Part == "garden path").Points[0].DistanceTo(laidWhole.Points[0]) > 1e-3f))
+            {
+                faults.Add($"the herbalist's garden at {i / 20f:F2}: {stones:F2} of its path after {stonesWere:F2}, {up} panels after {panelsWere}, or its path not laid from the gate");
+            }
+
+            (stonesWere, panelsWere) = (stones, up);
+        }
+
+        if (seedlings < all || panels < 6 || At(0.8f).Any(p => p.Part is "herb bed" or "garden path"))
+        {
+            faults.Add($"{seedlings:F2} beds of seedlings and {panels} panels in the herbalist's garden, or a cabin has one");
         }
 
         return faults.Count == 0
-            ? $"[widths] site frame: ✅ the sheet painted, 1024 × 256, mipmapped, its boxes apart; footings at the corners, at most {FootingsApart} apart; each stage at its share ({n} footings, {n} posts, 4 plates and braces, {timbers} timbers, 2 faces); the roof half up its slope halfway, at its ridge at the end; never fewer pieces for more shown; a hip's four hips first; a roof and a chapel raised as frames, a cemetery, a yard and a well not; a new building's site framed, a pull-down, a repair and a rebuild not; the herbalist's garden corded, its {all} beds dug, fenced and planted with {seedlings} seedlings as the hut goes up, each bed where it will stand"
+            ? $"[widths] site frame: ✅ the sheet painted, 1024 × 256, mipmapped, its boxes apart; footings at the corners, at most {FootingsApart} apart; each stage at its share ({n} footings, {n} posts, 4 plates and braces, {timbers} timbers, 2 faces); the roof half up its slope halfway, at its ridge at the end; never fewer pieces for more shown; a hip's four hips first; a roof and a chapel raised as frames, a cemetery, a yard and a well not; a new building's site framed, a pull-down, a repair and a rebuild not; the herbalist's garden corded, its {all} beds dug, fenced with {panels} panels and planted as the hut goes up, each bed where it will stand"
             : "[widths] site frame: ⛔ " + string.Join("; ", faults);
     }
 }

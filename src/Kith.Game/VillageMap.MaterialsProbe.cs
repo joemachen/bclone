@@ -54,34 +54,28 @@ public partial class VillageMap
 
             // §2.1: the sawpit — the pit and its log always, the planks stacked; the saw, the sawdust only while it saws.
             List<RoofPiece> saws = Draw(sawpit, stone), sawStill = Draw(sawpit, idle);
-            Want(Has(saws, "saw pit") && Has(saws, "pit log") && Has(saws, "pit saw") && Has(saws, "pit saw tiller") && Has(saws, "sawdust") && Has(saws, "sawn plank"),
-                "a working sawpit lacks the pit, the log, the saw with its tiller, the sawdust or the planks");
-            Want(Has(sawStill, "saw pit") && Has(sawStill, "pit log") && Has(sawStill, "sawn plank") && !Has(sawStill, "pit saw") && !Has(sawStill, "sawdust"),
-                "an idle sawpit shows the saw or the sawdust, or has lost its pit, log or planks");
+            Want(Has(saws, "saw pit at work") && !Has(saws, "saw pit") && Has(saws, "full sawn stack"), "a working sawpit has no saw in its log, or its planks are not stacked high");
+            Want(Has(sawStill, "saw pit") && !Has(sawStill, "saw pit at work") && Has(sawStill, "sawn stack"), "an idle sawpit has the saw in its log, or has lost its pit or its planks");
 
             // §2.2: the mason's yard — a block on the banker, tooled, while it cuts stone; a slab split into slates while it makes slate;
             // the mallet, chisel and chips only at work; the blocks and the slates always.
             List<RoofPiece> cuts = Draw(masons, stone), splits = Draw(masons, second), masonStill = Draw(masons, idle);
-            Want(Has(cuts, "block on the banker") && Has(cuts, "tooled face") && !Has(cuts, "slate slab") && Has(cuts, "mallet") && Has(cuts, "chisel") && Has(cuts, "stone chips"),
-                "a mason cutting stone has no tooled block on the banker, or a slab, or no mallet, chisel or chips");
-            Want(Has(splits, "slate slab") && Has(splits, "split slate") && !Has(splits, "block on the banker"), "a mason making slate is not splitting a slab on the banker");
-            Want(!Has(masonStill, "mallet") && !Has(masonStill, "stone chips") && !Has(masonStill, "slate slab") && Has(masonStill, "dressed block") && Has(masonStill, "slate"),
-                "an idle mason's yard has the tools out or a slab split, or has lost its blocks or slates");
+            Want(Has(cuts, "banker with stone") && Has(cuts, "full dressed blocks") && Has(cuts, "slate rack"), "a mason cutting stone has no tooled block on the banker, or the blocks are not stacked high");
+            Want(Has(splits, "banker with slate") && Has(splits, "full slate rack") && Has(splits, "dressed blocks"), "a mason making slate is not splitting a slab on the banker, or the rack is not full");
+            Want(Has(masonStill, "banker") && Has(masonStill, "dressed blocks") && Has(masonStill, "slate rack"), "an idle mason's yard has the tools out or a slab split, or has lost its blocks or slates");
 
             // §2.3: the clay pit — the wet cut and its water always; the spade, the cut blocks and the plank only while it digs.
             List<RoofPiece> digs = Draw(clayPit, stone), clayStill = Draw(clayPit, idle);
-            Want(Has(digs, "clay cut") && Has(digs, "clay water") && Has(digs, "clay spade") && Has(digs, "cut clay") && Has(digs, "clay plank"),
-                "a working clay pit lacks the cut, the water, the spade, the cut blocks or the plank");
-            Want(Has(clayStill, "clay cut") && Has(clayStill, "clay water") && !Has(clayStill, "clay spade") && !Has(clayStill, "cut clay"),
-                "an idle clay pit shows the spade or cut blocks, or has lost its cut or water");
+            Want(Has(digs, "clay cut at work") && Has(digs, "cut clay"), "a working clay pit has no spade and plank in its cut, or no cut blocks");
+            Want(Has(clayStill, "clay cut") && !Has(clayStill, "clay cut at work") && !Has(clayStill, "cut clay"), "an idle clay pit shows the spade or cut blocks, or has lost its cut");
 
             // §2.4: the kiln — the dome and its mouth always, the green bricks drying; the fire in its mouth only while it fires; bricks
             // stacked when it makes bricks, tiles when it makes tiles.
             List<RoofPiece> bricks = Draw(kiln, stone), tiles = Draw(kiln, second), kilnStill = Draw(kiln, idle);
-            Want(Has(bricks, "kiln") && Has(bricks, "kiln mouth") && Has(bricks, "kiln fire") && Has(bricks, "green brick") && Has(bricks, "brick stack") && !Has(bricks, "tile row"),
-                "a kiln firing bricks lacks its dome, mouth, fire, green bricks or brick stack, or stacks tiles");
-            Want(Has(tiles, "tile row") && !Has(tiles, "brick stack"), "a kiln firing roof tiles does not stack tiles, or stacks bricks");
-            Want(Has(kilnStill, "kiln") && !Has(kilnStill, "kiln fire"), "an idle kiln's mouth is lit, or its dome is gone");
+            Want(Has(bricks, "lit kiln") && Has(bricks, "green brick") && Has(bricks, "full brick stack") && !Has(bricks, "full tile stack"),
+                "a kiln firing bricks is not lit, lacks its green bricks or its brick stack, or stacks tiles");
+            Want(Has(tiles, "full tile stack") && !Has(tiles, "full brick stack"), "a kiln firing roof tiles does not stack tiles, or stacks bricks");
+            Want(Has(kilnStill, "kiln") && !Has(kilnStill, "lit kiln"), "an idle kiln's mouth is lit, or its dome is gone");
 
             // §2.2, §2.4: which of its two a hut is making — its own good 1, its second 2, else 0.
             Want(MakingOf(null, Goods.CutStone, Goods.Slate) == 0 && MakingOf(Goods.CutStone, Goods.CutStone, Goods.Slate) == 1

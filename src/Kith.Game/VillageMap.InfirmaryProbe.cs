@@ -27,7 +27,7 @@ public partial class VillageMap
                 return new Vector2((d.X * Mathf.Cos(a)) + (d.Y * Mathf.Sin(a)), (-d.X * Mathf.Sin(a)) + (d.Y * Mathf.Cos(a)));
             }
 
-            static int Count(List<RoofPiece> pieces, string part) => pieces.Count(p => p.Part == part && p.Kind == RoofPieceKind.Fill);
+            static int Count(List<RoofPiece> pieces, string part) => pieces.Count(p => p.Part == part && p.Kind == RoofPieceKind.Textured);
             static Vector2 Middle(RoofPiece p) => p.Points.Aggregate(Vector2.Zero, (a, b) => a + b) / p.Points.Length;
 
             // §5: the ward behind, along the footprint's long axis; the yard in front on the door's side, clear of it — at four doors.
@@ -44,7 +44,7 @@ public partial class VillageMap
                 }
             }
 
-            string[] garden = { "herb bed", "herb", "garden path", "wattle", "drying rack", "herb bundle" };
+            string[] garden = { "herb bed", "garden path", "wattle", "drying rack", "drying rack hung" };
             for (byte taken = 0; taken <= InfirmaryBeds; taken++)
             {
                 for (byte tended = 0; tended <= taken; tended++)
@@ -53,16 +53,16 @@ public partial class VillageMap
                     bool open = taken > 0;
                     int flues = drawn.Count(p => p.Part == "chimney" && p.Kind == RoofPieceKind.Fill && p.Colour == ChimneyFlue);
                     int want = open ? InfirmaryBeds : 0;
-                    if (Count(drawn, "ward floor") != (open ? 1 : 0) || Count(drawn, "bed") != want || Count(drawn, "sleeper head") != taken
+                    if ((Count(drawn, "ward floor") > 0) != open || Count(drawn, "bed") != want || Count(drawn, "sleeper head") != taken
                         || Count(drawn, "blanket folded") != (open ? InfirmaryBeds - taken : 0) || Count(drawn, "bedside remedy") != tended
                         || (drawn.Any(p => p.Part.StartsWith("louvre", StringComparison.Ordinal)) == open) || flues != 1
-                        || Count(drawn, "sheet") != (open ? 4 : 0) || drawn.Any(p => garden.Contains(p.Part)))
+                        || Count(drawn, "sheet") != (open ? 1 : 0) || drawn.Any(p => garden.Contains(p.Part)))
                     {
                         faults.Add($"{taken} in, {tended} tended: floor {Count(drawn, "ward floor")}, beds {Count(drawn, "bed")}, sleepers "
                             + $"{Count(drawn, "sleeper head")}, made {Count(drawn, "blanket folded")}, jars by beds {Count(drawn, "bedside remedy")}, "
                             + $"louvre {drawn.Any(p => p.Part.StartsWith("louvre", StringComparison.Ordinal))}, flues {flues}, sheets {Count(drawn, "sheet")}, "
-                            + $"garden {drawn.Any(p => garden.Contains(p.Part))} (want {(open ? 1 : 0)}, {want}, {taken}, {(open ? InfirmaryBeds - taken : 0)}, "
-                            + $"{tended}, {!open}, 1, {(open ? 4 : 0)}, False)");
+                            + $"garden {drawn.Any(p => garden.Contains(p.Part))} (want {(open ? "some" : 0)}, {want}, {taken}, {(open ? InfirmaryBeds - taken : 0)}, "
+                            + $"{tended}, {!open}, 1, {(open ? 1 : 0)}, False)");
                     }
                 }
             }
@@ -78,7 +78,7 @@ public partial class VillageMap
                 }
             }
 
-            // At four turns, a full ward: the beds on its floor, none on another or on the stove, the chimney over the stove; and every
+            // At four turns, a full ward: the beds on its floor, none on another or under the chimney; and every
             // thing on its building's ground (the extent, the drawn size ÷ 0.8).
             foreach (ushort facing in new ushort[] { 0, 10000, 30000, 50000 })
             {
@@ -90,18 +90,17 @@ public partial class VillageMap
                     return new Rect2(x0, y0, q.Max(v => v.X) - x0, q.Max(v => v.Y) - y0);
                 }
 
-                RoofPiece? floor = drawn.FirstOrDefault(p => p.Part == "ward floor" && p.Kind == RoofPieceKind.Fill);
-                RoofPiece? stove = drawn.FirstOrDefault(p => p.Part == "stove" && p.Kind == RoofPieceKind.Fill);
+                RoofPiece[] floor = drawn.Where(p => p.Part == "ward floor" && p.Kind == RoofPieceKind.Textured).ToArray();
                 RoofPiece? flue = drawn.FirstOrDefault(p => p.Part == "chimney" && p.Kind == RoofPieceKind.Fill && p.Colour == ChimneyFlue);
-                if (floor is null || stove is null || flue is null)
+                if (floor.Length == 0 || flue is null)
                 {
-                    faults.Add($"turn {facing}: floor {floor is not null}, stove {stove is not null}, flue {flue is not null}");
+                    faults.Add($"turn {facing}: {floor.Length} pieces of floor, flue {flue is not null}");
                     continue;
                 }
 
-                Rect2 room = Bounds(floor).Grow(0.01f);
-                Rect2[] beds = drawn.Where(p => p.Part == "bed" && p.Kind == RoofPieceKind.Fill).Select(Bounds).ToArray();
-                string[] off = drawn.Where(p => p.Part is "bed" or "blanket" or "blanket folded" or "sleeper" or "sleeper head" or "pillow" or "stool")
+                Rect2 room = floor.Select(Bounds).Aggregate((a, b) => a.Merge(b)).Grow(0.03f); // a bed's box is its painting's, a little past the bed
+                Rect2[] beds = drawn.Where(p => p.Part == "bed" && p.Kind == RoofPieceKind.Textured).Select(Bounds).ToArray();
+                string[] off = drawn.Where(p => p.Part is "bed" or "blanket" or "blanket folded" or "sleeper head" or "stool")
                     .Where(p => p.Points.Any(q => !room.HasPoint(Local(q, facing)))).Select(p => p.Part).Distinct().ToArray();
                 int crossing = 0;
                 for (int i = 0; i < beds.Length; i++)
@@ -112,12 +111,10 @@ public partial class VillageMap
                     }
                 }
 
-                bool onStove = beds.Any(b => b.Grow(-0.01f).Intersects(Bounds(stove).Grow(-0.01f)));
-                float flueOff = (Local(Middle(flue), facing) - Local(Middle(stove), facing)).Length();
-                if (off.Length > 0 || crossing > 0 || onStove || flueOff > 0.08f)
+                bool underChimney = beds.Any(b => b.Grow(-0.01f).Intersects(new Rect2(Local(Middle(flue), facing) - new Vector2(0.09f, 0.09f), new Vector2(0.18f, 0.18f))));
+                if (off.Length > 0 || crossing > 0 || underChimney)
                 {
-                    faults.Add($"turn {facing}: {string.Join(", ", off)} off the floor, {crossing} beds on beds, a bed on the stove {onStove}, "
-                        + $"the flue {flueOff:0.00} from the stove (want none, 0, False, under 0.08)");
+                    faults.Add($"turn {facing}: {string.Join(", ", off)} off the floor, {crossing} beds on beds, a bed under the chimney {underChimney} (want none, 0, False)");
                 }
 
                 string[] outside = drawn

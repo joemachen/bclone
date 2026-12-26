@@ -100,11 +100,9 @@ public partial class VillageMap
 {
     private static readonly Color Paper = new("#efe6d0");
     private static readonly Color TroddenEarth = new("#b9a17a");
-    private static readonly Color EndGrain = new("#d9b47c");
     private static readonly Color Timber = new("#8a6440");
     private static readonly Color TimberLight = new("#b08a5c");
     private static readonly Color TimberDark = new("#5a3e27");
-    private static readonly Color PlankColour = new("#c6a272");
     private static readonly Color Straw = new("#d9bf68");
     private static readonly Color SackColour = new("#d2bc8e");
     private static readonly Color YardStone = new("#b2ada2");
@@ -113,13 +111,8 @@ public partial class VillageMap
     private static readonly Color YardWater = new("#6f97ad");
     private static readonly Color FishSilver = new("#c4ced2");
     private static readonly Color Ore = new("#8e4c32");
-    private static readonly Color OvenClay = new("#b9693f");
-    private static readonly Color Seedling = new("#5e8f3a");
-    private static readonly Color Wool = new("#e4dac0");
     private static readonly Color Pavement = new("#cfc8b8");
-    private static readonly Color Wicker = new("#9a7b4a");
     private static readonly Color[] Linen = { new("#e9e1cf"), new("#6f86a6"), new("#a5574a"), new("#d4b25a"), new("#8a9a6a") };
-    private static readonly Color[] Dyes = { new("#a5574a"), new("#5d77a0"), new("#d4b25a") };
 
     /// <summary>Pen strokes never closer than this on screen (§5): the zoom thins them.</summary>
     internal const float PenMinPixels = 3f;
@@ -1103,62 +1096,10 @@ public partial class VillageMap
         }
     }
 
-    private static void Heap(YardKit k, string part, Vector2 at, float r, Color colour, Color dots, int seed)
-    {
-        k.Shade(part + " shadow", Oval(at, r, r * 0.85f, 0f, 14), 0.3f);
-        k.Thing(part, Blob(at, r, r * 0.85f, 0f, seed, 0.15f), colour, 0.8f);
-        for (int i = 0; i < 9; i++)
-        {
-            k.Fill(part, Oval(at + new Vector2((Hash01(seed, i, 81) - 0.5f) * r, (Hash01(seed, i, 82) - 0.5f) * r * 0.8f), r * 0.13f, r * 0.13f, 0f, 6), dots);
-        }
-    }
-
-    private static void Oven(YardKit k, Vector2 at, float r)
-    {
-        k.Shade("oven shadow", Oval(at, r, r, 0f, 14), 0.5f);
-        k.Thing("oven", Oval(at, r, r, 0f, 18), OvenClay, 0.9f);
-        k.Fill("oven", new[] { at + new Vector2(-r * 0.8f, -r * 0.2f), at + new Vector2(-r * 0.1f, -r * 0.85f), at + new Vector2(-r * 0.55f, -r * 0.6f) }, new Color("#d99a72") with { A = 0.6f });
-        k.Thing("oven mouth", Box(at + new Vector2(0, r * 0.85f), r * 0.6f, r * 0.35f, 0f), new Color("#2a1d17"), 0.6f);
-    }
-
-    private static void Bales(YardKit k, Vector2 at, float turn, int count)
-    {
-        for (int i = 0; i < count; i++)
-        {
-            Vector2 c = Tn(at, (i % 2) * 0.17f, (i / 2) * 0.13f, turn);
-            k.Thing("bale", Box(c, 0.16f, 0.11f, turn), Wool, 0.8f);
-        }
-    }
-
 
     private static void Ladder(YardKit k, Vector2 at, float turn, float length = 0.55f)
     {
         PaintedThing(k, "ladder", YardThing.Ladder, at, length / 2, 0.079f, turn);
-    }
-
-    private static void Paving(YardKit k, Vector2 at, float halfLong, float halfShort, float turn, int seed)
-    {
-        Vector2[] slab = Box(at, halfLong * 2, halfShort * 2, turn);
-        k.Thing("paving", slab, Pavement, 0.4f);
-        var joints = new List<Vector2>();
-        int row = 0;
-        for (float y = -halfShort + 0.09f; y < halfShort - 0.02f; y += 0.09f)
-        {
-            joints.Add(Tn(at, -halfLong, y, turn));
-            joints.Add(Tn(at, halfLong, y, turn));
-            float x = -halfLong + (Hash01(seed, row, 101) * 0.12f);
-            int j = 0;
-            while (x < halfLong)
-            {
-                joints.Add(Tn(at, x, y - 0.09f, turn));
-                joints.Add(Tn(at, x, y, turn));
-                x += 0.12f + (Hash01(seed, (row * 17) + j++, 102) * 0.06f);
-            }
-
-            row++;
-        }
-
-        k.Strokes("paving", joints, new Color("#9d9585") with { A = 0.5f }, 0.09f);
     }
 
     private static void Flag(YardKit k, Vector2 at, Color colour)
@@ -1199,21 +1140,6 @@ public partial class VillageMap
         FarmyardCoop => buffer[Goods.Eggs] + buffer[Goods.Chicken],
         _ => 0,
     };
-
-
-    private static void ClothLine(YardKit k, Vector2 from, Vector2 to, bool cloth)
-    {
-        k.Thing("cloth line post", Oval(from, 0.03f, 0.03f, 0f, 8), TimberDark, 0.6f);
-        k.Thing("cloth line post", Oval(to, 0.03f, 0.03f, 0f, 8), TimberDark, 0.6f);
-        k.Line("cloth line", from, to, new Color("#e8e2d4") with { A = 0.9f });
-        float turn = (to - from).Angle();
-        float length = from.DistanceTo(to);
-        for (int i = 0; cloth && i < Dyes.Length; i++)
-        {
-            Vector2 c = from.Lerp(to, (i + 0.5f) / Dyes.Length);
-            k.Thing("cloth", Box(Tn(c, 0, 0.07f, turn), 0.75f / Dyes.Length * length, 0.14f, turn), Dyes[i], 0.6f);
-        }
-    }
 
     /// <summary>
     /// ⭐ The founders' cart (A87, `building-yards.md §3.4`), seen straight down on its 1 × 1 ground, its length along x and its
@@ -1433,32 +1359,7 @@ public partial class VillageMap
 
             case YardKind.Mine:
                 YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed, new Color("#9a7b62"), 0.5f);
-                if (s.Working)
-                {
-                    Heap(k, "ore", l.P(0f, -0.4f), 0.17f, Ore, new Color("#4f2c1e"), seed);
-                }
-
-                var rails = new List<Vector2>();
-                var sleepers = new List<Vector2>();
-                Vector2 from = l.P(-1f, 0.6f);
-                Vector2 to = l.P(1f, 0.6f);
-                Vector2 dir = (to - from).Normalized();
-                var n = new Vector2(-dir.Y, dir.X);
-                for (float d = 0f; d <= from.DistanceTo(to); d += 0.08f)
-                {
-                    sleepers.Add(from + (dir * d) - (n * 0.075f));
-                    sleepers.Add(from + (dir * d) + (n * 0.075f));
-                }
-
-                rails.AddRange(new[] { from - (n * 0.05f), to - (n * 0.05f), from + (n * 0.05f), to + (n * 0.05f) });
-                k.Strokes("rails sleeper", sleepers, TimberDark with { A = 0.85f }, 0.08f, 2f);
-                k.Strokes("rails", rails, YardIron, 0f, 1.2f);
-                k.Thing("tub", Box(l.P(0.3f, 0.6f), 0.26f, 0.18f, t), YardIron, 0.85f);
-                if (s.Working)
-                {
-                    k.Fill("tub ore", Oval(l.P(0.3f, 0.6f), 0.07f, 0.07f, 0f, 8), Ore);
-                }
-
+                MineYard(k, l, s.Working);
                 break;
 
             case YardKind.Workshop:
@@ -1470,7 +1371,7 @@ public partial class VillageMap
 
             case YardKind.Bakery:
                 YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
-                Oven(k, l.P(0f, -0.35f), 0.2f);
+                Oven(k, l.P(0f, -0.35f), 0.2f, s.Working);
                 Firewood(k, "oven wood", l.P(0f, 0.55f), t, 0.46f, s.Working ? 4 : 0);
                 break;
 
@@ -1479,7 +1380,9 @@ public partial class VillageMap
                 ClothLine(k, l.P(0f, -0.85f), l.P(0f, 0.3f), s.Working);
                 if (s.Working)
                 {
-                    Bales(k, l.P(0f, 0.42f), t + (Mathf.Pi / 2f), 2);
+                    // Clear of the line's post: laid end to end from beside it they lay over it, and over the cloth (A651).
+                    Vector2 off = (l.P(0f, 1f) - l.P(0f, 0f)).Normalized();
+                    Bales(k, l.P(0f, 0.3f) + (off * 0.105f), off, 2);
                 }
 
                 break;
@@ -1549,14 +1452,14 @@ public partial class VillageMap
                 break;
 
             case YardKind.Library:
-                Paving(k, l.P(0f, 0f), l.YardShort * 0.45f, l.YardShort, t + (Mathf.Pi / 2f), seed);
+                Paving(k, l.P(0f, 0f), l.YardShort * 0.45f, l.YardShort, t + (Mathf.Pi / 2f));
                 Bench(k, l.P(-0.55f, 0f), t);
                 Bench(k, l.P(0.55f, 0f), t);
                 Sundial(k, l.P(0.85f, -0.2f));
                 break;
 
             case YardKind.TownHall:
-                Paving(k, l.YardAt, l.YardLong * 0.97f, l.YardShort, t, seed);
+                Paving(k, l.YardAt, l.YardLong * 0.97f, l.YardShort, t);
                 NoticeBoard(k, l.P(-0.6f, 0f), t);
                 Bench(k, l.P(0.25f, 0.4f), t);
                 break;

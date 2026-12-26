@@ -166,7 +166,7 @@ Want(Things(null, 2) == 0, $"{called} with no goods named draws some");
 
                 if (form == RoofForm.Apiary)
                 {
-                    int Crocks(byte honey, bool gone = false) => RoofDrawing(own, at, wide, deep, 0, colour, 1f, null, at, 4, gone, new YardState(Stock: honey), null, ground).Count(p => p.Part == "honey crock" && p.Kind == RoofPieceKind.Fill);
+                    int Crocks(byte honey, bool gone = false) => RoofDrawing(own, at, wide, deep, 0, colour, 1f, null, at, 4, gone, new YardState(Stock: honey), null, ground).Count(p => p.Part == "honey crock" && p.Kind == RoofPieceKind.Textured);
                     int Tufts(byte worn) => RoofDrawing(own, at, wide, deep, 0, colour, 1f, null, at, 4, false, new YardState(Stock2: worn), null, ground).Count(p => p.Part == "grass");
                     Want(Crocks(0) == 0 && Crocks(2) == 2 && Crocks(4) == 4 && Crocks(4, gone: true) == 0, $"{called} with 0, 2 and 4 of honey shows {Crocks(0)}, {Crocks(2)}, {Crocks(4)} crocks, a ruin {Crocks(4, gone: true)}");
                     Want(Tufts(0) == 0 && Tufts(1) > 0, $"{called} worn has no grass up, or a sound one has");

@@ -22,7 +22,6 @@ public partial class VillageMap
     private static readonly Color PictureParchment = new("#efe6d0");
     private static readonly Color PictureInk = new("#2a2218");
     private static readonly Color PictureShadow = new(0.16f, 0.12f, 0.08f, 0.3f);
-    private static readonly Color DampCloth = new("#f4f1ea");
 
     /// <summary>The picture's runs, untended and tended, a pair a skin tone (A544) — laid once and kept: nothing in them changes with the village or the zoom.</summary>
     private readonly List<RoofRun>?[] _sickPicture = new List<RoofRun>?[2 * SkinTones.Count];
@@ -40,17 +39,7 @@ public partial class VillageMap
         k.Fill("picture shadow", Oval(new Vector2(r * 0.1f, r * 0.16f), r * 0.98f, r * 0.98f, 0f, 32), PictureShadow);
         k.Fill("picture", Oval(Vector2.Zero, r, r, 0f, 40), PictureParchment);
         float floor = r - (2.5f / SickPicturePpt);
-        k.Fill("picture floor", Oval(Vector2.Zero, floor, floor, 0f, 40), WardFloor);
-        var boards = new List<Vector2>();
-        for (int i = -2; i <= 2; i++)
-        {
-            float y = i * 0.09f;
-            float x = Mathf.Sqrt(Mathf.Max(0f, (floor * floor) - (y * y)));
-            boards.Add(new Vector2(-x, y));
-            boards.Add(new Vector2(x, y));
-        }
-
-        k.Strokes("picture boards", boards, WardBoard with { A = 0.55f }, 0f, 1f);
+        WardBoards(k, "picture floor", Oval(Vector2.Zero, floor, floor, 0f, 40), new Vector2(-0.5f, -WardBoardsDeep / 2f), new Vector2(1f, 0f));
         SickBed(k, new Vector2(-0.2f, -0.04f), new Vector2(0.2f, -0.04f), 0.4f, 0.24f, WardBlankets[1], taken: true, tended, stoolSide: 1f, fevered: true, skin);
         pieces.Add(new RoofPiece(RoofPieceKind.Line, "picture rim", Oval(Vector2.Zero, r - (1.2f / SickPicturePpt), r - (1.2f / SickPicturePpt), 0f, 40), PictureInk, Width: 1.8f, Closed: true));
         return pieces;
