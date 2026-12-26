@@ -185,6 +185,14 @@ public sealed class SurnameTests
                     ? (a.BirthTick < b.BirthTick ? a : b)
                     : (a.Id < b.Id ? a : b);
                 Villager younger = ReferenceEquals(elder, a) ? b : a;
+
+                // ⚠️ A FIRST MARRIAGE ONLY: the widowed who pair again keep one of their two houses, and its name (`family.md §3.1`, D1372;
+                // `FamilyTests`). Written before that rule, this passed until a village it watched had one (D1398).
+                if (a.FormerPartners.Count > 0 || b.FormerPartners.Count > 0)
+                {
+                    continue;
+                }
+
                 check(elder, younger, yesterday[elder.Id].Surname, yesterday[younger.Id].Surname, world.HouseholdOf(a));
             }
         }

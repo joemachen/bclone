@@ -173,6 +173,40 @@ public sealed class HomesOffWorkGroundTests
         Assert.DoesNotContain(family.FencedTiles, world.AnotherBuildingsGround);
     }
 
+    /// <summary>
+    /// ⛔ <b>Nor does a corner of the house itself reach over the fence</b> (D1398): at any of the 64 turns, a house whose drawn rectangle
+    /// reaches a fenced tile is refused, though every tile it stands on is outside.
+    /// </summary>
+    [Fact]
+    public void NoHouseReachesOverAPasturesFence()
+    {
+        (SimWorld world, Workplace barn) = AFencedPasture();
+        List<GridPos> pasture = PastureOf(world, barn);
+        int x0 = pasture.Min(p => p.X) - 4, x1 = pasture.Max(p => p.X) + 4, y0 = pasture.Min(p => p.Y) - 4, y1 = pasture.Max(p => p.Y) + 4;
+        var round = Enumerable.Range(y0, y1 - y0 + 1).SelectMany(y => Enumerable.Range(x0, x1 - x0 + 1).Select(x => new GridPos(x, y)))
+            .Where(t => world.Map.Contains(t) && world.Map.TerrainAt(t) == Terrain.Grass && world.WhatStandsAt(t) is null).ToList();
+        round.ForEach(t => world.Zones.SetResidential(t, true));
+        Household family = AFamily(world);
+        int cornersOver = 0, taken = 0;
+        foreach (GridPos front in round)
+        {
+            for (int k = 0; k < 64; k++)
+            {
+                Angle facing = Angle.FromTurnFraction(k, 64);
+                PlotShape plot = world.PlotFor(front, facing, family.Id);
+                bool over = world.HomeFootprintAt(front, facing).ReachedTiles().Any(world.InsideAFence);
+                cornersOver += over && !plot.Tiles.Any(world.InsideAFence) && !plot.Lane.Any(world.InsideAFence) ? 1 : 0;
+                if (Household.TilesClippedOff(world, plot) >= 0)
+                {
+                    taken++;
+                    Assert.False(over, $"A house at {front} turned {k}/64 reaches over the pasture's fence.");
+                }
+            }
+        }
+
+        Assert.True(cornersOver > 0 && taken > 0, $"{cornersOver} corners over the fence and {taken} plots taken: nothing was posed.");
+    }
+
     /// <summary>Unfenced work ground (a pasture not yet fenced) clips a yard as the paint does: a smaller yard, counted short, never fenced over.</summary>
     [Fact]
     public void AYardGoesRoundUnfencedWorkGroundAndIsCountedShort()

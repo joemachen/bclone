@@ -270,6 +270,15 @@ public sealed partial class SimWorld
                 + $"{Clock.SeasonAndYear()}.");
         }
 
+        // ⭐ AND A HOUSE WITH NO YARD SAYS SO, AND WHAT TO DO (D1398): the chooser gives one up only when no spot on the paint has room.
+        if (yardTiles < Config.HomeSmallestYardTiles && FindHousehold(householdId) is Household without)
+        {
+            string kept = yardTiles == 0 ? "without a yard" : $"with only {yardTiles} {(yardTiles == 1 ? "tile" : "tiles")} of yard";
+            Narrate(
+                $"The {without.Name} household is building {kept} — no painted spot they can take has room for one. Paint more land "
+                + $"for houses, and the next family gets its yard. {Clock.SeasonAndYear()}.", LogCategory.Warning);
+        }
+
         // The same rule every other site gets (D100): if something is standing here, the
         // village clears it, and nothing is built until it has — under BOTH of the house's tiles
         // (B5, D497; D496 measured 30 of 80 houses standing on a tree or rock under the other).

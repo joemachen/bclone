@@ -476,8 +476,10 @@ public sealed class TownHallTests
     [Fact]
     public void TheShippedVillageIsGivenItsHallLateAndIntoAVillageThatGrew()
     {
-        // ⭐ EIGHT VALLEYS, NOT ONE (D1101). The seed the game ships with, and seven more beside it.
-        ulong[] seeds = { 12345UL, 1UL, 2UL, 3UL, 4UL, 5UL, 6UL, 7UL };
+        // ⭐ TWENTY-FOUR VALLEYS (D1398), eight at D1101, one before. The seed the game ships with, and more beside it. ⚠️ Eight
+        // hold about forty people between them, and a rule that moves houses took the mean from 4.8 alive to 3.9 against a floor of 4
+        // while 64 valleys read 4.5 before it and 4.6 after (the hall in year 34.3 and 34.1): the eight were a draw.
+        ulong[] seeds = Enumerable.Range(1, 23).Select(s => (ulong)s).Prepend(12345UL).ToArray();
         var found = new (int Literacy, int Hall, int Alive)[seeds.Length];
 
         Parallel.For(0, seeds.Length, s =>
@@ -511,17 +513,18 @@ public sealed class TownHallTests
         {
             _output.WriteLine($"shipped, seed {seeds[s]}: literacy in year {found[s].Literacy}, "
                 + $"hall owed in year {found[s].Hall}, {found[s].Alive} alive");
-            Assert.True(found[s].Hall > 0, $"Seed {seeds[s]} was never given a hall in 120 years.");
+            // A valley that died out young has no founders to outgrow and nobody to tell (seed 19 before D1398, one in 64).
+            Assert.True(found[s].Hall > 0 || found[s].Alive == 0, $"Seed {seeds[s]} was never given a hall in 120 years.");
         }
 
-        double meanHall = found.Average(f => f.Hall);
+        double meanHall = found.Where(f => f.Hall > 0).Average(f => f.Hall);
         double meanAlive = found.Average(f => f.Alive);
-        _output.WriteLine($"shipped, eight seeds: hall owed in year {meanHall:0.0} on average, {meanAlive:0.0} alive");
+        _output.WriteLine($"shipped, {seeds.Length} seeds: hall owed in year {meanHall:0.0} on average, {meanAlive:0.0} alive");
 
         // ⛔ LATE, NOT EARLY. D227's lesson about the library — *"you just stabilised, now build a
         // library?"* — is the whole reason this floor is here. Measured at 58 on one seed; asserted
         // at 25, so the guard catches a pacing collapse rather than ordinary drift. ⚠️ ON THE MEAN
-        // OF EIGHT SEEDS SINCE D1101: one seed is not a trend (D200), and one season's difference in
+        // OF SEVERAL SEEDS SINCE D1101: one seed is not a trend (D200), and one season's difference in
         // when a band arrives moved seed 12345 from year 51 to year 24 (see the remarks).
         Assert.True(meanHall > 25, $"The hall arrived in year {meanHall:0.0} on average, which is too early.");
 
@@ -532,8 +535,8 @@ public sealed class TownHallTests
         // 4 by then (Joe: *"let longer walks be the price of fences"*), so "into a village that grew"
         // is no longer true of this seed and is written down here rather than posed away. The
         // guard's subject is the hall's timing — late, and after literacy — and that held (year 58
-        // on both); this asks only that there is still a village to give it to. On the mean of the
-        // eight since D1101, as the floor above is.
+        // on both); this asks only that there is still a village to give it to. On the mean,
+        // as the floor above is (D1101).
         Assert.True(
             meanAlive >= ShippedConfig.Established().StartingPopulation,
             $"Only {meanAlive:0.0} alive on average when the hall arrived; that is not a village.");

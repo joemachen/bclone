@@ -178,11 +178,21 @@ public sealed class IdleReasonTests
             Warehouse(world).Store.Add(Goods.WoolCoat, world.Villagers.Count * 2);
             return (world, shop);
         }),
-        new("a herbalist with no herbs", IdleKind.GoodMissing, Goods.Herbs, "holds {at.Store[batch.Input]}", () =>
+        new("a herbalist kept from gathering by the herbs limit", IdleKind.GoodMissing, Goods.Herbs, "holds {at.Store[batch.Input]}", () =>
         {
             SimWorld world = Village();
-            return (world, Seated(world, HerbalistTests.RaiseAHut(world)));
-        }, Says: "holds 0 herbs"),
+            Workplace hut = HerbalistTests.RaiseAHut(world);
+            Assert.True(world.SetStockLimit(Goods.Herbs, 1).Allowed);
+            hut.Store.Receive(Goods.Herbs, 1);
+            return (world, hut);
+        }, Says: "holds 1 herbs"),
+        new("a herbalist with no woods in reach", IdleKind.NoGround, null, "NoWoodsForTheHerbs", () =>
+        {
+            SimWorld world = Village();
+            Workplace hut = HerbalistTests.RaiseAHut(world);
+            HerbalistTests.FellTheRing(world, hut, leaving: 0);
+            return (world, hut);
+        }, Says: "No woods grow within reach of the hut"),
         new("a mill in a hungry village", IdleKind.KeptForTheVillage, Goods.Wheat, "needs its grain to eat", () =>
         {
             (SimWorld world, Workplace mill) = AHut(BuildingKind.Mill, fed: false);
