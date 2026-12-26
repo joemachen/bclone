@@ -895,7 +895,7 @@ public sealed class FarmTests
         // The cap is held by `AFarmsHarvestFallsOffWithDistanceFromItsStore` and two in
         // `FarmMemoryTests` (3 red under each mutant); this guards the outcome.
         Assert.True(
-            // ⚠️ 65 SINCE D1398 (Joe's to confirm; 70 at his D780, 75 before it). A house now stands where it can have a yard, a little
+            // ⚠️ 65 SINCE D1398 (Joe: "Yes, 65"; 70 at his D780, 75 before it). A house now stands where it can have a yard, a little
             // farther out, and the hands walk it: over 183 valleys 69 % of what was sown came in before the rule and 67 % after.
             // These twenty-four read 73 before and 68 after, on the lucky side of the wider count both times.
             broughtIn >= 65,
