@@ -174,7 +174,7 @@ public sealed partial class SimWorld
     /// ⭐ Why a shop set to the warmer coat has no work beyond its stuff and its limit (D1057): every grown villager has one or one on
     /// the shelf. A count over the villagers, read where the work is decided — the old choice's count, in the same place.
     /// </summary>
-    private string? NobodyWantsTheWarmCoat(Batch batch)
+    private IdleReason? NobodyWantsTheWarmCoat(Batch batch)
     {
         if (Batches.For(batch.Trade) is not BatchRow row || batch.Output == row.Output || !GoodsCatalog[batch.Output].IsCoat)
         {
@@ -182,8 +182,8 @@ public sealed partial class SimWorld
         }
 
         return CoatWantsBeside(batch.Output).Grown <= InStores(batch.Output)
-            ? $"Nothing to {batch.Verb} — every grown villager has {WithArticle(CoatNameOf(batch.Output))} or one on the shelf"
-                + $" ({InStores(batch.Output)} stored)."
+            ? new IdleReason(IdleKind.EnoughAlready, $"Nothing to {batch.Verb} — every grown villager has {WithArticle(CoatNameOf(batch.Output))} or one on the shelf"
+                + $" ({InStores(batch.Output)} stored).")
             : null;
     }
 

@@ -27,11 +27,11 @@ public sealed partial class SimWorld
     /// away from the building that stopped.</item>
     /// </list>
     /// </remarks>
-    private string? FarmIdleNote(Workplace farm)
+    private IdleReason? FarmIdleReason(Workplace farm)
     {
         if (Zones.WorkGroundTiles(farm.Id) == 0)
         {
-            return $"{farm.Name} has no ground to work — paint some for it.";
+            return new IdleReason(IdleKind.NoGround, $"{farm.Name} has no ground to work — paint some for it.");
         }
 
         // Still a tile to sow or a tile to reap: it is working.
@@ -48,9 +48,9 @@ public sealed partial class SimWorld
         // April on the strength of a number that may be false by August.
         if (MayReapToday() && GrainHeldBackAt(farm) is Goods grown)
         {
-            return $"{farm.Name} has stopped reaping — you asked the village to keep "
+            return new IdleReason(IdleKind.EnoughAlready, $"{farm.Name} has stopped reaping — you asked the village to keep "
                 + $"{StockLimits.For(grown)?.Grouped()} {GoodsCatalog.NameOf(grown)} and it has {HeldAgainstItsLimit(grown).Grouped()} stored. "
-                + "The crop stands until the village eats into it, and winter takes the rest.";
+                + "The crop stands until the village eats into it, and winter takes the rest.");
         }
 
         // ⚠️ A HARVEST STANDING IN AUTUMN WITH NOBODY TAKING IT. The one sentence in this
@@ -59,14 +59,14 @@ public sealed partial class SimWorld
         // which the player can do anything about it.
         if (MayReapToday() && StandingCropSixteenths(farm) > 0)
         {
-            return $"{farm.Name} has a crop standing and nobody reaping it — winter will "
-                + "take what is left.";
+            return new IdleReason(IdleKind.HarvestStanding, $"{farm.Name} has a crop standing and nobody reaping it — winter will "
+                + "take what is left.");
         }
 
         // ⭐ An orchard's trees in fruit with nobody picking (7C): the fruit falls at winter; the trees stand.
         if (MayReapToday() && IsOrchard(farm) && TreesInFruitOn(farm) > 0)
         {
-            return $"{farm.Name} has fruit on its trees and nobody picking it — winter will drop what is left.";
+            return new IdleReason(IdleKind.HarvestStanding, $"{farm.Name} has fruit on its trees and nobody picking it — winter will drop what is left.");
         }
 
         // Summer and winter are not faults, and neither is a farm that has finished.

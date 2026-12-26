@@ -431,11 +431,11 @@ public sealed partial class SimWorld
             : Config.MeatYield * ForestTilesWithin(workplace.Tile, reach) / range;
     }
 
-    private string? ForesterIdleNote(Workplace hut)
+    private IdleReason? ForesterIdleReason(Workplace hut)
     {
         if (Zones.WorkGroundTiles(hut.Id) == 0)
         {
-            return $"{hut.Name} has no ground to work — paint some for it.";
+            return new IdleReason(IdleKind.NoGround, $"{hut.Name} has no ground to work — paint some for it.");
         }
 
         // Still something to fell or something to plant: it is working.
@@ -447,44 +447,47 @@ public sealed partial class SimWorld
         // ⭐ Winter, with bare ground it would otherwise be planting: the frost is the reason, whatever else holds (D728).
         if (!SeasonRules.IsPlanting(Clock.Season) && HasGroundToPlant(hut))
         {
-            return $"{hut.Name} is waiting out the winter — its ground is frozen, and planting waits for spring.";
+            return new IdleReason(IdleKind.WaitingOutTheWinter,
+                $"{hut.Name} is waiting out the winter — its ground is frozen, and planting waits for spring.");
         }
 
         if (hut.Mode != WorkMode.PlantOnly && LimitIsMet(Goods.Logs))
         {
-            return $"{hut.Name} has stopped — you asked the village to keep "
-                + $"{StockLimits.For(Goods.Logs)?.Grouped()} logs and it has {HeldAgainstItsLimit(Goods.Logs).Grouped()} stored.";
+            return new IdleReason(IdleKind.EnoughAlready, $"{hut.Name} has stopped — you asked the village to keep "
+                + $"{StockLimits.For(Goods.Logs)?.Grouped()} logs and it has {HeldAgainstItsLimit(Goods.Logs).Grouped()} stored.");
         }
 
-        return hut.Mode == WorkMode.PlantOnly
-            ? $"{hut.Name} is resting its wood, and its ground is wooded again."
-            : $"{hut.Name} has nothing left to fell or to plant on its ground.";
+        if (hut.Mode == WorkMode.PlantOnly)
+        {
+            return new IdleReason(IdleKind.EnoughAlready, $"{hut.Name} is resting its wood, and its ground is wooded again.");
+        }
+
+        return new IdleReason(IdleKind.NoGround, $"{hut.Name} has nothing left to fell or to plant on its ground.");
     }
 
-    private string? WoodcutterIdleNote(Workplace hut)
+    private IdleReason? WoodcutterIdleReason(Workplace hut)
     {
         if (LimitIsMet(Goods.Firewood))
         {
-            return $"{hut.Name} has stopped — you asked the village to keep "
-                + $"{StockLimits.For(Goods.Firewood)?.Grouped()} firewood and it has {HeldAgainstItsLimit(Goods.Firewood).Grouped()} stored.";
+            return new IdleReason(IdleKind.EnoughAlready, $"{hut.Name} has stopped — you asked the village to keep "
+                + $"{StockLimits.For(Goods.Firewood)?.Grouped()} firewood and it has {HeldAgainstItsLimit(Goods.Firewood).Grouped()} stored.");
         }
 
         if (!TheVillageWantsMoreFirewood())
         {
-            return $"{hut.Name} has stopped — the homes have the firewood they want, "
-                + $"and the stores hold {FirewoodTheVillageHas()}.";
+            return new IdleReason(IdleKind.EnoughAlready, $"{hut.Name} has stopped — the homes have the firewood they want, "
+                + $"and the stores hold {FirewoodTheVillageHas()}.");
         }
-
 
         return NearestStoreAccepting(
                 hut.Tile, Goods.Logs, store => store.Store.Logs >= Config.LogsPerSplit)
             is null
-            ? $"{hut.Name} has no logs to split — no store in reach holds the "
-                + $"{Config.LogsPerSplit} a batch needs."
+            ? new IdleReason(IdleKind.GoodMissing, $"{hut.Name} has no logs to split — no store in reach holds the "
+                + $"{Config.LogsPerSplit} a batch needs.", Goods.Logs)
             : null;
     }
 
-    private string? ForagerIdleNote(Workplace hut)
+    private IdleReason? ForagerIdleReason(Workplace hut)
     {
         // Winter is not a fault, and marking it would teach the player to ignore the marker.
         if (!SeasonRules.IsGatherable(Clock.Season))
@@ -493,7 +496,7 @@ public sealed partial class SimWorld
         }
 
         return GatherYieldAt(hut) == 0
-            ? $"{hut.Name} has no trees left in its ring, so a trip brings back nothing."
+            ? new IdleReason(IdleKind.NoGround, $"{hut.Name} has no trees left in its ring, so a trip brings back nothing.")
             : null;
     }
 

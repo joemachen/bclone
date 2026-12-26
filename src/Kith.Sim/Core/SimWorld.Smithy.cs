@@ -5,9 +5,6 @@ namespace Kith.Sim.Core;
 
 public sealed partial class SimWorld
 {
-    private string? SmithyIdleNote(Workplace smithy) =>
-        WhyTheForgeIsCold(smithy) is string cold ? $"{smithy.Name}: {cold}" : null;
-
     /// <summary>
     /// Why the forge is not running, in a sentence naming the store — or null when it can run
     /// (D391, `tools-and-the-smith.md §3.7`).
@@ -19,7 +16,10 @@ public sealed partial class SimWorld
     /// three reasons in the order they are cheapest to say: the player's limit, the winter's
     /// firewood, the input.
     /// </remarks>
-    public string? WhyTheForgeIsCold(Workplace smithy)
+    public string? WhyTheForgeIsCold(Workplace smithy) => ForgeIdleReason(smithy)?.Note;
+
+    /// <summary><see cref="WhyTheForgeIsCold"/> with its kind and the good it turns on (D1396).</summary>
+    private IdleReason? ForgeIdleReason(Workplace smithy)
     {
         ArgumentNullException.ThrowIfNull(smithy);
 
@@ -29,13 +29,13 @@ public sealed partial class SimWorld
         int held = HeldAgainstItsLimit(tool);
         if (LimitIsMet(tool))
         {
-            return $"Nothing to forge — you asked the village to keep "
-                + $"{StockLimits.For(tool)} {row.Name} and it has {held} stored.";
+            return new IdleReason(IdleKind.EnoughAlready, $"Nothing to forge — you asked the village to keep "
+                + $"{StockLimits.For(tool)} {row.Name} and it has {held} stored.");
         }
 
         if (row.ForgedFrom.Count == 0)
         {
-            return $"Nothing to forge — {row.Name} are not made at a forge.";
+            return new IdleReason(IdleKind.GoodMissing, $"Nothing to forge — {row.Name} are not made at a forge.", tool);
         }
 
         // ⛔ Only a recipe with fire in it asks after the winter's firewood (§3.7): a stone tool
@@ -44,18 +44,54 @@ public sealed partial class SimWorld
         {
             // ⭐ And when it is the player's own limit that keeps the village short, the forge says so (D600) — the
             // smithy was the place Joe looked, and *"needs its firewood for the winter"* did not name his limit.
-            return TheWinterOutgrewTheLimit() is string limitIsWhy
-                ? $"Nothing to forge — the firewood limit is too low. {limitIsWhy} Raise it in Stores, or set the smithy to stone tools, which take no fire."
-                : "Nothing to forge — the village needs its firewood for the winter.";
+            if (TheWinterOutgrewTheLimit() is string limitIsWhy)
+            {
+                return new IdleReason(IdleKind.KeptForTheVillage,
+                    $"Nothing to forge — the firewood limit is too low. {limitIsWhy} Raise it in Stores, or set the smithy to stone tools, which take no fire.",
+                    Goods.Firewood);
+            }
+
+            return new IdleReason(IdleKind.KeptForTheVillage, "Nothing to forge — the village needs its firewood for the winter.", Goods.Firewood);
         }
 
         if (NearestStoreForTheForge(smithy.Tile, tool) is null)
         {
-            return $"Nothing to forge — no store within reach of {smithy.Name} has the "
-                + $"{DescribeRecipe(row.ForgedFrom)} a forge of {row.Name} takes.";
+            return new IdleReason(IdleKind.GoodMissing, $"Nothing to forge — no store within reach of {smithy.Name} has the "
+                + $"{DescribeRecipe(row.ForgedFrom)} a forge of {row.Name} takes.", ShortOfForTheForge(smithy.Tile, row.ForgedFrom));
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Which part of a recipe no store lets the forge have (D1396): the first that no store in reach holds enough of; or, when each is
+    /// somewhere and no store holds them together, the first the store with the recipe's own first good is short of.
+    /// </summary>
+    /// <remarks>Asked only of a forge already found cold for want of stock, so a working one pays nothing for it.</remarks>
+    private Goods ShortOfForTheForge(GridPos from, IReadOnlyList<MaterialCost> recipe)
+    {
+        StoreBuilding? first = null;
+        for (int i = 0; i < recipe.Count; i++)
+        {
+            MaterialCost part = recipe[i];
+            StoreBuilding? holds = NearestStoreAccepting(from, part.Goods, store => store.Store[part.Goods] >= part.Amount);
+            if (holds is null)
+            {
+                return part.Goods;
+            }
+
+            first ??= holds;
+        }
+
+        for (int i = 1; i < recipe.Count; i++)
+        {
+            if (first!.Store[recipe[i].Goods] < recipe[i].Amount)
+            {
+                return recipe[i].Goods;
+            }
+        }
+
+        return recipe[0].Goods;
     }
 
     /// <summary>Whether one forge of this tool burns firewood.</summary>

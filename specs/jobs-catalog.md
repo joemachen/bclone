@@ -64,12 +64,12 @@ the special opinions stay where they can be read.*
 
 ### 2.1 ⭐ The other exemption is the idle note, and it needs no decision
 
-**The idle note is real per-job logic** — `ForesterIdleNote` asks about painted ground, work modes
-and log limits; `FarmIdleNote` asks about sowing seasons. **These are not reducible to data and
+**The idle note is real per-job logic** — `ForesterIdleReason` asks about painted ground, work modes
+and log limits; `FarmIdleReason` asks about sowing seasons (each the sentence with its kind since D1396, `the-cards.md §2b`). **These are not reducible to data and
 should not be forced into it.**
 
 **But no design call is required, because the codebase already answers it: two of the six jobs —
-Marketer and Builder — have no idle note at all**, and `IdleNoteFor` returns null for them. *"This
+Marketer and Builder — have no idle note at all**, and `IdleNote` returns null for them. *"This
 trade offers no explanation"* is therefore an existing, valid state, and **a modder's job inherits
 it for free.** It says nothing, which is honest, rather than saying something wrong.
 

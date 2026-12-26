@@ -147,7 +147,10 @@ public sealed partial class SimWorld
     /// they are cheapest to say: the player's limit, the village's hunger (the mill), what the ovens
     /// will use (the mill, with no limit set), the winter's firewood (the oven), the input.
     /// </remarks>
-    public string? WhyTheBatchWaits(Workplace at)
+    public string? WhyTheBatchWaits(Workplace at) => BatchIdleReason(at)?.Note;
+
+    /// <summary><see cref="WhyTheBatchWaits"/> with its kind and the good it turns on (D1396).</summary>
+    private IdleReason? BatchIdleReason(Workplace at)
     {
         ArgumentNullException.ThrowIfNull(at);
         if (BatchAt(at) is not Batch batch)
@@ -158,12 +161,12 @@ public sealed partial class SimWorld
         string nothing = $"Nothing to {batch.Verb}";
         if (LimitIsMet(batch.Output))
         {
-            return $"{nothing} — you asked the village to keep {StockLimits.For(batch.Output)?.Grouped()} "
-                + $"{GoodsCatalog.NameOf(batch.Output)} and it has {HeldAgainstItsLimit(batch.Output).Grouped()} stored.";
+            return new IdleReason(IdleKind.EnoughAlready, $"{nothing} — you asked the village to keep {StockLimits.For(batch.Output)?.Grouped()} "
+                + $"{GoodsCatalog.NameOf(batch.Output)} and it has {HeldAgainstItsLimit(batch.Output).Grouped()} stored.");
         }
 
         // ⭐ A shop set to the warmer coat (D1057) stops when every grown villager has one, or one on the shelf.
-        if (NobodyWantsTheWarmCoat(batch) is string nobody)
+        if (NobodyWantsTheWarmCoat(batch) is IdleReason nobody)
         {
             return nobody;
         }
@@ -179,8 +182,8 @@ public sealed partial class SimWorld
         {
             return at.Store[batch.Input] >= batch.InputPerBatch
                 ? null
-                : $"{nothing} — {at.Name} holds {at.Store[batch.Input]} {GoodsCatalog.NameOf(batch.Input)}, and {batch.OneOf} takes "
-                    + $"{batch.InputPerBatch}.";
+                : new IdleReason(IdleKind.GoodMissing, $"{nothing} — {at.Name} holds {at.Store[batch.Input]} {GoodsCatalog.NameOf(batch.Input)}, and {batch.OneOf} takes "
+                    + $"{batch.InputPerBatch}.", batch.Input);
         }
 
         // ⭐ THE ROW'S OWN STOP (`batch-trade.md §3`, W1) — each a named demand rule, read in the order they always were.
@@ -190,7 +193,7 @@ public sealed partial class SimWorld
         // can eat until a baker gets to it.
         if ((stop & BatchStop.FedFirst) != 0 && LabourQuota.VillageIsShortOfFood(this))
         {
-            return $"{nothing} — the village needs its grain to eat.";
+            return new IdleReason(IdleKind.KeptForTheVillage, $"{nothing} — the village needs its grain to eat.", batch.Input);
         }
 
         // With no limit of the player's, the stones turn for what the ovens will bake, and no more: flour that sits is wheat
@@ -198,7 +201,7 @@ public sealed partial class SimWorld
         if ((stop & BatchStop.OvensSupplied) != 0 && StockLimits.For(batch.Output) is null
             && HeldAgainstItsLimit(batch.Output) >= LabourQuota.FlourWantedForTheOvens(this))
         {
-            return $"{nothing} — the ovens have flour enough ({HeldAgainstItsLimit(batch.Output)} stored).";
+            return new IdleReason(IdleKind.EnoughAlready, $"{nothing} — the ovens have flour enough ({HeldAgainstItsLimit(batch.Output)} stored).");
         }
 
         // ⭐ THE TAILOR, WITH NO LIMIT OF THE PLAYER'S, SEWS TOWARD WHAT THE SHELVES SHOULD HOLD (`clothing.md §3.5`, D659):
@@ -208,8 +211,8 @@ public sealed partial class SimWorld
         if ((stop & BatchStop.EveryoneClothed) != 0 && StockLimits.For(batch.Output) is null
             && CoatsHeld() >= LabourQuota.ClothingWanted(this))
         {
-            return $"{nothing} — every adult has a coat, and the shelves hold a year's wear "
-                + $"({CoatsHeld()} stored).";
+            return new IdleReason(IdleKind.EnoughAlready, $"{nothing} — every adult has a coat, and the shelves hold a year's wear "
+                + $"({CoatsHeld()} stored).");
         }
 
         // ⭐ THE CARPENTER, WITH NO LIMIT OF THE PLAYER'S, MAKES ONE A HOUSEHOLD AND A SPARE (`workshop-and-the-carpenter.md
@@ -218,14 +221,14 @@ public sealed partial class SimWorld
         if ((stop & BatchStop.EveryHouseholdCarted) != 0 && StockLimits.For(batch.Output) is null
             && HeldAgainstItsLimit(batch.Output) >= LabourQuota.HandcartsWanted(this) + LabourQuota.HandcartSpare)
         {
-            return $"{nothing} — every household has a handcart, and the shelves hold one for the next "
-                + $"({HeldAgainstItsLimit(batch.Output)} stored).";
+            return new IdleReason(IdleKind.EnoughAlready, $"{nothing} — every household has a handcart, and the shelves hold one for the next "
+                + $"({HeldAgainstItsLimit(batch.Output)} stored).");
         }
 
         // ⛔ The oven never takes firewood the homes still want (§5 rule 2, the forge's rule).
         if (batch.Firing > 0 && LabourQuota.FirewoodShortfall(this) > 0)
         {
-            return $"{nothing} — the village needs its firewood for the winter.";
+            return new IdleReason(IdleKind.KeptForTheVillage, $"{nothing} — the village needs its firewood for the winter.", Goods.Firewood);
         }
 
         // ⭐ NONE ANYWHERE IS NOT NONE IN REACH (D1164, Joe's Willowdale note 13: his bakery said *"no flour within reach"* the winter
@@ -233,8 +236,8 @@ public sealed partial class SimWorld
         // ground, in a buffer or in hand, the sentence says so, and where it comes from.
         if (StoreForTheBatch(at.Tile, batch) is null && HeldAgainstItsLimit(batch.Input) == 0)
         {
-            return $"{nothing} — {NoneOfItYet(batch.Input)} {char.ToUpperInvariant(batch.OneOf[0])}{batch.OneOf[1..]} takes "
-                + $"{batch.InputPerBatch} {GoodsCatalog.NameOf(batch.Input)}.";
+            return new IdleReason(IdleKind.GoodMissing, $"{nothing} — {NoneOfItYet(batch.Input)} {char.ToUpperInvariant(batch.OneOf[0])}{batch.OneOf[1..]} takes "
+                + $"{batch.InputPerBatch} {GoodsCatalog.NameOf(batch.Input)}.", batch.Input);
         }
 
         if (StoreForTheBatch(at.Tile, batch) is null)
@@ -242,17 +245,19 @@ public sealed partial class SimWorld
             // ⭐ A row fired from the woodpile (the kiln, D1255; the oven, D1282) wants its input in one store and its firing in any:
             // the sentence names whichever is missing, never "both", which is not what it waits for.
             bool fromTheWoodpile = batch.Firing > 0 && FiredFromTheWoodpile(batch);
-            if (fromTheWoodpile && StoreHoldingABatchOf(at.Tile, batch) is not null)
+            bool onlyTheFiring = batch.Firing > 0 && StoreHoldingABatchOf(at.Tile, batch) is not null;
+            if (fromTheWoodpile && onlyTheFiring)
             {
-                return $"{nothing} — no store within reach of {at.Name} has the {batch.Firing} "
-                    + $"{GoodsCatalog.NameOf(Goods.Firewood)} to light the oven {batch.OneOf} takes.";
+                return new IdleReason(IdleKind.GoodMissing, $"{nothing} — no store within reach of {at.Name} has the {batch.Firing} "
+                    + $"{GoodsCatalog.NameOf(Goods.Firewood)} to light the oven {batch.OneOf} takes.", Goods.Firewood);
             }
 
             string firing = batch.Firing > 0 && !fromTheWoodpile
                 ? $" and the {batch.Firing} {GoodsCatalog.NameOf(Goods.Firewood)} to light the oven"
                 : string.Empty;
-            return $"{nothing} — no store within reach of {at.Name} has the {batch.InputPerBatch} "
-                + $"{GoodsCatalog.NameOf(batch.Input)}{firing} {batch.OneOf} takes.";
+            // The sentence names both; a store has the input, so the firewood is what is short.
+            return new IdleReason(IdleKind.GoodMissing, $"{nothing} — no store within reach of {at.Name} has the {batch.InputPerBatch} "
+                + $"{GoodsCatalog.NameOf(batch.Input)}{firing} {batch.OneOf} takes.", onlyTheFiring ? Goods.Firewood : batch.Input);
         }
 
         return null;
