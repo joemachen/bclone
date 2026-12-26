@@ -4,7 +4,7 @@
 > yards' ground (A620, Joe's *"Yes, A for all"*), then the woodshed, bench, sundial, water butt, doorstep and washing line (A621, his *"Yes to all"*).
 > ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME, merged and pushed (`1b518d4f`, in `ada6b66c`; A631, his *"A for all"*; A634).
 > ✅ Batch 4, the windows' small parts, PAINTED AND IN THE GAME, merged and pushed (`ac501841`, A643, his *"A for all"*). ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). ✅ Badges over buildings IN THE GAME, merged and pushed (`1fb5a1af`, A640, the same words) (§7).
-> ✅ Batch 5, the yards in most villages: both rounds PAINTED AND IN THE GAME on `art` (A647, A649, his *"A for all"* to each), not merged (§8).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> ✅ Batch 5, the yards in most villages: both rounds PAINTED AND IN THE GAME merged and pushed (`7d2943ee`; A647, A649, his *"A for all"* to each) (§8).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked
@@ -144,7 +144,7 @@ Sheets 37–44 and `NOTE-badges.md`. In place of the ring round a full store and
   stays either way.
 - Grain kept to eat, firewood kept for the winter and a firewood limit too low are none of the eight pictures: the missing badge with grain or firewood (`KeptForTheVillage`).
 
-## 8. Batch 5 — the yards in most villages (✅ round one mocked A646, built A647; ✅ round two mocked A648, built A649; all A, on `art`)
+## 8. Batch 5 — the yards in most villages (✅ round one mocked A646, built A647; ✅ round two mocked A648, built A649; all A; merged and pushed, `7d2943ee`)
 
 Sheets 56–61 and `NOTE-yards.md`. Two mock sheets on one layout, 2048 painted, 1024 shown; sources in `D:/Projects/brushes/yards/`. Each thing at the place and about the size it is drawn now.
 
