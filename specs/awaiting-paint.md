@@ -5,7 +5,7 @@
 > ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME, merged and pushed (`1b518d4f`, in `ada6b66c`; A631, his *"A for all"*; A634).
 > ✅ Batch 4, the windows' small parts, PAINTED AND IN THE GAME, merged and pushed (`ac501841`, A643, his *"A for all"*). ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). ✅ Badges over buildings IN THE GAME, merged and pushed (`1fb5a1af`, A640, the same words) (§7).
 > ✅ Batch 5, the yards in most villages: both rounds PAINTED AND IN THE GAME merged and pushed (`7d2943ee`; A647, A649, his *"A for all"* to each) (§8).
-> 🎨 Batch 13, the rarer workshops: round one of two PAINTED AND IN THE GAME on `art` (A651, his *"A for all"*), its merge at his word; round two not started (§10).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> 🎨 Batch 13, the rarer workshops: round one of two PAINTED AND IN THE GAME, merged and pushed (`96b03ad0`, A651, his *"A for all"*); round two mocked (A652), waiting for his picks (§10).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked
@@ -192,7 +192,7 @@ Sheets 56–61 and `NOTE-yards.md`. Two mock sheets on one layout, 2048 painted,
 - A household's card, the garden's words and what a click hits are unchanged.
 - **Probe:** `work things:` and `rare things:` (`VillageMap.WorkThingsProbe.cs`, `VillageMap.RareThingsProbe.cs`, batch 5), `goods painted:` (batch 3), `home things:` (`TheHomeThingsHold`) and `kitchen garden and rye:` (`VillageMap.GardenProbe.cs`), which read what each laid piece shows on its sheet.
 
-## 10. Batch 13 — the rarer workshops (🎨 round one painted and in the game on `art`, A651; round two not started)
+## 10. Batch 13 — the rarer workshops (✅ round one painted, in the game, merged and pushed, `96b03ad0`, A651; 🎨 round two mocked, A652, waiting for Joe's picks)
 
 Round one is the six he builds most, counted in his 25 newest villages: tailor and mine 19 each, library 18, bakery 16, herbalist or infirmary 15. Round two is the rest, each in five or fewer: smokehouse 5, orchard and apiary 4 each, sawpit, mason, clay pit and kiln 3 each, creamery 1.
 
@@ -222,3 +222,20 @@ Sheets 72–75 and `NOTE-workshops.md`. Two mock sheets on one layout, 2048 pain
 - **Found and put right:** the infirmary's doorstep lay over its remedy shelf, so the shelf and the bench moved along the wall, to the side with more room.
 - **Left out:** the ward's stove. It stood under its own chimney and was never seen.
 - **Probe** `workshop things:` reads the paintings' own solid pixels.
+
+### Round two (A652) — mocked, waiting for Joe's picks
+
+Sheets 78–82 and `NOTE-workshops-two.md`. Two mock sheets on one layout, 2048 by 2560 painted (`D:/Projects/brushes/yards/ps/yards_mock4.jsx`, made by `mk4.py`, painted in parts by `parts4.ps1`), laid over his Elderwood, which has all eight.
+
+| Workshop (sheet) | A (the advice) | B |
+|---|---|---|
+| Creamery (79) | press under a round stone weight, golden wheels, plunger churn, wooden pails | lever press, cheeses in cloth, barrel churn, tin cans |
+| Smokehouse (79) | open poles, split fish, sides of bacon | woven hurdle, whole fish, hams |
+| Sawpit (80) | bare earth pit, round log, planks one way | boarded pit, squared beam, planks crossed |
+| Mason (80) | stone bench, slates on edge in a rack | timber bench, slates piled flat |
+| Clay pit (81) | cut in steps, wet blocks | rounded hollow, clay in baskets |
+| Kiln (81) | round brick dome, bricks stacked square | square kiln open at the top, bricks in a heap |
+| Orchard (82) | pointed ladder, fruit heaped | three-legged ladder, leaves on the fruit |
+| Apiary (82) | brown crocks tied with cloth | pale jars with wooden lids |
+
+- To mind when painted: the kiln's flue (`KilnVent`) stays at its crown, where the smoke and the glow come from; the smokehouse's own chopping block goes (it stood on the rack), its firewood stays; the orchard's baskets stand clear of the wall and the mason's slate rack inside the yard.

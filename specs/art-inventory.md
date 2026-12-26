@@ -403,7 +403,7 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 | **B10 · People's work** | the fishing line and net, the stone at the face, the log on the block, seed and arrow | §17.1: 5–8 |
 | **B11 · Bridges and fountain** | bridges' stone and timber below the deck, the fountain's lines | §17.3: 20, 21 |
 | **B12 · The cemetery** | the graves, stones, hedge and gate; the dead under their cloth, the bier, the open grave | §17.3: 12 · §17.1: 9–11 |
-| **B13 · The rarer yards** 🎨 *round one painted, A651 (`awaiting-paint.md §10`)* | left: creamery, smokehouse, sawpit, mason, clay pit, kiln, orchard, apiary | §17.5: 25–27 · §17.3: 13 |
+| **B13 · The rarer yards** 🎨 *round one painted, A651; round two mocked, A652, his to pick (`awaiting-paint.md §10`)* | left: creamery, smokehouse, sawpit, mason, clay pit, kiln, orchard, apiary | §17.5: 25–27 · §17.3: 13 |
 | **B14 · The land itself** ⚠️ | the river, worn paths, roads, lying snow, the pen marks on the hills, the edge past the valley — always in view, but each is a look Joe approved as it stands, so this batch starts with his yes | §17.4 |
 | **B15 · Shadows** ⚠️ | under people, beasts and buildings — soft shapes that follow whatever casts them; the art lane's advice is that they stay drawn, and it is his to say | §17.1: 3 · §17.2: 12 · §17.3: 24 |
 | *Not in a batch* | the villagers and Tobin: his item 2, a piece of its own (`villagers-painted.md`) | §17.1: 1, 2 |
