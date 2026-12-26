@@ -704,6 +704,7 @@ public sealed partial class SimWorld
         DoorPlace? doorAsRaised = siteId == 0 ? null : FindWorkplace(siteId)?.DoorAsRaised;
         RaiseWhatItsRowSays(row, kind, position, name, facing, siteId, doorAsRaised);
         KeepTheDoorsAsRaised();
+        ThePotIsToldAtItsTavern();
     }
 
     /// <summary>The building itself, whatever its row makes of it — a store, a workplace, both, or one of the rest.</summary>

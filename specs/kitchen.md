@@ -121,7 +121,8 @@ granary's door.
 3. The creamery's card: a batch trade's (*"Nothing to make — the village holds no milk anywhere …"*); the dairy hand *"making cheese"*.
 4. The smokehouse's card: *Smokes: fish · meat · pork …* (shown once there is more than fish to pick); *"Nothing to smoke — the village needs its firewood for the winter."*;
    the smoker *"smoking fish"*.
-5. A moment, once (it does not stop the game): *"A pot on at the tavern"* — the first cheese or smoked food.
+5. A moment, once (it does not stop the game): *"A pot on at the tavern"* — when there is both a tavern and a first cheese or smoked food,
+   whichever comes second (D1395). The food first, with no tavern, is a line in the village log.
 6. The tavern's card: *"… A pot on — 9 hot meals, of 3 food groups, for anyone who comes in hungry."* / *"The pot is empty until the
    keeper carries food in."*, and a third number, *hot meals*; the keeper *"fetching food for the tavern's pot"*.
 7. The two techniques where every technique shows (the knowers' cards, Lore's list, the library's shelves — 17 now); a grind puts 24
@@ -201,6 +202,19 @@ Three latches (`CreameryLearned`, `SmokehouseLearned`, `HotMealLearned`), saved,
 `Batched`, at the first cheese or smoked food. The two buildings' are said through `LearnedByDoing` (they introduce Lore); the hot
 meal's is a moment that does not stop the game. Each sets the starting limits of what it teaches (§0 call 12).
 
+⭐ **The hot meal is told where there is a tavern to serve it (D1395, on `slice/tavern-alert`, not merged).** Joe: *"'a pot on the tavern'
+shows up even though i dont have a tavern built"*. The latch is set as it was; only the telling is split:
+
+| when the first cheese or smoked food comes out | said then | said when a tavern is finished |
+|---|---|---|
+| a tavern stands, open or shut | the alert | nothing |
+| none stands (a site is none), and one may be built | the log: *"With smoked fish on the shelves, the village has the makings of a hot meal, and a tavern could serve one now."* | the alert, opening *"The tavern stands, and the village has the makings of a hot meal."* |
+| none may be built yet (D1381: a hint names no building the village cannot have) | the log, ending *"and nowhere yet to serve one."* | the same alert |
+
+`HotMealAlertIsOwed` remembers the alert between the two: set in `TheKitchenMade`, taken off in `RaiseFinished`, the one door a finished
+building comes through. Saved as `hot_meal_alert_is_owed` when set, never hashed (nothing in the village turns on it). A save from before
+it has none, and its village was told already.
+
 ⛔ **A smoking is not food made.** `Batched` records cheese as food produced (new food out of milk, which was not food — bread's
 way), but never a smoked good: its meat or fish was counted when it came in, so the ledger (D397) would see 20 made out of nothing.
 
@@ -246,7 +260,8 @@ come first and a busy tavern's cups are rarely full (the keepers spent 52–84 %
 ## 7. Determinism, the hash, saves, goldens
 
 - **New saved and hashed state:** the three latches (a tag byte each, when set), `Workplace.Smokes` (where set, tag 0xF7), and the
-  pot's food in the tavern's store (a store, hashed as every store). A save from before 7G opens with none.
+  pot's food in the tavern's store (a store, hashed as every store). A save from before 7G opens with none. *Saved and not hashed:* the
+  pot's alert waiting for a tavern (§5.5, D1395).
 - **Goldens move only where a fixture keeps cattle or goats into a spring** (the creamery's latch) **or brings in 20,000 meat and
   fish** (the smokehouse's) — the latches' tag bytes; nothing else changes in a village with neither building. Each explained by
   ablation in DESIGN §7. A better mill or oven moves a golden only where its master baker or miller works it out.
@@ -275,7 +290,8 @@ goods' colours, the plain working poses.
 
 The rows (`ShippedRowsTests`); milk — laid only while a creamery stands, by cattle and goats, spring and summer, never sheep; the
 creamery's batch; the smokehouse — the pick, its refusals, the firing and its firewood guard, the smoked good's group; the
-learnings — each latch's condition, its line, its starting limits; the pot — filled from a store by group, helpings, eaten at the
+learnings — each latch's condition, its line, its starting limits; the pot's alert and its log line, each once, whichever of the food and
+the tavern comes first, and across a save (D1395); the pot — filled from a store by group, helpings, eaten at the
 tavern only when hungry enough, the meal a share of every group, the ledger whole across a smoking; the techniques — a fifth more at a grind and a bake while known,
 nothing more when not; save and load of the new state. Every new guard red-checked (D326).
 
