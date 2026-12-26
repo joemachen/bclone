@@ -32,6 +32,16 @@ public sealed partial class SimWorld
     public bool HotMealLearned { get; internal set; }
 
     /// <summary>
+    /// Whether the pot's alert waits for a tavern (D1395): the first cheese or smoked food came out while none stood, and only the log
+    /// said so. Set in <see cref="TheKitchenMade"/>, taken off where a tavern is finished (<see cref="ThePotIsToldAtItsTavern"/>).
+    /// </summary>
+    /// <remarks>
+    /// Saved as <c>hot_meal_alert_is_owed</c>, never hashed: it says what the player has still to be told, and nothing in the village turns
+    /// on it. A save from before it has none, and its village was told already.
+    /// </remarks>
+    internal bool HotMealAlertIsOwed { get; private set; }
+
+    /// <summary>
     /// ⭐ Every unit of the goods a smokehouse smokes from that the village ever brought in — its meats and its fish (§0 call 6) — the
     /// smokehouse's own count. A statistic, as <see cref="ForagedEver"/> is: the latch is what is hashed.
     /// </summary>
@@ -383,8 +393,10 @@ public sealed partial class SimWorld
 
     /// <summary>
     /// A kitchen batch has come out (<see cref="Batched"/>): the first cheese or smoked food is when a tavern keeper first puts a pot on
-    /// (§0 call 7) — said once.
+    /// (§0 call 7). ⭐ The alert waits for a tavern to stand (D1395, Joe's Millbrook: <i>"'a pot on the tavern' shows up even though i dont
+    /// have a tavern built"</i>): with none, the log has a line, and the alert comes the day one is finished.
     /// </summary>
+    /// <remarks>The line names a tavern only where the village may build one (D1381).</remarks>
     private void TheKitchenMade(Goods made)
     {
         if (HotMealLearned || !(WaitsOnTheCreamery(made) || WaitsOnTheSmokehouse(made)))
@@ -393,12 +405,52 @@ public sealed partial class SimWorld
         }
 
         HotMealLearned = true;
+        string makings = $"With {GoodsCatalog.NameOf(made)} on the shelves, the village has the makings of a hot meal";
+        if (!ATavernStands())
+        {
+            HotMealAlertIsOwed = true;
+            Narrate(
+                makings + (IsUnlocked(BuildingKind.Tavern) ? ", and a tavern could serve one now. " : ", and nowhere yet to serve one. ")
+                + $"{Clock.SeasonAndYear()}.",
+                LogCategory.Discovery);
+            return;
+        }
+
+        RaiseThePotsAlert($"{makings}.");
+    }
+
+    /// <summary>A building is finished (<see cref="RaiseFinished"/>): the pot's alert, if it has waited for a tavern and one stands now.</summary>
+    private void ThePotIsToldAtItsTavern()
+    {
+        if (!HotMealAlertIsOwed || !ATavernStands())
+        {
+            return;
+        }
+
+        HotMealAlertIsOwed = false;
+        RaiseThePotsAlert("The tavern stands, and the village has the makings of a hot meal.");
+    }
+
+    private void RaiseThePotsAlert(string opening) =>
         RaiseMoment(
             "A pot on at the tavern",
-            $"With {GoodsCatalog.NameOf(made)} on the shelves, the village has the makings of a hot meal. A tavern keeper puts a pot on "
-            + $"now, from every kind of food in the stores, and somebody who comes in hungry of an evening eats there: a share of every "
+            $"{opening} A tavern keeper puts a pot on "
+            + "now, from every kind of food in the stores, and somebody who comes in hungry of an evening eats there: a share of every "
             + $"food group in the pot, and worth twice a plain meal. {Clock.SeasonAndYear()}.",
             stops: false);
+
+    /// <summary>Whether a tavern stands, open or shut — not one still going up.</summary>
+    private bool ATavernStands()
+    {
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            if (Workplaces[i] is { Kind: JobKind.TavernKeeper, IsSite: false })
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // ---------------------------------------------------------------

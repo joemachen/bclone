@@ -361,6 +361,8 @@ public sealed class SaveLoadTests : IDisposable
             // W8 piece 2, build B (D1021): the year fire came, what it burnt or scorched until mended, and the families taken in
             // (`FireTests.ItsStateIsSavedAndHashed`).
             "FireDoneFor", "FireMarks", "TakenIn",
+            // The pot's alert waiting for a tavern: what is yet to be told, saved and not hashed (D1395, `KitchenTests`).
+            "HotMealAlertIsOwed",
             // The chronicle (D1138, `chronicle.md §5`): statistics, saved and not hashed (`ChronicleTests`).
             "_hardYears", "ChronicleKeptSinceTick",
         }),
