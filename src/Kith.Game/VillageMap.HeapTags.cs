@@ -174,6 +174,14 @@ public partial class VillageMap
     internal List<HeapTag> HeapTagsToDraw(IReadOnlyList<(GroundStack Heap, Rect2 Box)> piles, Func<Rect2, bool> hidden) =>
         _showHeapTags ? HeapTagsOf(piles, hidden) : new List<HeapTag>();
 
+    /// <summary>
+    /// A tag's paper, its ink, its string's ink and what its goods' pictures are drawn × (A645; Joe, of the tags left dark by night when
+    /// the greeting bubbles were lifted: <i>"Yes, brighten them"</i>): a bubble's own (<see cref="BubbleInks"/>), so by night as bright
+    /// as a badge, and by day what they were. Its shadow lies on the valley and goes dark with it.
+    /// </summary>
+    internal (Color Paper, Color Ink, Color String, Color Picture) HeapTagInks =>
+        (BubbleInks.Paper, BubbleInks.Ink, BubbleInks.Ink with { A = 0.8f }, MarkTint);
+
     /// <summary>The tags over the leaves for the piles drawn under them this frame (A516). Called after the canopy.</summary>
     private void DrawTheHeapTags()
     {
@@ -185,6 +193,7 @@ public partial class VillageMap
         }
 
         Font font = GetThemeDefaultFont();
+        (Color paper, Color ink, Color twine, Color picture) = HeapTagInks;
         foreach (HeapTag tag in tags)
         {
             if (!HeapTagShows(tag.Piles, Size))
@@ -201,12 +210,12 @@ public partial class VillageMap
             bool right = r.Position.X >= tag.Piles.End.X;
             var knot = new Vector2(right ? tag.Piles.End.X - (tag.Piles.Size.X * 0.2f) : tag.Piles.Position.X + (tag.Piles.Size.X * 0.2f), tag.Piles.GetCenter().Y);
             var hook = new Vector2(right ? r.Position.X : r.End.X, r.GetCenter().Y);
-            DrawLine(knot, hook, BubbleInk with { A = 0.8f }, 1.5f, true);
-            DrawCircle(knot, 2.5f, BubbleInk with { A = 0.8f });
+            DrawLine(knot, hook, twine, 1.5f, true);
+            DrawCircle(knot, 2.5f, twine);
 
             DrawRect(new Rect2(r.Position + new Vector2(2f, 3f), r.Size), BubbleShadow);
-            DrawRect(r, BubblePaper);
-            DrawRect(r, BubbleInk, filled: false, width: 1.5f);
+            DrawRect(r, paper);
+            DrawRect(r, ink, filled: false, width: 1.5f);
             float x = r.Position.X + 4f;
             for (int i = 0; i < tag.Goods.Count; i++)
             {
@@ -214,16 +223,16 @@ public partial class VillageMap
                 var iconAt = new Vector2(x + ((cells[i] - HeapTagIconPixels) / 2f), r.Position.Y + 3f);
                 if (UiIcons.Find("goods", world.GoodsCatalog.NameOf(goods)) is Texture2D icon)
                 {
-                    DrawTextureRect(icon, new Rect2(iconAt, new Vector2(HeapTagIconPixels, HeapTagIconPixels)), tile: false);
+                    DrawTextureRect(icon, new Rect2(iconAt, new Vector2(HeapTagIconPixels, HeapTagIconPixels)), tile: false, modulate: picture);
                 }
                 else
                 {
-                    DrawRect(new Rect2(iconAt + new Vector2(5f, 5f), new Vector2(HeapTagIconPixels - 10f, HeapTagIconPixels - 10f)), GoodsPalette.ColourOf(goods));
+                    DrawRect(new Rect2(iconAt + new Vector2(5f, 5f), new Vector2(HeapTagIconPixels - 10f, HeapTagIconPixels - 10f)), GoodsPalette.ColourOf(goods) * picture);
                 }
 
                 float figureWide = font.GetStringSize(figures[i], HorizontalAlignment.Left, -1f, HeapTagFigurePixels).X;
                 DrawString(font, new Vector2(x + ((cells[i] - figureWide) / 2f), r.Position.Y + 3f + HeapTagIconPixels + HeapTagFigurePixels - 1f),
-                    figures[i], HorizontalAlignment.Left, -1f, HeapTagFigurePixels, BubbleInk);
+                    figures[i], HorizontalAlignment.Left, -1f, HeapTagFigurePixels, ink);
                 x += cells[i];
             }
         }

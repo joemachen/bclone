@@ -36,6 +36,7 @@
 
 - A small parchment card **over the canopy**, in the greeting bubble's paper, ink and shadow (A464's `BubblePaper`,
   `BubbleInk`, `BubbleShadow`) — the interface, like the bubbles over the crowns, never the world.
+  By night it is as bright as a building's badge (A645, `HeapTagInks`, Joe's *"Yes, brighten them"*); its shadow goes dark with the valley.
 - One cell a good: its woodcut icon (`UiIcons.Find("goods", catalogue name)`, 22 px on screen at every zoom; a colour chip
   from `GoodsPalette` for a good with no icon) over its figure (`Amount.Grouped()`, 13 px, the theme's font). A cell is as
   wide as the icon or the figure, whichever is wider, plus a margin (`HeapTagCell`).
