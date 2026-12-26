@@ -186,16 +186,18 @@ public sealed partial class SimWorld
     /// with nobody seated said it was working (D683). The reason is the quota's own
     /// (<see cref="LabourQuota.WhyTheVillageWantsNone"/>), never restated here; the marker stays quiet.
     /// </remarks>
-    public string? NobodyPostedNote(Workplace workplace)
+    /// <param name="workplace">The building asked about.</param>
+    /// <param name="kept">As <see cref="IdleNote"/>'s.</param>
+    public string? NobodyPostedNote(Workplace workplace, KeptLabourPlan? kept = null)
     {
         ArgumentNullException.ThrowIfNull(workplace);
         if (workplace.IsSite || workplace.Closed || workplace.StaffingOverride == 0 || workplace.WorkerIds.Count > 0
-            || LabourQuota.For(this).For(workplace.Kind) > 0)
+            || KeptLabourPlan.OrFresh(kept, this).For(workplace.Kind) > 0)
         {
             return null;
         }
 
-        string why = LabourQuota.WhyTheVillageWantsNone(this, workplace.Kind)
+        string why = LabourQuota.WhyTheVillageWantsNone(this, workplace.Kind, kept)
             ?? $"the village needs no {JobsCatalog.PluralOf(workplace.Kind)} at the moment";
         string waiting = BufferWorthClearing(workplace)
             ? $" The marketer carries in what is left — {FoodIn(workplace.Store).Grouped()} waiting."

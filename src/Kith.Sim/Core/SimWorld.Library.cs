@@ -495,6 +495,7 @@ public sealed partial class SimWorld
     /// </remarks>
     public void Demolish(Library library)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(library);
 
         StandingChanged();

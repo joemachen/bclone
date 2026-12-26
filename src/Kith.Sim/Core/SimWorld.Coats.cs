@@ -142,6 +142,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict SetSewsCoat(Workplace shop, Goods coat)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(shop);
         if (Batches.For(shop.Kind) is not BatchRow row || (int)row.Output < 0 || (int)row.Output >= GoodsCatalog.Count
             || !GoodsCatalog[row.Output].IsCoat)

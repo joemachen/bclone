@@ -351,6 +351,7 @@ public sealed partial class SimWorld
     /// <summary>Abandon a site that has not been finished; its delivered logs come back.</summary>
     public void CancelConstruction(Workplace site)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(site);
 
         if (site.Construction is null)

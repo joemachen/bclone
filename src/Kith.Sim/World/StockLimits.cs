@@ -91,6 +91,11 @@ public sealed class StockLimits
         return index < 0 ? null : _limits[index];
     }
 
+    /// <summary>
+    /// Bumped by every real change — how the kept labour plan notices one (D1403). <c>ZoneMap.Edits</c>' shape, and like it never hashed.
+    /// </summary>
+    public int Edits { get; private set; }
+
     /// <summary>Set or clear the limit on one good. Returns true if it changed anything.</summary>
     /// <remarks>
     /// Negative limits are clamped to zero rather than rejected. "Stop making this" is a
@@ -116,6 +121,7 @@ public sealed class StockLimits
         }
 
         _limits[index] = limit;
+        Edits++;
         return true;
     }
 
@@ -174,6 +180,8 @@ public sealed class StockLimits
         {
             other._limits[i] = _limits[i];
         }
+
+        other.Edits++;
     }
 
     /// <summary>The slot for a good, or -1 if this run has no such good.</summary>

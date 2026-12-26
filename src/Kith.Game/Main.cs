@@ -695,6 +695,7 @@ public partial class Main : Control
         GD.Print(_map.TheHomesAreLit());
         GD.Print(TheLaborersAreCountedWhereJoeReadsThem());
         GD.Print(TheNumbersAddUpOnThePanel());
+        GD.Print(TheLabourPlanIsMadeOnce());
         GD.Print(TheWindowIsFullScreenByDefault());
         GD.Print(TheRetiredTicksStayOn());
         GD.Print(F5SavesAndF7SaysWhenThereIsNothing());
@@ -4359,7 +4360,7 @@ public partial class Main : Control
         // and the fix is the same one: say the word. "0 of 2" becomes "nobody working of 2
         // seats", and where the player's number is not being met the row says so out loud
         // rather than leaving them to subtract.
-        LabourQuota quota = LabourQuota.For(world);
+        LabourQuota quota = world.KeptPlan.Now();
         int askedFor = LabourQuota.AskedFor(world);
         for (int i = 0; i < _professionReadouts.Count; i++)
         {
@@ -4433,8 +4434,8 @@ public partial class Main : Control
         //
         // ⭐ And it is not a cheap call: `LabourQuota.For` walks every villager, and
         // `MarketersWanted` loops every household calling `LivingMembersOf`, which loops every
-        // villager again. **Left measured rather than fixed** — it is a real cost and changing
-        // when the quota is computed is a behaviour change, not housekeeping.
+        // villager again. **Fixed at D1403**: the panel, the badges and the cards read one plan, kept until
+        // the village changes (`world.KeptPlan`, `specs/labour-plan-once.md`).
 
         RefreshRoster(world);
         RefreshTheBuildings(world);
@@ -6980,9 +6981,9 @@ public partial class Main : Control
             return;
         }
 
-        workplace.Mode = workplace.Mode == WorkMode.FellAndPlant
+        _loop.World.SetWorkMode(workplace, workplace.Mode == WorkMode.FellAndPlant
             ? WorkMode.PlantOnly
-            : WorkMode.FellAndPlant;
+            : WorkMode.FellAndPlant);
         RefreshInspector(_loop.World);
     }
 

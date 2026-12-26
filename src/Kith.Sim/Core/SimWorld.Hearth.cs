@@ -47,6 +47,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict BuildAHearth(Household household)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(household);
         if (!HearthOffered(household) || HomeFootprintOf(household) is not Footprint house)
         {

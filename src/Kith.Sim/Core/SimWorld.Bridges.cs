@@ -506,6 +506,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict MarkBridge(BuildingKind kind, Point from, Point to)
     {
+        ChangedOutsideTheTick();
         PlacementVerdict verdict = CanBridge(kind, from, to);
         if (!verdict.Allowed)
         {
@@ -614,6 +615,7 @@ public sealed partial class SimWorld
     /// <summary>Pull a bridge down, if nothing stops it — a share of its materials comes back (`bridges.md §5.4`).</summary>
     public PlacementVerdict Demolish(Bridge bridge)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(bridge);
         if (WhyNotPullDown(bridge) is string why)
         {

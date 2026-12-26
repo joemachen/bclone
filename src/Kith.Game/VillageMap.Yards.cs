@@ -263,7 +263,7 @@ public partial class VillageMap
         return new YardState(
             Stock: YardLevel(Read(workplace.Store, stock, edible)),
             Stock2: YardLevel(Read(workplace.Store, stock2, edible)),
-            Working: whileWorking && world.IdleNote(workplace) is null,
+            Working: whileWorking && world.IdleNote(workplace, world.KeptPlan) is null,
             Water: fisher ? WaterSideOf(world, workplace) : (sbyte)-1,
             Ground: fisher ? world.TerrainGeneration : 0);
     }

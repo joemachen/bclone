@@ -358,6 +358,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict SetSmokes(Workplace smokehouse, Goods raw)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(smokehouse);
         if (Batches.For(smokehouse.Kind) is not BatchRow row || !IsSmoking(row))
         {

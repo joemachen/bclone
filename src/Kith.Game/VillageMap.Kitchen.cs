@@ -41,7 +41,7 @@ public partial class VillageMap
 
     /// <summary>A smokehouse's yard state: working as every batch trade, and its racks' hanging by its pick (§2.2).</summary>
     private static YardState SmokehouseYardOf(SimWorld world, Workplace workplace) =>
-        new(Working: world.IdleNote(workplace) is null, Stock2: RackOf(world.SmokedAt(workplace)));
+        new(Working: world.IdleNote(workplace, world.KeptPlan) is null, Stock2: RackOf(world.SmokedAt(workplace)));
 
     /// <summary>⭐ Pure (§2.3): the tavern's pot steams while it holds food — the yard's second stock, the pot's food.</summary>
     internal static bool PotSteams(YardState yard) => yard.Stock2 > 0;

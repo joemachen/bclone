@@ -273,6 +273,7 @@ public readonly partial record struct LabourQuota
     public static LabourQuota For(SimWorld world)
     {
         ArgumentNullException.ThrowIfNull(world);
+        world.LabourPlansMade++;
 
         int hands = 0;
         int mouths = 0;
@@ -1333,7 +1334,7 @@ public readonly partial record struct LabourQuota
     /// fallback. *This method's job is to be right, not to always answer.*
     /// </para>
     /// </remarks>
-    public static string? WhyTheVillageWantsNone(SimWorld world, JobKind kind)
+    public static string? WhyTheVillageWantsNone(SimWorld world, JobKind kind, KeptLabourPlan? kept = null)
     {
         ArgumentNullException.ThrowIfNull(world);
 
@@ -1344,7 +1345,7 @@ public readonly partial record struct LabourQuota
         }
 
         // 1a. Asked for, and nobody left for it (D1329): the shortage is the reason, whatever else is so.
-        if (MakesDo(world, kind) && For(world).For(kind) == 0)
+        if (MakesDo(world, kind, kept) && KeptLabourPlan.OrFresh(kept, world).For(kind) == 0)
         {
             return "your numbers ask for more people than there are";
         }

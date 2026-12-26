@@ -80,6 +80,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict SetBrews(Workplace brewery, Goods drink)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(brewery);
         if (Batches.For(brewery.Kind) is not BatchRow row || !IsBrewing(row))
         {

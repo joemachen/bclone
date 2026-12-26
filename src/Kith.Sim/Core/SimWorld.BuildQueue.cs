@@ -46,6 +46,7 @@ public sealed partial class SimWorld
     /// </remarks>
     public PlacementVerdict Mark(BuildingKind kind, Point where, Angle facing)
     {
+        ChangedOutsideTheTick();
         GridPos position = where.ToTile();
         if (WhyNotYet(kind) is string locked)
         {
@@ -828,6 +829,7 @@ public sealed partial class SimWorld
     /// </remarks>
     public bool MoveInBuildQueue(Workplace site, int places)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(site);
 
         List<Workplace> queue = BuildQueue();

@@ -261,6 +261,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict SetTradeKeep(Goods goods, int? keep)
     {
+        ChangedOutsideTheTick();
         if (keep is not null && TradeBuy.For(goods) is not null)
         {
             return PlacementVerdict.No(
@@ -277,6 +278,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict SetTradeBuy(Goods goods, int? upTo)
     {
+        ChangedOutsideTheTick();
         if (upTo is not null && TradeKeep.For(goods) is not null)
         {
             return PlacementVerdict.No(

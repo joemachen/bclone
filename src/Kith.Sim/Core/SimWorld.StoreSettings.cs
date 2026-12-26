@@ -51,6 +51,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict SetStocking(StoreBuilding store, Stocking state)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(store);
 
         // ⭐ Nothing to carry out is nothing to empty (D1256): the founders' chest is in the cart, never its cargo. ⭐ And the click
@@ -129,6 +130,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict SetStoreAccepts(StoreBuilding store, IReadOnlyList<Goods> goods, bool accepted)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(goods);
         PlacementVerdict said = PlacementVerdict.Yes(string.Empty);
@@ -150,6 +152,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict SetStoreAccepts(StoreBuilding store, Goods goods, bool accepted)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(store);
 
         // Start from "everything this kind can hold", so the first click narrows rather than
@@ -316,6 +319,7 @@ public sealed partial class SimWorld
 
     public PlacementVerdict SetMarketLimit(StoreBuilding market, Goods goods, int? limit)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(market);
 
         if (market.Kind != StoreKind.Market)

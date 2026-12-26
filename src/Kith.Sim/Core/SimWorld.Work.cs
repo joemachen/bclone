@@ -43,7 +43,9 @@ public sealed partial class SimWorld
     /// every reason has to be sayable before it is allowed to light anything up.
     /// </para>
     /// </remarks>
-    public string? IdleNote(Workplace workplace) => IdleReasonOf(workplace)?.Note;
+    /// <param name="workplace">The building asked about.</param>
+    /// <param name="kept">⭐ <see cref="KeptPlan"/> from the map and the panels, which ask every frame (D1403); left out, a fresh plan is made.</param>
+    public string? IdleNote(Workplace workplace, KeptLabourPlan? kept = null) => IdleReasonOf(workplace, kept)?.Note;
 
     /// <summary>
     /// ⭐ <see cref="IdleNote"/>'s whole answer (D1396, `the-cards.md §2b`): the kind of reason and the good it turns on, beside the
@@ -53,7 +55,9 @@ public sealed partial class SimWorld
     /// What the badge over a stopped building is chosen by, so the view never reads a reason out of a sentence's words. Every
     /// branch below names its <see cref="IdleKind"/> as it is written; `IdleReasonTests` finds each in the source and wants it posed.
     /// </remarks>
-    public IdleReason? IdleReasonOf(Workplace workplace)
+    /// <param name="workplace">The building asked about.</param>
+    /// <param name="kept">As <see cref="IdleNote"/>'s.</param>
+    public IdleReason? IdleReasonOf(Workplace workplace, KeptLabourPlan? kept = null)
     {
         ArgumentNullException.ThrowIfNull(workplace);
 
@@ -91,7 +95,7 @@ public sealed partial class SimWorld
             //
             // ⚠️ Still flagged when the village DOES want hands here, because that is a real
             // shortage with a real remedy — and `LabourSystem` narrates the same state on its edge.
-            return LabourQuota.For(this).For(workplace.Kind) > 0
+            return KeptLabourPlan.OrFresh(kept, this).For(workplace.Kind) > 0
                 ? new IdleReason(IdleKind.NobodyWorksHere, $"Nobody is working {workplace.Name}.")
                 : null;
         }

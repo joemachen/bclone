@@ -542,7 +542,7 @@ public sealed class Workplace
     /// in the village had been billed at <c>PlantTicks</c> ever since.
     /// </para>
     /// </remarks>
-    public WorkMode Mode { get; set; } = DefaultMode;
+    public WorkMode Mode { get; internal set; } = DefaultMode;
 
     /// <summary>
     /// What a smithy forges — the player's choice on its card, <b>stone tools unless they say

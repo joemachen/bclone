@@ -583,6 +583,7 @@ public sealed partial class SimWorld
     /// </summary>
     public PlacementVerdict SetGrows(Workplace farm, int cropId)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(farm);
 
         if (farm.Kind != JobKind.Farmer)

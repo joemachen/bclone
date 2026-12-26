@@ -429,6 +429,9 @@ public sealed class SaveLoadTests : IDisposable
             // derived from the saved lists, each checked or recounted at its ask, so a loaded village builds them afresh.
             "_workplacesById", "_villagersById", "_householdsById", "_livingByHousehold", "_livingCountedAt", "_livingCountedOf",
             "_wellsRings", "_wellsRingsLaidFrom", "_knowledgeHolds", "_knownHeld", "CheckHeldKnowledge", "HeldAnswersChecked",
+            // D1403 (`labour-plan-once.md`): the screen's kept labour plan, what puts it out of date and a count for the guards. The sim
+            // never reads it; a loaded village makes one when first asked.
+            "_keptPlan", "ChangesOutsideTheTick", "LabourPlansMade",
         }),
         (typeof(Villager), Kept.Saved, new[]
         {
@@ -651,9 +654,11 @@ public sealed class SaveLoadTests : IDisposable
         (typeof(TownHall), Kept.Saved, new[] { "DoorAsRaised", "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "RaisedAtTick", "RepairedAtTick" }),
         (typeof(Library), Kept.Saved, new[] { "DoorAsRaised", "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "Shelves", "Records", "RaisedAtTick", "RepairedAtTick", "Closed", "Kind" }), // kind written only for the great library (W5)
         (typeof(StockLimits), Kept.Saved, new[] { "_limits" }),
+        (typeof(StockLimits), Kept.Cache, new[] { "Edits" }), // counters the kept labour plan watches, D1403
         (typeof(TradeBoat), Kept.Saved, new[] { "NeighbourId", "AppearsAtTick", "DocksAtTick", "LeavesAtTick", "HeadLeftAboard", "GoodsLeftAboard", "WaitedDays" }), // D1051, D1054, D1364 (`AskTheBoatToWaitTests`): `SheepOrderTests.WhatIsLeftAboardIsHashedAndSaved`, `TradeBoatTests.TheGoodsLeftAboardAreHashedAndSaved`
         (typeof(NeighbourStock), Kept.Saved, new[] { "Held", "Animals", "Herds", "OverSince" }), // herds after cattle, W10; the stamps, D1363
-        (typeof(JobLimits), Kept.Saved, new[] { "_targets" }));
+        (typeof(JobLimits), Kept.Saved, new[] { "_targets" }),
+        (typeof(JobLimits), Kept.Cache, new[] { "Edits" }));
 
     /// <summary>
     /// ⭐⭐ §9.4. Every instance field of every class reachable from <see cref="SimWorld"/> through what is

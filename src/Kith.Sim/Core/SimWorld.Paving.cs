@@ -173,6 +173,7 @@ public sealed partial class SimWorld
             return;
         }
 
+        ChangedOutsideTheTick();
         if (Paths.StakeIsClaimed(tile) && PavingSiteOver(tile) is Workplace site)
         {
             CancelConstruction(site);
@@ -201,6 +202,7 @@ public sealed partial class SimWorld
             return PlacementVerdict.No("No road is laid there.");
         }
 
+        ChangedOutsideTheTick();
         Paths.Unpave(tile);
         Paths.HandPavingToTheRoutes();
         string back = ReturnToStore(tile, RefundFor(BuildingRecipe.For(RoadOf(laid), Config)));

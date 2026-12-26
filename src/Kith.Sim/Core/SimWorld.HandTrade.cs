@@ -92,6 +92,7 @@ public sealed partial class SimWorld
     public PlacementVerdict TradeByHand(IReadOnlyDictionary<Goods, int> give, IReadOnlyDictionary<Goods, int> take,
         IReadOnlyDictionary<int, int>? takeHead = null)
     {
+        ChangedOutsideTheTick();
         ArgumentNullException.ThrowIfNull(give);
         ArgumentNullException.ThrowIfNull(take);
         takeHead ??= new Dictionary<int, int>();

@@ -877,6 +877,7 @@ public sealed partial class SimWorld
     /// </summary>
     public bool GreetTheCarter()
     {
+        ChangedOutsideTheTick();
         if (Carter is not CarterVisit visit || !visit.Arrived || visit.Greeted || visit.Leaving)
         {
             return false;
@@ -895,6 +896,7 @@ public sealed partial class SimWorld
     /// </summary>
     public string? TakeFromTheCarter(int index)
     {
+        ChangedOutsideTheTick();
         if (Carter is not CarterVisit visit || !visit.Arrived || !visit.Greeted || visit.Leaving)
         {
             return "He is not laying out his wares.";

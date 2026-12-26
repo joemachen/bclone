@@ -802,7 +802,7 @@ public partial class Main
         var trades = world.WhatTheBoatTrades();
         WriteThePostsWindow(w, new PostFacts(
             post.Name,
-            new StaffFacts(post.WorkerIds.Count, post.StaffingOverride ?? post.Places, world.IdleNote(post)),
+            new StaffFacts(post.WorkerIds.Count, post.StaffingOverride ?? post.Places, world.IdleNote(post, world.KeptPlan)),
             string.Join('\n', world.SayTheRegionInBrief()),
             world.SayWhatThePostWillDo(),
             store is null ? string.Empty : $"The post holds {store.Store.Held:N0} of {store.Store.Capacity:N0}.",

@@ -1756,7 +1756,7 @@ public partial class Main
                     // ⭐ THE FOLD SPEAKS OF THE MARKER, NEVER OF THE WORK (the screens review, finding 2, D1286): it read
                     // "chapel 1 is working." under "No priest — the chapel holds no services", and the woodcutter's stop twice.
                     // The card's status line says how the work goes; this row says only what the map's badge will do.
-                    c.IdleLabel!.Text = world.IdleReasonOf(place) is not IdleReason why ? "If it stops, the map shows a badge over it while its marker is on."
+                    c.IdleLabel!.Text = world.IdleReasonOf(place, world.KeptPlan) is not IdleReason why ? "If it stops, the map shows a badge over it while its marker is on."
                         : _map.BadgeTicked(why.Kind) ? "Stopped. The map shows its badge while its marker is on."
                         : "Stopped. Its badge is turned off in Settings.";
                     c.IdleMarker!.Text = _map.IdleMarkerShownFor(place.Id) ? "Marker: ON" : "Marker: off";
@@ -2390,10 +2390,10 @@ public partial class Main
             // ⭐ AND THE HIDES (D1004, call 8 — Joe's lodge card said *carrying it in rather than hunting* and never why the
             // leather had stopped): under a met meat row the card says whether its hunters hunt on for the hides and leave the
             // meat, or wait with both rows met — ahead of the swollen buffer's sentence, which names only the meat.
-            string? nobody = world.NobodyPostedNote(place);
+            string? nobody = world.NobodyPostedNote(place, world.KeptPlan);
             string? hides = nobody is null ? world.SecondGoodCardNote(place) : null;
             bool forTheHides = hides is not null && world.KeptWorkingForItsSecondGood(place.Kind);
-            string? why = forTheHides ? null : hides ?? world.IdleNote(place) ?? nobody;
+            string? why = forTheHides ? null : hides ?? world.IdleNote(place, world.KeptPlan) ?? nobody;
             bool swollen = why is null && !forTheHides && world.BufferIsSwollen(place);
             // ⭐ 7E (`wild-split.md §4`): a lodge names its game by ground, a forager's hut its autumn — the sim's sentences.
             string? wild = place.Kind switch

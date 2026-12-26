@@ -40,7 +40,7 @@ public partial class VillageMap
 
     /// <summary>⭐ The badge the map draws for why this workplace stopped, and its sentence — the one rule, for the map and the card.</summary>
     internal (BuildingBadge Badge, string Says)? IdleBadgeOf(SimWorld world, Workplace workplace) =>
-        !workplace.IsSite && ShowsIdleMarker(workplace) && world.IdleReasonOf(workplace) is IdleReason why && BadgeTicked(why.Kind)
+        !workplace.IsSite && ShowsIdleMarker(workplace) && world.IdleReasonOf(workplace, world.KeptPlan) is IdleReason why && BadgeTicked(why.Kind)
             ? (BuildingBadge.Of(world, why), why.Note)
             : null;
 
