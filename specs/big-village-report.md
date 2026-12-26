@@ -1,6 +1,7 @@
 # The big village: what the timed runs found
 
 > 2026-12-26, overnight, on `slice/big-village` (D1400). How it was measured: `big-village.md`. **Measure only: nothing here has been fixed.**
+> **Joe's answer, 2026-12-26, *"yes to all"* (D1401):** fix the freeze first, then the empty workplaces; 150 smooth, 200 comfortable, 300 never freezes; merge this. The fixes get their own branches.
 
 ## 1. The short version
 

@@ -1,6 +1,6 @@
 # Spec: The big village, a stress test
 
-> Status: **✅ built and run, on `slice/big-village`, not merged; what it found is in `big-village-report.md`, and nothing it found is fixed** (D1399, D1400)
+> Status: **✅ built, run and merged at Joe's *"yes to all"*; what it found is in `big-village-report.md`, and nothing it found is fixed yet** (D1399–D1401)
 > Owner: Joe + Claude Code. Measure only: nothing found by it is fixed in the slice that finds it.
 
 ## 1. The question
