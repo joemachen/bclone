@@ -38,8 +38,11 @@ internal sealed class FrameWatch
     /// <summary>What one frame did, closed when the next began.</summary>
     internal readonly record struct Frame(
         double GapMs, int Ticks, ulong FirstTick, bool DayStart, bool SeasonTurn,
-        double StepMs, double RefreshMs, double DrawMs, int Gen0, int Gen2)
+        double StepMs, double RefreshMs, double DrawMs, int Gen0, int Gen2, string? Hitch = null)
     {
+        /// <summary>One of the things a player waits for and expects: a season's or a year's turn, a save, a house sited, a window opening.</summary>
+        public bool IsAHitch => SeasonTurn || Hitch is not null;
+
         /// <summary>The gap nobody timed: rendering, the GPU, the wait for the screen, the rest of the engine.</summary>
         public double OtherMs => System.Math.Max(0d, GapMs - StepMs - RefreshMs - DrawMs);
 
@@ -67,6 +70,7 @@ internal sealed class FrameWatch
     private bool _seasonTurn;
     private double _stepMs;
     private double _refreshMs;
+    private string? _hitch;
     private int _gen0At;
     private int _gen2At;
 
@@ -89,6 +93,15 @@ internal sealed class FrameWatch
 
     internal long LongAtADayStart => _longAtADayStart;
 
+    /// <summary>Every frame counted, in order — kept only for a sample (`big-village.md §4`), or null: a played village keeps no list.</summary>
+    internal List<Frame>? Kept { get; private set; }
+
+    /// <summary>Keep every frame from here on. The room is taken at once, so the list never grows inside a measured frame.</summary>
+    internal void KeepEveryFrame(int room) => Kept = new List<Frame>(room);
+
+    /// <summary>The open frame does one of the things counted apart from ordinary frames, by name; a second one is told after the first.</summary>
+    internal void Hitched(string what) => _hitch = _hitch is null ? what : $"{_hitch} + {what}";
+
     /// <summary>
     /// A frame begins: close the one before it — <paramref name="drawMs"/> is the map's draw that ran after
     /// its <c>_Process</c> — and open this one. Returns the closed frame when it was long, for the log.
@@ -100,7 +113,7 @@ internal sealed class FrameWatch
         {
             var closed = new Frame(
                 nowMs - _openedMs, _ticks, _firstTick, _dayStart, _seasonTurn,
-                _stepMs, _refreshMs, drawMs, gen0 - _gen0At, gen2 - _gen2At);
+                _stepMs, _refreshMs, drawMs, gen0 - _gen0At, gen2 - _gen2At, _hitch);
 
             if (double.IsNaN(_firstMs))
             {
@@ -120,6 +133,7 @@ internal sealed class FrameWatch
         _seasonTurn = false;
         _stepMs = 0d;
         _refreshMs = 0d;
+        _hitch = null;
         _gen0At = gen0;
         _gen2At = gen2;
         return longOne;
@@ -145,6 +159,7 @@ internal sealed class FrameWatch
     private bool Count(Frame frame)
     {
         _frames++;
+        Kept?.Add(frame);
         if (frame.Ticks > 0)
         {
             _framesWithATick++;
@@ -197,6 +212,40 @@ internal sealed class FrameWatch
         }
     }
 
+    /// <summary>The value <paramref name="part"/> of the way up: 0.5 the median, 0.99 the one frame in a hundred. NaN with none.</summary>
+    internal static double At(IEnumerable<double> values, double part)
+    {
+        List<double> sorted = values.Order().ToList();
+        return sorted.Count == 0 ? double.NaN : sorted[System.Math.Min(sorted.Count - 1, (int)(part * sorted.Count))];
+    }
+
+    /// <summary>The kept frames in a few lines: ordinary ones, those of them that stepped a tick, and each kind of hitch.</summary>
+    internal IEnumerable<string> Percentiles()
+    {
+        if (Kept is null || Kept.Count == 0)
+        {
+            yield break;
+        }
+
+        List<Frame> ordinary = Kept.Where(f => !f.IsAHitch).ToList();
+        yield return Of("ordinary", ordinary);
+        yield return Of("ordinary, stepped a tick", ordinary.Where(f => f.Ticks > 0).ToList());
+        foreach (IGrouping<string, Frame> kind in Kept.Where(f => f.IsAHitch)
+            .GroupBy(f => f.SeasonTurn ? f.Hitch is null ? "a season's turn" : $"a season's turn + {f.Hitch}" : f.Hitch!)
+            .OrderBy(g => g.Key, System.StringComparer.Ordinal))
+        {
+            yield return Of(kind.Key, kind.ToList());
+        }
+
+        static string Of(string name, List<Frame> frames)
+        {
+            string Four(System.Func<Frame, double> read) => string.Join(" / ", new[] { 0.5, 0.95, 0.99, 1.0 }.Select(p => $"{At(frames.Select(read), p):F2}"));
+            return frames.Count == 0 ? $"{name}: none"
+                : $"{name}: {frames.Count} frames, over 33ms {frames.Count(f => f.GapMs >= LongMs)} · median / 95th / 99th / worst: gap {Four(f => f.GapMs)}"
+                    + $" · step {Four(f => f.StepMs)} · refresh {Four(f => f.RefreshMs)} · draw {Four(f => f.DrawMs)} · other {Four(f => f.OtherMs)}";
+        }
+    }
+
     /// <summary>
     /// ⭐ The probe's <c>frames:</c> line — a posed run of frames, asked where its long ones were charged.
     /// </summary>
@@ -246,8 +295,35 @@ internal sealed class FrameWatch
             faults.Add($"the longest is {watch.Longest?.ToString() ?? "none"}, not the 60 ms one");
         }
 
+        // ⭐ And a sample's own reading (D1399): a hundred frames of 1 to 100 ms, then a season's turn and a window opening that must not
+        // be counted among them.
+        var sample = new FrameWatch(warmUpMs: 0d);
+        sample.KeepEveryFrame(8);
+        double now = 0d;
+        sample.Begin(now, 0d, 0, 0);
+        for (int i = 1; i <= 100; i++)
+        {
+            sample.Begin(now += i, 0d, 0, 0);
+        }
+
+        sample.Stepped(1, 60UL, 1d, ticksPerDay: 4, ticksPerSeason: 60);
+        sample.Begin(now += 500d, 0d, 0, 0);
+        sample.Hitched("the records open");
+        sample.Begin(now + 400d, 0d, 0, 0);
+        List<Frame> ordinary = sample.Kept!.Where(f => !f.IsAHitch).ToList();
+        (double median, double nearWorst, double worst) = (At(ordinary.Select(f => f.GapMs), 0.5), At(ordinary.Select(f => f.GapMs), 0.99), At(ordinary.Select(f => f.GapMs), 1d));
+        if (ordinary.Count != 100 || median != 51d || nearWorst != 100d || worst != 100d || sample.Percentiles().Count() != 4)
+        {
+            faults.Add($"a sample read {ordinary.Count} ordinary frames, median {median}, 99th {nearWorst}, worst {worst}, in {sample.Percentiles().Count()} lines (want 100, 51, 100, 100, 4)");
+        }
+
+        if (watch.Kept is not null)
+        {
+            faults.Add("a played village kept a list of its frames");
+        }
+
         return faults.Count == 0
-            ? "[widths] frames: ✅ a long gap is charged to the frame before it — the 60 ms after a day's first tick reads as that tick's, with 12 ms nobody timed"
+            ? "[widths] frames: ✅ a long gap is charged to the frame before it — the 60 ms after a day's first tick reads as that tick's, with 12 ms nobody timed; a sample counts a season's turn and a window opening apart"
             : $"[widths] frames: ❌ {string.Join("; ", faults)}";
     }
 }

@@ -297,6 +297,7 @@ public partial class Main : Control
             //
             // ⚠️ `Stopwatch` is a wall-clock read and is deliberately the ONLY other one: it is
             // the view's, never the sim's, and nothing it produces reaches `SimWorld`.
+            int sitesWere = _frameWatch.Kept is null ? 0 : NewestHouseSite();
             long before = System.Diagnostics.Stopwatch.GetTimestamp();
             try
             {
@@ -320,8 +321,13 @@ public partial class Main : Control
 
             _slowestStepMs = System.Math.Max(_slowestStepMs, spent);
             _frameWatch.Stepped(ticks, firstTick, spent, _loop.World.Config.TicksPerDay, _loop.World.Config.TicksPerSeason);
+            if (_frameWatch.Kept is not null)
+            {
+                NameTheHitchesOf(firstTick, ticks, sitesWere);
+            }
         }
 
+        DriveTheSample();
         long refreshStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         if (TheWordsAreDue(ticks, _handsOn, _framesUnread) || ProbingTheWidths)
         {
@@ -732,6 +738,7 @@ public partial class Main : Control
         GD.Print(_map.TheNomadsWalkInFromTheEdge());
         GD.Print(_map.TheLeaversWalkOutToTheEdge());
         GD.Print(FrameWatch.SelfCheck());
+        GD.Print(ASampleKeepsToItself());
         GD.Print(ZoneOutline.SelfCheck());
         GD.Print(ZoneOutline.AVillageSizedFillIsQuick());
         GD.Print(_map.ATracedOutlineLandsOnItsOwnRectangle());

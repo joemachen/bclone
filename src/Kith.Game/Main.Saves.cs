@@ -316,7 +316,7 @@ public partial class Main
 
     /// <summary>This village's folder: its name and its seed, so two Ashfords are two folders (§7).</summary>
     private void BeginSaving() =>
-        _saveFolder = NothingIsWritten ? null : System.IO.Path.Combine(SavesRoot, FolderFor(_loop.World.Name, _shareCode));
+        _saveFolder = SampleSaveFolder is string scratch ? scratch : NothingIsWritten ? null : System.IO.Path.Combine(SavesRoot, FolderFor(_loop.World.Name, _shareCode));
 
     /// <summary>A folder name from the village's name and its seed's words — lower case, letters and digits and dashes.</summary>
     internal static string FolderFor(string villageName, string shareCode)
@@ -384,6 +384,7 @@ public partial class Main
 
         try
         {
+            _frameWatch.Hitched("an autosave");
             string written = SaveFile.WriteAutosave(_saveFolder, CaptureTheVillage(), AutosavesKept);
             _loop.World.Log(LogLevel.Info, "shell", $"Autosaved ({when}) to {written}.");
             PictureTheVillage(leaving);
