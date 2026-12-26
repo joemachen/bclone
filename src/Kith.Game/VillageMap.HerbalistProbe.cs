@@ -29,7 +29,7 @@ public partial class VillageMap
                 return new Vector2((d.X * Mathf.Cos(a)) + (d.Y * Mathf.Sin(a)), (-d.X * Mathf.Sin(a)) + (d.Y * Mathf.Cos(a)));
             }
 
-            static int Count(List<RoofPiece> pieces, string part) => pieces.Count(p => p.Part == part && p.Kind == RoofPieceKind.Fill);
+            static int Count(List<RoofPiece> pieces, string part) => pieces.Count(p => p.Part == part && p.Kind == RoofPieceKind.Textured);
 
             // §2: the hut at the back of its plot, less than half its depth; the garden in front, on the door's side, clear of it.
             var frame = new RoofFrame(Vector2.Zero, 0, 1f);
@@ -46,7 +46,7 @@ public partial class VillageMap
                 }
             }
 
-            // §2: six beds and the path, the path in the slot nearest the door, no bed on it; the wattle; the rack of five bundles.
+            // §2: six beds and the path, the path in the slot nearest the door, no bed on it; the wattle; the rack hung with herbs.
             foreach (float doorX in new[] { -0.75f, -0.3f, 0f, 0.4f, 0.8f })
             {
                 YardLayout l = LayoutOf(YardKind.Herbalist, 0.8f, 0.8f, new Vector2(0, 1), new Vector2(doorX, 0.8f), 5);
@@ -56,14 +56,14 @@ public partial class VillageMap
                 RoofPiece? path = pieces.FirstOrDefault(p => p.Part == "garden path");
                 float pathAt = path is null ? float.NaN : path.Points.Average(p => Along(p));
                 float doorAt = Mathf.Clamp(new Vector2(doorX, 0.8f).Dot(l.YardAlong) / l.YardLong, -0.84f, 0.84f);
-                int onPath = pieces.Where(p => p.Part == "herb bed" && p.Kind == RoofPieceKind.Fill)
+                int onPath = pieces.Where(p => p.Part == "herb bed" && p.Kind == RoofPieceKind.Textured)
                     .Count(p => p.Points.Any(q => Mathf.Abs(Along(q) - pathAt) < 0.07f / l.YardLong));
                 if (Count(pieces, "herb bed") != 6 || path is null || Mathf.Abs(pathAt - doorAt) > 0.15f || onPath > 0
-                    || !pieces.Any(p => p.Part == "wattle") || Count(pieces, "herb bundle") != 5 || !pieces.Any(p => p.Part == "drying rack"))
+                    || Count(pieces, "wattle") < 6 || Count(pieces, "drying rack hung") != 1)
                 {
                     faults.Add($"the door at {doorX}: {Count(pieces, "herb bed")} beds, the path at {pathAt:0.00} for a door at {doorAt:0.00}, "
-                        + $"{onPath} beds on it, wattle {pieces.Any(p => p.Part == "wattle")}, {Count(pieces, "herb bundle")} bundles "
-                        + "(want 6, within 0.15, 0, true, 5)");
+                        + $"{onPath} beds on it, {Count(pieces, "wattle")} panels of wattle, {Count(pieces, "drying rack hung")} racks of herbs "
+                        + "(want 6, within 0.15, 0, 6 or more, 1)");
                 }
             }
 
@@ -100,7 +100,7 @@ public partial class VillageMap
             }
 
             return (faults.Count == 0
-                ? "[widths] herbalist's hut: ✅ the hut at the back under half the plot, the garden in front on the door's side at four doors; six beds, the path in the slot nearest the door at five doors and no bed on it, the wattle, five bundles on the rack; the remedies two jars a level to six, the shelf only with a jar; every thing on its ground at four turns, at 2 × 2 and 2 × 1 (A326)"
+                ? "[widths] herbalist's hut: ✅ the hut at the back under half the plot, the garden in front on the door's side at four doors; six beds, the path in the slot nearest the door at five doors and no bed on it, the wattle, the herbs hung on their rack; the remedies two jars a level to six, the shelf only with a jar; every thing on its ground at four turns, at 2 × 2 and 2 × 1 (A326)"
                 : $"[widths] herbalist's hut: ⛔ {string.Join("; ", faults)}") + "\n" + TheHerbalistsPosesHold() + "\n" + TheInfirmaryHolds();
         }
         catch (Exception e)

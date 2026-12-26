@@ -232,10 +232,10 @@ The mock (A330) ran the same code, so it had the same flaw; at map size it read 
 
 Red-checked: 3 of 3 new mutants red.
 
-## 7. The garden laid out as the hut goes up (A622) — ✅ BUILT, merged and pushed (`ee2913b7`, A625); awaiting paint
+## 7. The garden laid out as the hut goes up (A622) — ✅ BUILT, merged and pushed (`ee2913b7`, A625); 🎨 painted on `art` (A651)
 
 Joe's *"the herbalist hut needs build-state art?"*, and *"okay"* to the mock. `HerbGardenGoingUp` (`VillageMap.Herbalist.cs`) by the frame's own shares, every
 piece where the finished garden has it: pegged and corded with the footings; the path trodden in, then the six beds dug one after another, with the
 posts and the plates; the wattle woven from the gate with the rafters; planted bed by bed with seedlings as the roof goes on; the drying rack last, still
-empty. Drawn in code, like the finished garden: both wait for batch 13's painting (`art-inventory.md §17.5` row 22). The other yards stay bare earth
+empty. Painted with the finished garden (A651, `awaiting-paint.md §10`): the path stone by stone, the fence a panel at a time on the finished garden's three sides; the cord is still a line. The other yards stay bare earth
 while their building goes up; only this one was asked for. **Probe:** `site frame:`.

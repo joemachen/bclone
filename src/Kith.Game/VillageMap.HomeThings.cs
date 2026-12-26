@@ -39,10 +39,10 @@ public partial class VillageMap
         HomeThing.Handcart => new Rect2(0, 0, 512, 288),
         HomeThing.Privy => new Rect2(0, 288, 256, 256),
         HomeThing.Woodshed => new Rect2(768, 288, 256, 256),
-        HomeThing.Bench => new Rect2(0, 544, 512, 128),
+        HomeThing.Bench => new Rect2(24, 552, 464, 112),
         HomeThing.Step => new Rect2(512, 544, 512, 208),
         HomeThing.WaterButt => new Rect2(0, 688, 256, 256),
-        HomeThing.Sundial => new Rect2(256, 688, 256, 256),
+        HomeThing.Sundial => new Rect2(448, 352, 128, 128), // by itself: between the butt and the step their edges showed beside it (A651)
         HomeThing.LinePost => new Rect2(512, 768, 128, 128),
         _ => new Rect2(640, 818, 384, 28),
     };
@@ -82,7 +82,7 @@ public partial class VillageMap
     private static void Bench(YardKit k, Vector2 at, float turn)
     {
         k.Shade("bench shadow", Box(at, 0.33f, 0.08f, turn), 0.2f);
-        HomeQuad(k, "bench", HomeThing.Bench, at, 0.1727f, 0.0432f, turn);
+        HomeQuad(k, "bench", HomeThing.Bench, at, 0.1565f, 0.0378f, turn);
     }
 
     private static void Sundial(YardKit k, Vector2 at)
@@ -228,7 +228,7 @@ public partial class VillageMap
         (string What, List<RoofPiece> Laid, float Wide, float Deep, System.Func<Color, bool> Shows, float Along, float Down)[] small =
         {
             ("a woodshed", Laid(k => Woodshed(k, Vector2.Zero)), 0.22f, 0.22f, Wood, 0.45f, 0.4f),
-            ("a bench", Laid(k => Bench(k, Vector2.Zero, 0f)), 0.17f, 0.043f, Wood, 0.5f, 0.4f),
+            ("a bench", Laid(k => Bench(k, Vector2.Zero, 0f)), 0.157f, 0.038f, Wood, 0.5f, 0.4f),
             ("a sundial", Laid(k => Sundial(k, Vector2.Zero)), 0.077f, 0.077f, Stone, 0.3f, 0.35f),
             ("a water butt", Laid(k => Barrel(k, "water butt", Vector2.Zero, 0.08f, YardWater)), 0.087f, 0.087f, Water, 0.5f, 0.55f),
             ("a doorstep", pieced, 0.152f, 0.062f, Stone, 0.4f, 0.6f),

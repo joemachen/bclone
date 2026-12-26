@@ -80,12 +80,6 @@ public partial class VillageMap
     /// <summary>The ward's walls, left standing round the floor when the roof is off, in tiles.</summary>
     private const float WardWall = 0.1f;
 
-    private static readonly Color WardFloor = new("#dcc8a0");
-    private static readonly Color WardBoard = new("#b89c70");
-    private static readonly Color BedSheet = new("#f1ead8");
-    private static readonly Color BedPillow = new("#fbf7ec");
-    private static readonly Color SleeperHair = new("#5a3e27");
-    private static readonly Color StoveGlow = new("#e08a3a");
 
     /// <summary>The blankets, a bed each by the building's seed: madder, woad, ochre, moss, heather, rust.</summary>
     internal static readonly Color[] WardBlankets =
@@ -112,7 +106,7 @@ public partial class VillageMap
     }
 
     /// <summary>
-    /// The yard in front: its trodden ground, a bench and the remedy shelf either side of the door by the wall, and the sheets
+    /// The yard in front: its trodden ground, the remedy shelf and a bench beside the door by the wall, and the sheets
     /// drying on a line along the outer edge while any bed is taken (<see cref="YardState.Stock2"/>).
     /// </summary>
     private static void InfirmaryYard(YardKit k, YardLayout l, YardState s, int seed)
@@ -121,41 +115,14 @@ public partial class VillageMap
         float door = l.DoorAt;
         float away = door < -0.05f ? 1f : door > 0.05f ? -1f : (seed & 2) == 0 ? 1f : -1f;
         YardGround(k, l.YardAt, l.YardLong * 0.95f, l.YardShort, t, seed, null, 0.4f);
-        Bench(k, l.P(Mathf.Clamp(door + (away * 0.22f), -0.8f, 0.8f), 0.55f), t);
-        WardRemedies(k, l.P(Mathf.Clamp(door - (away * 0.2f), -0.8f, 0.8f), 0.6f), t, s.Stock);
+
+        // The shelf beside the door's step and the bench beyond it, on the roomier side, in tiles: on the other side of a door at the
+        // yard's end, and by shares of the yard's length, the step lay over the jars (A651).
+        RemedyShelf(k, l.P(door + (away * 0.41f / l.YardLong), 0.6f), t, Mathf.Min(s.Stock, InfirmaryBeds));
+        Bench(k, l.P(door + (away * 0.79f / l.YardLong), 0.55f), t);
         if (s.Stock2 > 0)
         {
-            Vector2 from = l.P(away > 0f ? 0.1f : -0.9f, -0.35f);
-            Vector2 to = l.P(away > 0f ? 0.9f : -0.1f, -0.35f);
-            k.Thing("sheet line post", Oval(from, 0.03f, 0.03f, 0f, 8), TimberDark, 0.6f);
-            k.Thing("sheet line post", Oval(to, 0.03f, 0.03f, 0f, 8), TimberDark, 0.6f);
-            k.Line("sheet line", from, to, new Color("#e8e2d4") with { A = 0.9f });
-            float lt = (to - from).Angle();
-            for (int i = 0; i < 4; i++)
-            {
-                Vector2 c = Tn(from.Lerp(to, (i + 0.55f) / 4.1f), 0f, 0.09f, lt);
-                k.Shade("sheet shadow", Box(c, 0.17f, 0.17f, lt), 0.3f);
-                k.Thing("sheet", Box(c, 0.17f, 0.17f, lt), BedSheet, 0.55f);
-            }
-        }
-    }
-
-    /// <summary>The remedies on a shelf by the door: one jar a remedy, to <see cref="InfirmaryBeds"/>; none, no shelf.</summary>
-    private static void WardRemedies(YardKit k, Vector2 at, float turn, int remedies)
-    {
-        int n = Mathf.Min(remedies, InfirmaryBeds);
-        if (n == 0)
-        {
-            return;
-        }
-
-        int pairs = (n + 1) / 2;
-        k.Thing("remedy shelf", Box(at, (0.1f * pairs) + 0.06f, 0.17f, turn), TimberLight, 0.8f);
-        for (int i = 0; i < n; i++)
-        {
-            Vector2 c = Tn(at, (-0.05f * (pairs - 1)) + (0.1f * (i / 2)), (i % 2 == 0) ? -0.04f : 0.04f, turn);
-            k.Thing("remedy", Oval(c, 0.038f, 0.038f, 0f, 12), RemedyJar, 0.85f);
-            k.Fill("remedy cover", Oval(c, 0.018f, 0.018f, 0f, 8), RemedyCover);
+            WardSheets(k, l.P(away > 0f ? 0.1f : -0.9f, -0.35f), l.P(away > 0f ? 0.9f : -0.1f, -0.35f));
         }
     }
 
@@ -268,28 +235,11 @@ public partial class VillageMap
     /// <summary>The roof off over the ward: its floor and boards, the walls' shade, the stove, and six beds in two rows.</summary>
     private static void OpenWard(YardKit k, YardState s, int seed, WardFloorPlan ward)
     {
-        float turn = ward.Along.Angle();
         foreach (Vector2[] part in ward.Floor)
         {
-            k.Fill("ward floor", part, WardFloor);
+            WardBoards(k, "ward floor", part, ward.Middle, ward.Along);
         }
 
-        float deep = ward.Floor.SelectMany(p => p).Max(p => Mathf.Abs((p - ward.Middle).Dot(ward.Across)));
-        var boards = new List<Vector2>();
-        for (int i = 1; i < 7; i++)
-        {
-            float c = -deep + (i * 2f * deep / 7f);
-            foreach (Vector2[] part in ward.Floor)
-            {
-                if (ClipToConvex(ward.L(-ward.Long, c), ward.L(ward.Long, c), part) is (Vector2 from, Vector2 to))
-                {
-                    boards.Add(from);
-                    boards.Add(to);
-                }
-            }
-        }
-
-        k.Strokes("ward boards", boards, WardBoard with { A = 0.6f }, 0f, 1f);
         foreach (Vector2[] wall in ward.Shade)
         {
             k.Fill("ward shade", wall, RoofShadow with { A = 0.35f });
@@ -299,10 +249,6 @@ public partial class VillageMap
         {
             k.Outline("ward floor", wall, 0.9f, 1.4f);
         }
-
-        Vector2 stove = ward.L(ward.Stove.X, ward.Stove.Y);
-        k.Thing("stove", Box(stove, 0.2f, 0.16f, turn), YardIron, 0.9f);
-        k.Fill("stove glow", Oval(stove - (ward.Along * 0.06f), 0.035f, 0.035f, 0f, 8), StoveGlow);
 
         int taken = Mathf.Min(s.Stock2, InfirmaryBeds);
         int tended = Mathf.Min(s.Tended, taken);
@@ -333,38 +279,31 @@ public partial class VillageMap
     {
         Vector2 mid = head.Lerp(foot, 0.5f);
         float bt = (foot - head).Angle();
+        Color dye = blanket.Lightened(0.12f);
         k.Shade("bed shadow", Box(mid, bedLong, bedWide, bt), 0.35f);
-        k.Thing("bed", Box(mid, bedLong, bedWide, bt), TimberLight, 0.9f);
-        k.Fill("bed sheet", Box(mid, bedLong - 0.04f, bedWide - 0.05f, bt), BedSheet);
-        k.Thing("pillow", Box(head.Lerp(foot, 0.14f), 0.09f, bedWide - 0.08f, bt), BedPillow, 0.5f);
+        WorkshopQuad(k, "bed", WorkshopThing.Bed, mid, bt, 243f / bedLong, 137f / bedWide);
         if (!taken)
         {
-            k.Thing("blanket folded", Box(head.Lerp(foot, 0.85f), bedLong * 0.22f, bedWide - 0.03f, bt), blanket, 0.6f);
+            WorkshopQuad(k, "blanket folded", WorkshopThing.FoldedBlanket, head.Lerp(foot, 0.84f), bt, 52f / (bedLong * 0.2f), 122f / (bedWide - 0.02f), dye);
             return;
         }
 
-        k.Thing("blanket", Box(head.Lerp(foot, 0.62f), bedLong * 0.66f, bedWide - 0.03f, bt), blanket, 0.75f);
-        k.Fill("blanket turned", Box(head.Lerp(foot, 0.31f), 0.035f, bedWide - 0.03f, bt), BedSheet);
-        k.Fill("sleeper", Oval(head.Lerp(foot, 0.6f), bedLong * 0.24f, bedWide * 0.3f, bt, 12), blanket.Lightened(0.12f));
-        Vector2 face = head.Lerp(foot, 0.16f);
-        k.Thing("sleeper head", Oval(face, 0.055f, 0.055f, 0f, 12), SkinColour(skin, fevered ? 0.25f : 0f), 0.8f);
+        Vector2 face = head.Lerp(foot, 0.2f);
+        WorkshopQuad(k, "sleeper head", WorkshopThing.Face, face, bt, 430f, tint: SkinColour(skin, fevered ? 0.25f : 0f));
+        WorkshopQuad(k, "sleeper hair", WorkshopThing.Hair, face, bt, 415f);
         if (fevered)
         {
-            k.Fill("fever flush", Oval(face + new Vector2(0f, 0.012f).Rotated(bt), 0.03f, 0.022f, bt, 10), SkinColour(skin, 0.85f));
+            WorkshopQuad(k, "fever flush", WorkshopThing.Flush, face, bt, 430f, tint: SkinColour(skin, 0.85f));
+            WorkshopQuad(k, "damp cloth", WorkshopThing.DampCloth, Tn(face, -0.022f, 0f, bt), bt, 850f);
         }
 
-        k.Fill("sleeper hair", Oval(head.Lerp(foot, 0.1f), 0.05f, 0.035f, bt + (Mathf.Pi / 2f), 10), SleeperHair);
-        if (fevered)
-        {
-            k.Fill("damp cloth", Box(head.Lerp(foot, 0.13f), 0.025f, 0.07f, bt), DampCloth);
-        }
-
+        WorkshopQuad(k, "blanket", WorkshopThing.Blanket, head.Lerp(foot, 0.66f), bt, 165f / (bedLong * 0.62f), 132f / (bedWide - 0.01f), dye);
         if (tended)
         {
             Vector2 stool = face + (new Vector2(0f, bedWide * 0.75f).Rotated(bt) * stoolSide);
-            k.Thing("stool", Oval(stool, 0.045f, 0.045f, 0f, 10), TimberDark, 0.7f);
-            k.Thing("bedside remedy", Oval(stool, 0.03f, 0.03f, 0f, 10), RemedyJar, 0.8f);
-            k.Fill("bedside remedy cover", Oval(stool, 0.014f, 0.014f, 0f, 8), RemedyCover);
+            k.Shade("stool shadow", Oval(stool, 0.045f, 0.045f, 0f, 10), 0.3f);
+            WorkshopQuad(k, "stool", WorkshopThing.Stool, stool, 0f, 545f);
+            WorkshopQuad(k, "bedside remedy", WorkshopThing.Jar, stool, 0f, 825f);
         }
     }
 }

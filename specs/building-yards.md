@@ -80,7 +80,7 @@ stretched on a frame, the smoking rack, a stump; forager — three baskets (berr
 the sacks under it, a ramp; warehouse — crates, barrels, bales, a made cart; market — A85's stalls with baskets, crates and
 its cart; smithy — charcoal heap, quench barrel, iron bars, a grindstone (a cart wheel until A647); quarry — white blocks, a barrow; mine — the ore
 heap, rails and a tub; workshop — planks and a sawhorse; bakery — a clay bread oven and its firewood; tailor — dyed cloth
-on a line (madder, woad, weld), wool bales; trading post — crates and barrels; farmhouse — grain sacks, a tool rack, a
+on a line (madder, woad, weld), wool in tied sacks (bales until A651); trading post — crates and barrels; farmhouse — grain sacks, a tool rack, a
 barrow; mill — sacks at the door; barn — the hay rick, a trough; library — a paved walk, two benches, a sundial; town hall
 — a paved square, a notice board, a flag; well — a bucket, a trough.
 
