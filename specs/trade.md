@@ -169,7 +169,7 @@ asked the same day; those answers are in the last column.
     under buildings, clear of the fishing huts' docks); never under a bridge. The way in and the way out are curves from
     mid-river to the berth, laid along its side and tried the same way; the first berth with both is taken. The boat slows
     to a stop over the last 35% of its sail and gathers way the same; from downriver it sails the same line the other way.
-    Tied up, two ropes run to stakes on the bank.
+    Tied up, two ropes run to stakes on the bank, clear of any building where there is bank to spare (A649).
     - **Where no such berth is found** (a river too narrow to turn in to the bank) it stops on its line at the place nearest
       the post where the hull fits, and is roped to the bank where there is land within 1.7 tiles. **With no water within 5
       tiles of the post** it lies at anchor in mid-river, the nearest it comes, with no ropes. No boat is drawn only where

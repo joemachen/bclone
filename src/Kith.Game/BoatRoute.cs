@@ -1,4 +1,6 @@
 using Godot;
+using Kith.Sim.Core;
+using Kith.Sim.World;
 
 namespace Kith.Game;
 
@@ -624,12 +626,20 @@ internal sealed class BoatRoute
         return dry;
     }
 
+    /// <summary>Pure: whether a stake at <paramref name="foot"/> (the view's tiles), with the rope wound on it, would touch a building's own ground (A649) — its outline as it is turned, never the tiles it takes.</summary>
+    internal static bool StakeTouches(Footprint building, Vector2 foot)
+    {
+        // The view's whole tile is a tile's centre and the sim's its corner.
+        var at = new Point(Fixed.FromRatio(Mathf.RoundToInt((foot.X + 0.5f) * 1000f), 1000), Fixed.FromRatio(Mathf.RoundToInt((foot.Y + 0.5f) * 1000f), 1000));
+        return building.GapSquared(at) < Fixed.FromRatio(17, 1000); // 0.13 of a tile
+    }
+
     /// <summary>
     /// Pure (A528): the two ropes that tie the boat up, each from the hull to a stake on the bank — from the bow's quarter and the
     /// stern's, each to the nearest land within <paramref name="reach"/> tiles, set a little way in. None for an end with no land
-    /// that near: a boat at anchor has none.
+    /// that near: a boat at anchor has none. A stake <paramref name="built"/> on gives way to the nearest that is not, if there is one (A649).
     /// </summary>
-    internal static List<(Vector2 From, Vector2 Stake)> RopesOf(Vector2 at, Vector2 heading, Vector2 post, Func<Vector2, bool> open, float reach = 1.7f)
+    internal static List<(Vector2 From, Vector2 Stake)> RopesOf(Vector2 at, Vector2 heading, Vector2 post, Func<Vector2, bool> open, float reach = 1.7f, Func<Vector2, bool>? built = null)
     {
         var ropes = new List<(Vector2, Vector2)>();
         Vector2 along = heading.Normalized();
@@ -638,6 +648,7 @@ internal sealed class BoatRoute
             Vector2 cleat = at + (along * end);
             Vector2 stake = Vector2.Zero;
             float best = float.MaxValue;
+            bool clear = false;
             for (int k = 0; k < 24; k++)
             {
                 Vector2 way = Vector2.Right.Rotated(Mathf.Tau * k / 24f);
@@ -648,14 +659,21 @@ internal sealed class BoatRoute
                     continue;
                 }
 
-                for (float out1 = 0.3f; out1 <= reach && out1 < best; out1 += 0.05f)
+                for (float out1 = 0.3f; out1 <= reach; out1 += 0.05f)
                 {
-                    if (!open(cleat + (way * out1)) && !open(cleat + (way * (out1 + 0.16f))))
+                    Vector2 foot = cleat + (way * (out1 + 0.16f));
+                    if (open(cleat + (way * out1)) || open(foot))
                     {
-                        best = out1;
-                        stake = cleat + (way * (out1 + 0.16f));
-                        break;
+                        continue;
                     }
+
+                    bool free = built?.Invoke(foot) != true;
+                    if (free == clear ? out1 < best : free)
+                    {
+                        (best, stake, clear) = (out1, foot, free);
+                    }
+
+                    break;
                 }
             }
 

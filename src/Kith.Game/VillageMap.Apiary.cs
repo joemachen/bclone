@@ -88,7 +88,7 @@ public partial class VillageMap
 
         for (int i = 0; i < Math.Min(3, (int)s.Stock); i++)
         {
-            Basket(k, l.P(0.45f + (i * 0.17f), -0.1f + (i * 0.15f)), null, seed + 7 + i);
+            Basket(k, l.P(0.45f + (i * 0.17f), -0.1f + (i * 0.15f)));
             FruitIn(k, l.P(0.45f + (i * 0.17f), -0.1f + (i * 0.15f)), 0.058f, fruit, seed + 11 + i);
         }
     }

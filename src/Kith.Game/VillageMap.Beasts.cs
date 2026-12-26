@@ -447,32 +447,6 @@ public partial class VillageMap
     private List<int> FleecesOnTheGrass(SimWorld world, Workplace barn) =>
         barn.WorkerIds.Count > 0 && world.ShearIsOwed(barn) ? FlockOf(world, barn).LastShorn : new List<int>();
 
-    private static readonly Color FleeceLaidOut = new("#f1ece0");
-
-    /// <summary>
-    /// A fleece come off in one piece and opened out on the grass, <paramref name="grown"/> of the way off (it grows as the sheep beside
-    /// it slims): a curled mat in the fleece's white, its light on top, edged in ink as the sheep are.
-    /// </summary>
-    private void DrawAFleeceOnTheGrass(Vector2 at, float grown)
-    {
-        using Picture picture = APicture();
-        float u = _pixelsPerTile;
-        float size = Mathf.Max(0.3f, grown);
-        float rx = 0.15f * u * size, ry = 0.08f * u * size;
-        var mat = new Vector2[24];
-        for (int i = 0; i < mat.Length; i++)
-        {
-            float a = Mathf.Tau * i / mat.Length;
-            float bump = 1f + (0.12f * Mathf.Abs(Mathf.Sin(a * 6f)));
-            mat[i] = at + new Vector2(rx * bump * Mathf.Cos(a), ry * bump * Mathf.Sin(a));
-        }
-
-        float shown = Mathf.Clamp(grown * 1.5f, 0f, 1f);
-        PenFill(Ellipse(at + new Vector2(u * 0.012f, u * 0.018f), rx * 1.05f, ry * 1.05f, 14), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f * shown)));
-        PenFill(mat, AtNight(FleeceLaidOut) with { A = shown });
-        PenFill(Ellipse(at + new Vector2(-rx * 0.15f, -ry * 0.2f), rx * 0.55f, ry * 0.45f, 12), AtNight(FleeceLaidOut.Lightened(0.12f)) with { A = shown });
-        PenStroke(mat.Append(mat[0]).ToArray(), AtNight(BeastInk with { A = 0.75f * shown }), Mathf.Max(1f, u * 0.025f));
-    }
 
     private static Vector2[] Ellipse(Vector2 c, float rx, float ry, int n)
     {

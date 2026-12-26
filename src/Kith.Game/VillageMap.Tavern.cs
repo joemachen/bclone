@@ -16,15 +16,7 @@ namespace Kith.Game;
 public partial class VillageMap
 {
     private static readonly Color Copper = new("#b8733a");
-    private static readonly Color CopperLit = new("#e3a874");
-    private static readonly Color Wort = new("#8a4f12");
-    private static readonly Color Froth = new("#c28a3c");
-    private static readonly Color Brick = new("#a2614a");
-    private static readonly Color BrickJoint = new("#5a3428");
     private static readonly Color BarleySack = new("#ddd3b4");
-    private static readonly Color SignBoard = new("#8a2f3e");
-    private static readonly Color SignGold = new("#d9b04a");
-    private static readonly Color CupAle = new("#9a5e14");
 
     /// <summary>The lamplight's warm colour, and how strong it is at the wall (0..1 alpha), fully lit.</summary>
     internal static readonly Color LampLight = new("#ffc552");
@@ -85,7 +77,7 @@ public partial class VillageMap
 
     /// <summary>The copper's middle among a building's pieces, where its steam rises from; null if it has none.</summary>
     internal static Vector2? CopperOf(List<RoofPiece> pieces) =>
-        pieces.FirstOrDefault(p => p.Kind == RoofPieceKind.Fill && p.Part == "copper") is RoofPiece copper ? CentreOf(copper.Points) : null;
+        pieces.FirstOrDefault(p => p.Kind == RoofPieceKind.Textured && p.Part is "copper" or "open copper") is RoofPiece copper ? CentreOf(copper.Points) : null;
 
     // ------------------------------------------------------------------ the yards (§3.1, §3.2)
 
@@ -101,7 +93,7 @@ public partial class VillageMap
         Vector2 copper = l.P(0f, -0.52f);
         CopperVessel(k, copper, 0.15f, s.Working);
         MashTun(k, l.P(-0.42f, 0.14f), 0.085f);
-        Stillage(k, l.P(0f, 0.72f), t, 3);
+        Stillage(k, l.P(0f, 0.72f), t);
         if (s.Working)
         {
             Sacks(k, "barley", l.P(0.55f, 0.05f), t - (Mathf.Pi / 2f), 2, seed, BarleySack);
@@ -119,10 +111,10 @@ public partial class VillageMap
         YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
         float door = l.DoorAt;
         float roomy = door > 0.05f ? -1f : door < -0.05f ? 1f : (seed & 2) == 0 ? 1f : -1f;
-        Trestle(k, l.P(door + (roomy * 0.55f), -0.15f), t);
+        Trestle(k, l.P(door + (roomy * 0.68f), -0.15f), t); // past the sign's board and the fire's stones (A649)
         for (int i = 0; i < s.Stock; i++)
         {
-            CaskLying(k, "ale", l.P(door - (roomy * (0.24f + (0.17f * (i % 2)))), 0.45f - (0.42f * (i / 2))), t, 0.17f, 0.055f);
+            CaskLying(k, "ale", l.P(door - (roomy * (0.235f + (0.184f * (i % 2)))), 0.45f - (0.42f * (i / 2))), t, 0.17f);
         }
 
         // ⭐ 7G (A508, `kitchen-art.md §2.3`): the pot on its tripod out front, between the door and the trestle, while it holds food.
@@ -178,120 +170,6 @@ public partial class VillageMap
             Window("lamplight side", at - (way * depthHalf * 0.35f), at + (way * depthHalf * 0.35f), across * side, LampSideReach);
         }
 
-    }
-
-    // ------------------------------------------------------------------ the things
-
-    /// <summary>The copper from above: a ring of brick round a round copper vessel — shut under a wooden lid, or open, the wort in it and a paddle across.</summary>
-    private static void CopperVessel(YardKit k, Vector2 at, float r, bool open)
-    {
-        k.Shade("copper shadow", Oval(at, r * 1.25f, r * 1.25f, 0f, 16), 0.45f);
-        k.Thing("copper setting", Oval(at, r * 1.25f, r * 1.25f, 0f, 20), Brick, 0.9f);
-        var joints = new List<Vector2>();
-        for (int i = 0; i < 10; i++)
-        {
-            float a = i * Mathf.Tau / 10f;
-            var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            joints.Add(at + (d * r * 1.02f));
-            joints.Add(at + (d * r * 1.23f));
-        }
-
-        k.Strokes("copper setting joints", joints, BrickJoint with { A = 0.6f });
-        k.Thing("copper", Oval(at, r, r, 0f, 20), Copper, 0.9f);
-        k.Fill("copper shine", new[] { at + new Vector2(-r * 0.85f, -r * 0.1f), at + new Vector2(-r * 0.2f, -r * 0.86f), at + new Vector2(-r * 0.55f, -r * 0.62f) }, CopperLit with { A = 0.75f });
-        if (open)
-        {
-            k.Thing("wort", Oval(at, r * 0.78f, r * 0.78f, 0f, 18), Wort, 0.7f);
-            k.Fill("wort froth", Oval(at + new Vector2(-r * 0.25f, -r * 0.2f), r * 0.18f, r * 0.18f, 0f, 8), Froth with { A = 0.6f });
-            k.Fill("wort froth", Oval(at + new Vector2(r * 0.2f, r * 0.1f), r * 0.12f, r * 0.12f, 0f, 8), Froth with { A = 0.5f });
-            k.Line("paddle", at + new Vector2(-r * 0.3f, r * 0.75f), at + new Vector2(r * 0.45f, -r * 1.1f), TimberDark, 2.2f);
-            k.Thing("paddle", Box(at + new Vector2(r * 0.5f, -r * 1.2f), 0.04f, 0.08f, -0.4f), Timber, 0.8f);
-        }
-        else
-        {
-            k.Thing("copper lid", Oval(at, r * 0.8f, r * 0.8f, 0f, 18), TimberLight, 0.85f);
-            var boards = new List<Vector2>();
-            foreach (float x in new[] { -0.35f, 0f, 0.35f })
-            {
-                float h = r * 0.78f * Mathf.Sqrt(1f - (x * x));
-                boards.Add(at + new Vector2(r * x, -h));
-                boards.Add(at + new Vector2(r * x, h));
-            }
-
-            k.Strokes("copper lid", boards, TimberDark with { A = 0.6f });
-            k.Fill("copper lid", Box(at, r * 0.5f, r * 0.12f, 0f), TimberDark);
-        }
-    }
-
-    /// <summary>The mash tun: a wide open tub of staves with an iron hoop.</summary>
-    private static void MashTun(YardKit k, Vector2 at, float r)
-    {
-        k.Shade("mash tun shadow", Oval(at, r, r, 0f, 14), 0.35f);
-        k.Thing("mash tun", Oval(at, r, r, 0f, 18), Timber, 0.9f);
-        k.Pieces.Add(new RoofPiece(RoofPieceKind.Line, "mash tun hoop", k.On(Oval(at, r * 0.86f, r * 0.86f, 0f, 16)), YardIron with { A = 0.8f }, Closed: true));
-        k.Fill("mash tun", Oval(at, r * 0.72f, r * 0.72f, 0f, 14), new Color("#6a4a2c"));
-    }
-
-    /// <summary>A cask on its side from above: a bellied body of staves and two iron hoops.</summary>
-    private static void CaskLying(YardKit k, string part, Vector2 at, float turn, float length, float r)
-    {
-        float h = length / 2f;
-        k.Thing(part, new[]
-        {
-            Tn(at, -h, -r * 0.8f, turn), Tn(at, -h / 2f, -r, turn), Tn(at, h / 2f, -r, turn), Tn(at, h, -r * 0.8f, turn),
-            Tn(at, h, r * 0.8f, turn), Tn(at, h / 2f, r, turn), Tn(at, -h / 2f, r, turn), Tn(at, -h, r * 0.8f, turn),
-        }, Timber, 0.9f);
-        k.Strokes(part + " hoop", new List<Vector2>
-        {
-            Tn(at, -length * 0.3f, -r * 0.95f, turn), Tn(at, -length * 0.3f, r * 0.95f, turn),
-            Tn(at, length * 0.3f, -r * 0.95f, turn), Tn(at, length * 0.3f, r * 0.95f, turn),
-        }, YardIron with { A = 0.85f }, width: 1.2f);
-    }
-
-    /// <summary>Empty casks racked on a timber stillage — the brewery's dressing.</summary>
-    private static void Stillage(YardKit k, Vector2 at, float turn, int casks)
-    {
-        float half = 0.04f + (0.055f * casks);
-        foreach (float y in new[] { -0.075f, 0.075f })
-        {
-            k.Line("stillage", Tn(at, -half, y, turn), Tn(at, half, y, turn), TimberDark, 1.6f);
-        }
-
-        for (int i = 0; i < casks; i++)
-        {
-            CaskLying(k, "cask", Tn(at, (i - ((casks - 1) / 2f)) * 0.1f, 0f, turn), turn + (Mathf.Pi / 2f), 0.19f, 0.045f);
-        }
-    }
-
-    /// <summary>An outside table with a bench either side, a cup of ale left on it.</summary>
-    private static void Trestle(YardKit k, Vector2 at, float turn)
-    {
-        k.Shade("trestle shadow", Box(at, 0.5f, 0.36f, turn), 0.25f);
-        k.Thing("trestle", Box(at, 0.46f, 0.15f, turn), TimberLight, 0.85f);
-        k.Strokes("trestle", new List<Vector2>
-        {
-            Tn(at, -0.21f, -0.035f, turn), Tn(at, 0.21f, -0.035f, turn), Tn(at, -0.21f, 0.035f, turn), Tn(at, 0.21f, 0.035f, turn),
-        }, TimberDark with { A = 0.5f });
-        foreach (float y in new[] { -0.15f, 0.15f })
-        {
-            k.Thing("trestle bench", Box(Tn(at, 0f, y, turn), 0.4f, 0.065f, turn), TimberLight, 0.8f);
-        }
-
-        k.Thing("cup", Oval(Tn(at, -0.1f, 0f, turn), 0.022f, 0.022f, 0f, 8), CupAle, 0.7f);
-        k.Thing("cup", Oval(Tn(at, 0.12f, 0.02f, turn), 0.022f, 0.022f, 0f, 8), CupAle, 0.7f);
-    }
-
-    /// <summary>The sign: an iron arm out from the front wall beside the door, the board hung from it in the keeper's red, a gold tankard on it.</summary>
-    private static void HangingSign(YardKit k, Vector2 wall, Vector2 across, Vector2 outward)
-    {
-        float turn = across.Angle();
-        k.Line("sign arm", wall, wall + (across * 0.26f) + (outward * 0.02f), YardIron, 1.6f);
-        k.Line("sign arm", wall - (outward * 0.04f), wall + (across * 0.11f), YardIron with { A = 0.9f }, 0.8f);
-        Vector2 board = wall + (across * 0.17f) + (outward * 0.09f);
-        k.Shade("sign shadow", Box(board, 0.2f, 0.12f, turn), 0.5f);
-        k.Thing("sign", Box(board, 0.2f, 0.12f, turn), SignBoard, 0.95f);
-        k.Thing("sign tankard", Box(Tn(board, -0.01f, 0.004f, turn), 0.06f, 0.07f, turn), SignGold, 0.6f);
-        k.Fill("sign tankard", Box(Tn(board, 0.035f, 0.004f, turn), 0.025f, 0.035f, turn), SignGold);
     }
 
     // ------------------------------------------------------------------ drawn each frame: the light and the steam

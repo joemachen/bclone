@@ -49,7 +49,7 @@ stacked by the wall (four rounds while it works, one idle), a chopping block, th
 
 ### 2.3 The tavern's pot
 
-**An iron pot on a tripod over a ring of stones and embers in the tavern's yard, while the tavern holds food** — the yard's
+*(Painted since A649, `awaiting-paint.md §8`.)* **An iron pot on a tripod over a ring of stones and embers in the tavern's yard, while the tavern holds food** — the yard's
 second stock now reads the tavern's edible goods — **steaming as the brewery's copper does** (`PotOf`, `PotSteams`). Empty, the
 fire is gone. The keeper cooking is indoors (§1) and is drawn as this.
 

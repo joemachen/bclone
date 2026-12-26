@@ -56,7 +56,7 @@ public partial class VillageMap
                 ("the builder's stone", RoofOf(JobKind.Builder), 1.6f, 0.8f, "cut stone", full with { Working = false }),
                 ("the quarry's blocks", RoofOf(JobKind.Quarrier), 1.6f, 0.8f, "blocks", full with { Working = false }),
                 ("the mine's ore", RoofOf(JobKind.Miner), 1.6f, 0.8f, "ore", full with { Working = false }),
-                ("the forager's full baskets", RoofOf(JobKind.Forager), 0.8f, 0.8f, "basket goods", full with { Working = false }),
+                ("the forager's full baskets", RoofOf(JobKind.Forager), 0.8f, 0.8f, "full basket", full with { Working = false }),
                 ("the smith's iron", RoofOf(JobKind.Smith), 1.6f, 0.8f, "iron", full with { Working = false }),
                 ("the bakery's firewood", RoofOf(JobKind.Baker), 1.6f, 0.8f, "oven wood", full with { Working = false }),
                 ("the tailor's cloth", RoofOf(JobKind.Tailor), 1.6f, 0.8f, "cloth", full with { Working = false }),
@@ -79,7 +79,7 @@ public partial class VillageMap
                 ("the fishing hut", RoofOf(JobKind.Fisher), 0.8f, 0.8f, new[] { "net", "creel" }),
                 ("the woodcutter", RoofOf(JobKind.Woodcutter), 1.6f, 0.8f, new[] { "sawhorse", "chopping block" }),
                 ("the bakery", RoofOf(JobKind.Baker), 1.6f, 0.8f, new[] { "oven" }),
-                ("the smithy", RoofOf(JobKind.Smith), 1.6f, 0.8f, new[] { "quench", "charcoal", "wheel" }),
+                ("the smithy", RoofOf(JobKind.Smith), 1.6f, 0.8f, new[] { "quench", "charcoal", "grindstone" }),
                 ("the forester", RoofOf(JobKind.Forester), 0.8f, 0.8f, new[] { "seedling bed" }),
                 ("the barn", RoofOf(StoreKind.Barn)!.Value, 2.4f, 1.6f, new[] { "trough" }),
                 ("the library", RoofOf(BuildingKind.Library), 1.6f, 1.6f, new[] { "paving", "bench", "sundial" }),
@@ -172,7 +172,7 @@ public partial class VillageMap
             foreach (sbyte side in new sbyte[] { 0, 1, 2, 3 })
             {
                 List<RoofPiece> drawn = Draw(RoofOf(JobKind.Fisher), 0.8f, 0.8f, 0, full with { Water = side });
-                RoofPiece? dock = drawn.FirstOrDefault(p => p.Part == "dock" && p.Kind == RoofPieceKind.Fill);
+                RoofPiece? dock = drawn.FirstOrDefault(p => p.Part == "dock" && p.Kind == RoofPieceKind.Textured);
                 Vector2 way = side switch { 0 => new Vector2(0, -1), 1 => new Vector2(1, 0), 2 => new Vector2(0, 1), _ => new Vector2(-1, 0) };
                 float out_ = dock is null ? 0f : dock.Points.Average(q => Local(q, 0).Dot(way));
                 if (dock is null || out_ < 0.5f)
@@ -244,7 +244,7 @@ public partial class VillageMap
 
             // The pen (§5): each material's strokes inside their roof; thinned with the zoom so they are never closer than 3 px —
             // a roof laid at 20, 40 and 160 px a tile keeps fewer at 20 and all at 160; hatching only on the faces darker than 1.
-            foreach (RoofMaterial m in Enum.GetValues<RoofMaterial>().Where(m => m is not (RoofMaterial.YardThings or RoofMaterial.SiteFrame or RoofMaterial.StockpileGround or RoofMaterial.GardenBeds or RoofMaterial.HomeThings or RoofMaterial.YardGround or RoofMaterial.GoodsThings)))
+            foreach (RoofMaterial m in Enum.GetValues<RoofMaterial>().Where(m => m is not (RoofMaterial.YardThings or RoofMaterial.SiteFrame or RoofMaterial.StockpileGround or RoofMaterial.GardenBeds or RoofMaterial.HomeThings or RoofMaterial.YardGround or RoofMaterial.GoodsThings or RoofMaterial.WorkThings or RoofMaterial.RareThings)))
             {
                 var look = new RoofLook(RoofForm.Roof, m);
                 List<RoofPiece> drawn = Draw(look, 1.6f, 1.6f, 0, empty);

@@ -233,14 +233,14 @@ public partial class VillageMap
             }
 
             List<RoofPiece> plain = Barn(0, 2), sty = Barn(FarmyardSty, 2), coop = Barn(FarmyardCoop, 2), rack = Barn(FarmyardRack, 0);
-            Want(Has(sty, "sty shelter") && Has(sty, "wattle") && Has(sty, "salt barrel") && Has(sty, "pork") && !Has(sty, "fleece") && !Has(sty, "coop"),
+            Want(Has(sty, "sty") && Has(sty, "salt barrel") && Has(sty, "open salt barrel") && !Has(sty, "fleece") && !Has(sty, "coop"),
                 "a pig barn's yard has no sty, or no pork salted in barrels (or a coop, or fleeces)");
-            Want(Has(coop, "coop") && Has(coop, "coop ladder") && Has(coop, "egg basket") && !Has(coop, "fleece") && !Has(coop, "sty shelter"),
+            Want(Has(coop, "coop") && Has(coop, "egg basket") && !Has(coop, "fleece") && !Has(coop, "sty"),
                 "a hen barn's yard has no coop, or no eggs in baskets (or a sty, or fleeces)");
-            Want(Has(rack, "hay rack") && Has(rack, "trough") && !Has(rack, "coop") && !Has(rack, "sty shelter"), "a goat barn's yard has no hay rack or trough");
-            Want(Has(plain, "fleece") && Has(plain, "trough") && !Has(plain, "sty shelter") && !Has(plain, "coop") && !Has(plain, "hay rack"),
+            Want(Has(rack, "hay rack") && Has(rack, "trough") && !Has(rack, "coop") && !Has(rack, "sty"), "a goat barn's yard has no hay rack or trough");
+            Want(Has(plain, "fleece") && Has(plain, "trough") && !Has(plain, "sty") && !Has(plain, "coop") && !Has(plain, "hay rack"),
                 "a cattle or sheep barn's yard changed (want the trough and the fleeces as before)");
-            Want(!Has(Barn(FarmyardSty, 0), "salt barrel") && !Has(Barn(FarmyardCoop, 0), "egg basket"), "the barrels or the egg baskets stand with nothing in the buffer");
+            Want(!Has(Barn(FarmyardSty, 0), "open salt barrel") && !Has(Barn(FarmyardCoop, 0), "egg basket"), "the barrels or the egg baskets stand with nothing in the buffer");
 
             return faults.Count == 0
                 ? $"[widths] farmyard: ✅ the pig pink and low with its snout and curl ({spotted} in 3,000 spotted), the goat long-legged, horned and bearded in three coats, the hens in three plumages; this year's young drawn young by the winter stock (chicks and piglets in spring, grown by autumn); the herdsman feeding the hens grain from a basket in spring and summer, at the autumn's slaughter in a linen apron ({apron} px) with a basket of salt — none for a cattle or goat cull, or a child; pork and chicken on the shoulder, the eggs in a basket, the closest, {closestTwo}, {closest:P0} apart, the ham's rind {rind} px; piled as hams, dressed birds and egg baskets; the sty, the coop and the goats' rack by the barn's kind, the pork salted in barrels and the eggs in baskets while they wait"

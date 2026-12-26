@@ -51,8 +51,6 @@ public partial class VillageMap
             // §3.5: the dressing always; the wood only while held, longer by level; one flue; everything on its 2 × 2 ground and off the roof.
             const float ppt = 40f;
             var centre = new Vector2(500f, 500f);
-            static int Fills(List<RoofPiece> pieces, string part) => pieces.Count(p => p.Part == part && p.Kind == RoofPieceKind.Fill);
-            static int Lines(List<RoofPiece> pieces, string part) => pieces.Count(p => p.Part == part && p.Kind is RoofPieceKind.Line or RoofPieceKind.Lines);
             float lastWood = 0f;
             for (byte level = 0; level <= 4; level++)
             {
@@ -60,9 +58,9 @@ public partial class VillageMap
                 int flues = drawn.Count(p => p.Part == "chimney" && p.Kind == RoofPieceKind.Fill && p.Colour == ChimneyFlue);
                 RoofPiece? wood = drawn.FirstOrDefault(p => p.Part == "school firewood" && p.Kind is RoofPieceKind.Fill or RoofPieceKind.Textured); // A562: painted
                 float woodLong = wood is null ? 0f : Mathf.Max(wood.Points.Max(q => q.X) - wood.Points.Min(q => q.X), wood.Points.Max(q => q.Y) - wood.Points.Min(q => q.Y)) / ppt;
-                Want(Lines(drawn, "hopscotch") == 1 && Lines(drawn, "hopscotch home") == 1 && Fills(drawn, "pebble") == 1 && Lines(drawn, "hoop") == 2
-                    && Lines(drawn, "hoop stick") == 1 && Fills(drawn, "ball") == 1 && Fills(drawn, "bell") == 1 && Fills(drawn, "bell post") == 2 && flues == 1,
-                    $"level {level}: hopscotch {Lines(drawn, "hopscotch")}+{Lines(drawn, "hopscotch home")}, pebble {Fills(drawn, "pebble")}, hoop {Lines(drawn, "hoop")}, stick {Lines(drawn, "hoop stick")}, ball {Fills(drawn, "ball")}, bell {Fills(drawn, "bell")}, posts {Fills(drawn, "bell post")}, flues {flues} (want 1+1, 1, 2, 1, 1, 1, 2, 1)");
+                string[] playthings = { "hopscotch", "hoop", "ball", "bell" };
+                Want(playthings.All(part => drawn.Count(p => p.Part == part) == 1) && flues == 1,
+                    $"level {level}: {string.Join(", ", playthings.Select(part => $"{part} {drawn.Count(p => p.Part == part)}"))}, flues {flues} (want one of each)");
                 Want((wood is null) == (level == 0) && (level == 0 || woodLong > lastWood),
                     $"level {level}: the wood {(wood is null ? "not drawn" : $"{woodLong:0.00} long")} (want none at 0, longer at each level after {lastWood:0.00})");
                 lastWood = woodLong;
@@ -85,7 +83,7 @@ public partial class VillageMap
                 }
 
                 // The door is (0, 1) in the frame with none given: the roof's front at −0.8 + 2 × 0.48 = 0.16.
-                string[] onRoof = drawn.Where(p => p.Part is "hopscotch" or "hopscotch home" or "pebble" or "hoop" or "hoop stick" or "ball" or "bell" or "bell post" or "bell beam" or "school firewood")
+                string[] onRoof = drawn.Where(p => p.Part is "hopscotch" or "hoop" or "ball" or "bell" or "school firewood")
                     .Where(p => p.Points.Any(q => Local(q).Y < 0.16f)).Select(p => p.Part).Distinct().ToArray();
                 Want(onRoof.Length == 0, $"turn {facing}: {string.Join(", ", onRoof)} on the roof");
             }
@@ -102,7 +100,7 @@ public partial class VillageMap
             Want(ShownAsAPerson(VillagerState.SickInBed, outdoors), "a homeless patient lying where they sleep, with no bed, is not seen");
 
             return faults.Count == 0
-                ? "[widths] school yard and the ward: ✅ the school shingle with its one chimney and a yard of its own; the yard reads its firewood (7 of 7, not the logs); the roof at the back 0.48 deep and the playground in front, clear of it, at four doors; at every level the hopscotch, its home and pebble, the hoop and stick, the ball and the bell on two posts, one flue; the wood none at 0 and longer at each level; everything on its 2 × 2 ground, none of the playground on the roof at four turns; an infirmary's bed a roof — a homeless patient in it and the herbalist tending them inside, seen on the way, and seen with no bed"
+                ? "[widths] school yard and the ward: ✅ the school shingle with its one chimney and a yard of its own; the yard reads its firewood (7 of 7, not the logs); the roof at the back 0.48 deep and the playground in front, clear of it, at four doors; at every level the hopscotch, the hoop and stick, the ball and the bell, one flue; the wood none at 0 and longer at each level; everything on its 2 × 2 ground, none of the playground on the roof at four turns; an infirmary's bed a roof — a homeless patient in it and the herbalist tending them inside, seen on the way, and seen with no bed"
                 : $"[widths] school yard and the ward: ⛔ {string.Join("; ", faults)}";
         }
         catch (Exception e)
