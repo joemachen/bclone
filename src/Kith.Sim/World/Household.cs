@@ -382,6 +382,97 @@ public sealed class Household
             : a.Front.Y != b.Front.Y ? a.Front.Y.CompareTo(b.Front.Y)
             : a.Front.X.CompareTo(b.Front.X));
 
+        // ⭐⭐ A SPOT WITH A YARD FIRST, HOWEVER FAR (D1398, Joe: *"what is going on with this house built on another house's yard with
+        // no yard of its own??"*, and *"Yes, fix it"*). A yard was only priced, a tile of walk for each tile lost, so having none
+        // cost six and the near spot took it. Now every tile is asked for a spot whose fence would hold `home_smallest_yard_tiles`:
+        // the usual way round, then at every 1/64 turn (one family in fifteen got theirs only so). Only when the paint
+        // has none does the old search run, so nobody is left without a house, and `SimWorld.MarkHome` says to paint more land.
+        // ⚠️ Not D386's "a full plot first", which sent the founders twelve tiles out past a clipped plot: *a* yard, not a full one.
+        int smallest = world.Config.HomeSmallestYardTiles;
+        Search found = LookForASite(world, cheap, walks, standing, gap, householdId, smallest, everyWay: false);
+        if (found.Best is null && smallest > 0)
+        {
+            Search anyWay = LookForASite(world, cheap, walks, standing, gap, householdId, smallest, everyWay: true);
+            found = anyWay.Best is not null ? anyWay : LookForASite(world, cheap, walks, standing, gap, householdId, 0, everyWay: false);
+        }
+
+        noRoom += found.NoRoom;
+        cutOff += found.CutOff;
+        fencedIn += found.FencedIn;
+        if (found.Best is Candidate winner)
+        {
+            return new HomeSite(winner.Front, winner.Facing, TheReason(world, winner, found.Detour, householdId));
+        }
+
+        if (found.ByItsOwnWalks is Candidate fallback)
+        {
+            // Every site would cut a daily walk altogether; the best by its own walks is still a
+            // house.
+            return new HomeSite(fallback.Front, fallback.Facing, TheReason(world, fallback, 0, householdId));
+        }
+
+        // Nowhere in the painted land — and SAY WHICH WAY nowhere (D381). The old sentence
+        // ("every one of them is already built on, cut off from the village, or painted only in
+        // part") listed every possible reason and named none; the one the player sees now is
+        // the count of each, which is what they can act on. With the box gone these are the only
+        // ways a painted tile can fail, so a village that says "none can take one" is telling
+        // the truth.
+        int painted = world.Zones.ResidentialTiles;
+        int whole = world.Zones.WholeResidentialTiles.Count;
+        if (painted == 0)
+        {
+            throw new NoRoomToBuildException("nothing is painted for houses yet");
+        }
+
+        var reasons = new List<string>();
+        if (builtOn > 0)
+        {
+            reasons.Add($"{builtOn} built on or in somebody's plot already");
+        }
+
+        if (noRoom > 0)
+        {
+            reasons.Add($"{noRoom} without room for a plot round them "
+                + "(a house on whole-painted tiles, and a lane in front of it)");
+        }
+
+        if (cutOff > 0)
+        {
+            reasons.Add($"{cutOff} cut off from the village");
+        }
+
+        if (onASeam > 0)
+        {
+            reasons.Add($"{onASeam} on a stone or iron seam");
+        }
+
+        // ⭐ §3.3's refusal, in words the player can act on: the plot would fit, but its fence
+        // would shut a neighbour's door (D404).
+        if (fencedIn > 0)
+        {
+            reasons.Add($"{fencedIn} whose fence would shut a neighbour in");
+        }
+
+        if (painted > whole)
+        {
+            reasons.Add($"{painted - whole} painted only in part (a home needs a whole tile)");
+        }
+
+        throw new NoRoomToBuildException(
+            $"{painted} tiles are painted for houses and none can take one: {string.Join(", ", reasons)}");
+    }
+
+    /// <summary>
+    /// The best site whose fence would hold at least <paramref name="smallestYard"/> tiles of yard (D1398) — 0 is the search as D411
+    /// made it. <paramref name="everyWay"/> tries all 64 turns, the path's first, instead of <see cref="FacingsToTry"/>'s few.
+    /// </summary>
+    private static Search LookForASite(
+        Core.SimWorld world, List<Cheap> cheap, List<Core.SimWorld.DailyWalk> walks, List<(Point Centre, Angle Facing)> standing,
+        int gap, int householdId, int smallestYard, bool everyWay)
+    {
+        int noRoom = 0;
+        int cutOff = 0;
+        int fencedIn = 0;
         Candidate? best = null;
         int bestTotal = int.MaxValue;
         int bestDetour = 0;
@@ -450,7 +541,7 @@ public sealed class Household
             // from 86 ms to 151 and the suite from 3m to 5½). The first that walls nobody in is the
             // tile's house.
             var losesMore = new List<PlotShape>();
-            List<Angle> facings = FacingsToTry(tile.Toward);
+            List<Angle> facings = everyWay ? EveryWayRound(tile.Toward) : FacingsToTry(tile.Toward);
             for (int pass = 0; pass < 2 && !sited; pass++)
             {
                 int count = pass == 0 ? facings.Count : losesMore.Count;
@@ -459,6 +550,11 @@ public sealed class Household
                     PlotShape plot;
                     if (pass == 0)
                     {
+                        if (RefusedAtAGlance(world, world.PlotFor(Core.SimWorld.AtTheOrigin, facings[f], householdId), front, smallestYard))
+                        {
+                            continue;
+                        }
+
                         plot = world.PlotFor(front, facings[f], householdId);
                         int lost = TilesClippedOff(world, plot);
 
@@ -469,7 +565,8 @@ public sealed class Household
                         // would stand in each other (D411).
                         if (lost < 0
                             || world.SomethingOverlaps(world.HomeFootprintAt(front, facings[f]))
-                            || !world.GateOpensAt(front, facings[f], householdId))
+                            || !world.GateOpensAt(front, facings[f], householdId, out int yard)
+                            || yard < smallestYard)
                         {
                             continue;
                         }
@@ -555,68 +652,12 @@ public sealed class Household
             }
         }
 
-        if (best is Candidate winner)
-        {
-            return new HomeSite(winner.Front, winner.Facing, TheReason(world, winner, bestDetour));
-        }
-
-        if (bestByItsOwnWalks is Candidate fallback)
-        {
-            // Every site would cut a daily walk altogether; the best by its own walks is still a
-            // house.
-            return new HomeSite(fallback.Front, fallback.Facing, TheReason(world, fallback, 0));
-        }
-
-        // Nowhere in the painted land — and SAY WHICH WAY nowhere (D381). The old sentence
-        // ("every one of them is already built on, cut off from the village, or painted only in
-        // part") listed every possible reason and named none; the one the player sees now is
-        // the count of each, which is what they can act on. With the box gone these are the only
-        // ways a painted tile can fail, so a village that says "none can take one" is telling
-        // the truth.
-        int painted = world.Zones.ResidentialTiles;
-        int whole = world.Zones.WholeResidentialTiles.Count;
-        if (painted == 0)
-        {
-            throw new NoRoomToBuildException("nothing is painted for houses yet");
-        }
-
-        var reasons = new List<string>();
-        if (builtOn > 0)
-        {
-            reasons.Add($"{builtOn} built on or in somebody's plot already");
-        }
-
-        if (noRoom > 0)
-        {
-            reasons.Add($"{noRoom} without room for a plot round them "
-                + "(a house on whole-painted tiles, and a lane in front of it)");
-        }
-
-        if (cutOff > 0)
-        {
-            reasons.Add($"{cutOff} cut off from the village");
-        }
-
-        if (onASeam > 0)
-        {
-            reasons.Add($"{onASeam} on a stone or iron seam");
-        }
-
-        // ⭐ §3.3's refusal, in words the player can act on: the plot would fit, but its fence
-        // would shut a neighbour's door (D404).
-        if (fencedIn > 0)
-        {
-            reasons.Add($"{fencedIn} whose fence would shut a neighbour in");
-        }
-
-        if (painted > whole)
-        {
-            reasons.Add($"{painted - whole} painted only in part (a home needs a whole tile)");
-        }
-
-        throw new NoRoomToBuildException(
-            $"{painted} tiles are painted for houses and none can take one: {string.Join(", ", reasons)}");
+        return new Search(best, bestDetour, bestByItsOwnWalks, noRoom, cutOff, fencedIn);
     }
+
+    /// <summary>What a search answered (D1398): its best site, the road's bend for it, the best were every road cut, and why tiles failed.</summary>
+    private readonly record struct Search(
+        Candidate? Best, int Detour, Candidate? ByItsOwnWalks, int NoRoom, int CutOff, int FencedIn);
 
     /// <summary>A painted tile's cheap half of the score (D411): its walks, its setback, which way its path lies.</summary>
     private readonly record struct Cheap(
@@ -660,7 +701,9 @@ public sealed class Household
         // ⛔ AND NOT A CORNER OF IT ON A SEAM (D557, Joe: *"house was built on a stone node. shouldn't be possible."*). The
         // loop above reads the tiles whose CENTRE the house covers — the obstacle's tiles, rightly — but a house turned to
         // any 1/64 reaches into tiles whose centre it does not, and stood half on stone. Seams are asked by the rectangle.
-        if (ReachesASeam(world, world.HomeFootprintAt(plot.Front, plot.Facing)))
+        // ⛔ AND NOT A CORNER OF IT OVER A NEIGHBOUR'S YARD OR A PASTURE'S FENCE (D1398, Joe's Crofts at (−0.5, −1), 0.20 of a tile
+        // over the Groves' yard). The yard's tiles were asked, the house's reach was not — and a house with no yard asks nothing beside it.
+        if (ReachesASeamOrAFence(world, world.HomeFootprintAt(plot.Front, plot.Facing)))
         {
             return -1;
         }
@@ -712,11 +755,45 @@ public sealed class Household
     }
 
     /// <summary>
-    /// Whether the house's own rectangle overlaps any seam tile's square — touching is apart (<see cref="Footprint.Overlaps"/>),
+    /// ⭐ A plot that cannot be taken, known before it is shaped (D1398): some house tile not whole-painted, some tile in a plot or on a
+    /// lane, or too little painted ground beside the house for the yard asked. Only refusals <see cref="TilesClippedOff"/> and the
+    /// fence would give anyway.
+    /// </summary>
+    /// <remarks>
+    /// ⭐ A plot is the same shape wherever it stands, so <paramref name="shape"/> is the one at (0, 0), moved to <paramref name="front"/>.
+    /// Shaping each plot to refuse it was the chooser's cost: with the paint full, all 64 turns of every tile took up to 3.8 seconds.
+    /// </remarks>
+    private static bool RefusedAtAGlance(Core.SimWorld world, PlotShape shape, GridPos front, int smallestYard)
+    {
+        for (int i = 0; i < shape.House.Count; i++)
+        {
+            if (!world.Zones.WholeResidentialTiles.Contains(new GridPos(shape.House[i].X + front.X, shape.House[i].Y + front.Y)))
+            {
+                return true;
+            }
+        }
+
+        int painted = -shape.House.Count;
+        for (int i = 0; i < shape.Tiles.Count; i++)
+        {
+            var tile = new GridPos(shape.Tiles[i].X + front.X, shape.Tiles[i].Y + front.Y);
+            if (world.Zones.PlotOwner(tile) != 0 || world.Zones.IsLane(tile))
+            {
+                return true;
+            }
+
+            painted += world.Zones.IsResidential(tile) ? 1 : 0;
+        }
+
+        return painted < smallestYard;
+    }
+
+    /// <summary>
+    /// Whether the house's own rectangle overlaps any seam tile's square, or a tile of anybody's plot or fenced pasture (D1398) — touching is apart (<see cref="Footprint.Overlaps"/>),
     /// so a house flush against stone still stands. Every tile within the rectangle's reach is asked, not only the ones
     /// whose centre it covers (D557).
     /// </summary>
-    private static bool ReachesASeam(Core.SimWorld world, Footprint house)
+    private static bool ReachesASeamOrAFence(Core.SimWorld world, Footprint house)
     {
         GridPos at = house.Origin.ToTile();
         int reach = ((house.Width + house.Height) / 2) + 1;
@@ -726,7 +803,7 @@ public sealed class Household
             {
                 var tile = new GridPos(at.X + dx, at.Y + dy);
                 if (world.Map.Contains(tile)
-                    && TerrainRules.IsSeam(world.Map.TerrainAt(tile))
+                    && (TerrainRules.IsSeam(world.Map.TerrainAt(tile)) || world.Zones.PlotOwner(tile) != 0 || world.InsideAFence(tile))
                     && house.Overlaps(Footprint.OneTile(tile)))
                 {
                     return true;
@@ -984,6 +1061,22 @@ public sealed class Household
         return tries;
     }
 
+    /// <summary>All 64 turns, nearest the path's own first and clockwise on a tie (D1398) — asked only when the usual few leave no yard anywhere.</summary>
+    internal static List<Angle> EveryWayRound(Angle toward)
+    {
+        var tries = new List<Angle>(Turns.Length) { toward };
+        for (int k = 1; tries.Count < Turns.Length; k++)
+        {
+            tries.Add(toward + Angle.FromTurnFraction(k, Turns.Length));
+            if (tries.Count < Turns.Length)
+            {
+                tries.Add(toward - Angle.FromTurnFraction(k, Turns.Length));
+            }
+        }
+
+        return tries;
+    }
+
     /// <summary>
     /// ⭐ The clear ground between a plot and the nearest other household's, in whole tiles, and
     /// whose it is (§9.5 P2) — looking no further than <paramref name="look"/> tiles; farther is
@@ -1084,7 +1177,7 @@ public sealed class Household
     /// The chooser's own sentence for the card (D386, D411): the terms that chose the plot, in the
     /// currency they were scored in.
     /// </summary>
-    private static string TheReason(Core.SimWorld world, Candidate chosen, int detour)
+    private static string TheReason(Core.SimWorld world, Candidate chosen, int detour, int householdId)
     {
         string facing = Compass[((chosen.Facing.Raw + 0x1000) & 0xFFFF) >> 13];
         string toward = chosen.FacesAPath ? $"facing the path to the {facing}" : $"facing the village, to the {facing}";
@@ -1093,7 +1186,11 @@ public sealed class Household
             : "on its own";
 
         string road = detour > 0 ? $"; the road bends {detour} for it" : "";
-        string yard = chosen.Clipped > 0 ? $"; {chosen.Clipped} of the yard clipped off" : "";
+
+        // ⭐ A house with no yard to speak of says why, in place of how much was clipped (D1398).
+        world.GateOpensAt(chosen.Front, chosen.Facing, householdId, out int kept);
+        string yard = kept < world.Config.HomeSmallestYardTiles ? "; no painted spot had room for a yard"
+            : chosen.Clipped > 0 ? $"; {chosen.Clipped} of the yard clipped off" : "";
         string crowd = chosen.Crowd > 0 ? ", closer than the family would like" : "";
         string behind = chosen.RoundTheYard > 0 ? $"; the work lies behind it, {chosen.RoundTheYard} round the yard" : "";
 

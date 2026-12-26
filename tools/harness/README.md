@@ -487,3 +487,6 @@ against a number from an older commit.
   unattended to `ZZ_TO_YEAR`, a ZZT line a year. `Keep`: the newest save of each at `ZZ_FORAGE` instead of the shipped number, who keeps the
   orchard and who would wait. `FirstFever`: one save (`ZZ_SAVE`) posed with no hut and no remedy, `ZZ_RUNS` winters, how often a
   first fever comes and kills. Copy in, `-c Release --filter ZzOrchardYears.Read --logger "console;verbosity=detailed"`, delete.
+- `ZzYard.cs` — D1398's measurement, on a *copy* of his saves (`ZZ_IN`, a folder of `.save`): eight new families sited one after another in each, a
+  line a siting to `ZZ_OUT` (the walk to work and store, tiles of yard, neighbours' tiles reached over, milliseconds, the sentence); `ZZ_MODE` names the
+  arm. Four classes to run at once. Copy in, `-c Release --filter ZzYard`, delete.

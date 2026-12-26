@@ -2238,6 +2238,13 @@
   "home_yard_other_side_quarters": [1, 3],
   "home_yard_back_quarters": [5, 9],
 
+  // The smallest yard that counts as one, in fenced tiles beside the house's own. A new
+  // house takes a spot with at least this much wherever the paint has one, however far the
+  // walk; only when no spot has does it go up with less, and the log says to paint more
+  // land (D1398, Joe: "this house built on another house's yard with no yard of its
+  // own??"). Two is a whole kitchen garden (garden_beds). 0 switches the rule off.
+  "home_smallest_yard_tiles": 2,
+
   // How far back from its path a household likes its house, in quarter tiles. Each
   // quarter off it costs a quarter tile of walk, so fronts do not share one line.
   "home_setback_quarters": [6, 8, 10],

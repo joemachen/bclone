@@ -294,7 +294,10 @@ public sealed partial class SimWorld
     /// facing it keeps, beside the paint and the neighbours — a facing whose yard cannot be got
     /// into does not fit.
     /// </remarks>
-    internal bool GateOpensAt(GridPos front, Angle facing, int householdId)
+    internal bool GateOpensAt(GridPos front, Angle facing, int householdId) => GateOpensAt(front, facing, householdId, out _);
+
+    /// <summary>The same question, and ⭐ the yard the fence would hold, house tiles left out — what the chooser asks a smallest yard of (D1398).</summary>
+    internal bool GateOpensAt(GridPos front, Angle facing, int householdId, out int yardTiles)
     {
         PlotShape plot = PlotFor(front, facing, householdId);
         List<GridPos> fenced = FencedTilesFor(plot);
@@ -304,6 +307,7 @@ public sealed partial class SimWorld
             yard.Remove(plot.House[h]);
         }
 
+        yardTiles = yard.Count;
         if (yard.Count == 0)
         {
             return true;

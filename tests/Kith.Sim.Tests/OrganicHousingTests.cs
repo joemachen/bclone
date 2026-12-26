@@ -33,9 +33,9 @@ public sealed class OrganicHousingTests
     /// </remarks>
     private static SimConfig Config => VillageFixtures.Village with { ExtraStoneSeams = 0, ExtraIronSeams = 0 };
 
-    private static SimWorld Bare(SimConfig? config = null)
+    private static SimWorld Bare(SimConfig? config = null, InMemoryLogSink? log = null)
     {
-        SimWorld world = SimFactory.CreatePhase0(config ?? Config, new InMemoryLogSink()).World;
+        SimWorld world = SimFactory.CreatePhase0(config ?? Config, log ?? new InMemoryLogSink()).World;
         ZoneMap zones = world.Zones;
         for (int i = 0; i < zones.Residential.Count; i++)
         {
@@ -99,13 +99,13 @@ public sealed class OrganicHousingTests
         return family;
     }
 
-    private static void Paint(SimWorld world, GridPos centre, int half)
+    private static void Paint(SimWorld world, GridPos centre, int half, bool painted = true)
     {
         for (int dy = -half; dy <= half; dy++)
         {
             for (int dx = -half; dx <= half; dx++)
             {
-                world.Zones.SetResidential(new GridPos(centre.X + dx, centre.Y + dy), true);
+                world.Zones.SetResidential(new GridPos(centre.X + dx, centre.Y + dy), painted);
             }
         }
     }
@@ -507,9 +507,9 @@ public sealed class OrganicHousingTests
     /// of it is right to win — found by <c>AHouseFacesThePathInFrontOfIt</c>'s first run.
     /// </remarks>
     private static (SimWorld World, GridPos Centre) ASquareWithAPath(
-        Func<GridPos, IEnumerable<GridPos>> path, SimConfig? config = null, int bareHalf = 6)
+        Func<GridPos, IEnumerable<GridPos>> path, SimConfig? config = null, int bareHalf = 6, InMemoryLogSink? log = null)
     {
-        SimWorld world = Bare(config);
+        SimWorld world = Bare(config, log);
 
         // ⚠️ CLEAR OF EVERY BUILDING BY THE PAINT AND A LANE, NOT TWELVE FROM THE FOUNDING (D473).
         // The square is painted eight wide, so twelve from the founding site could put its edge
@@ -781,6 +781,213 @@ public sealed class OrganicHousingTests
             _output.WriteLine($"{household.Name}: {ground} tiles of plot");
             Assert.True(ground >= 4, $"The {household.Name}s' house stands with {ground - 2} tiles of yard.");
         }
+    }
+
+    // ---------------------------------------------------------------
+    //  D1398 — a yard of its own, and off the neighbours' (`organic-housing.md §3.7`)
+    // ---------------------------------------------------------------
+
+    /// <summary>The yard a house sited here would keep: the tiles its fence would hold beside the house's own.</summary>
+    private static int YardOf(SimWorld world, GridPos front, Angle facing, int householdId)
+    {
+        PlotShape plot = world.PlotFor(front, facing, householdId);
+        return world.FencedTilesFor(plot).Count(t => !plot.House.Contains(t));
+    }
+
+    /// <summary>
+    /// A plot is the same shape wherever it stands (D1398), so the chooser shapes it once and moves it: at all 64 turns, for a dozen
+    /// households and fronts on both sides of zero, the moved plot is the one shaped there.
+    /// </summary>
+    [Fact]
+    public void APlotIsTheSameShapeWhereverItStands()
+    {
+        SimWorld world = Bare();
+        foreach (GridPos front in new[] { new GridPos(7, 3), new GridPos(-1, -1), new GridPos(-38, 22), new GridPos(41, -57) })
+        {
+            for (int household = 1; household <= 12; household++)
+            {
+                for (int k = 0; k < 64; k++)
+                {
+                    Angle facing = Angle.FromTurnFraction(k, 64);
+                    PlotShape moved = world.PlotFor(front, facing, household);
+                    PlotShape shaped = world.ShapeThePlot(front, facing, household);
+                    Assert.Equal(shaped.House, moved.House);
+                    Assert.Equal(shaped.Tiles, moved.Tiles);
+                    Assert.Equal(shaped.Lane, moved.Lane);
+                    Assert.Equal((shaped.Front, shaped.Facing, shaped.Door, shaped.Doorstep, shaped.Unreached),
+                        (moved.Front, moved.Facing, moved.Door, moved.Doorstep, moved.Unreached));
+                }
+            }
+        }
+    }
+
+    /// <summary>The smallest yard is a count of tiles: none is allowed, fewer than none is refused by name (D1398).</summary>
+    [Fact]
+    public void ASmallestYardBelowNothingIsRefused()
+    {
+        (Config with { HomeSmallestYardTiles = 0 }).Validate();
+        SimConfigException refused = Assert.Throws<SimConfigException>(() => (Config with { HomeSmallestYardTiles = -1 }).Validate());
+        Assert.Contains("home_smallest_yard_tiles", refused.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>Every one of the 64 turns once, the path's own first and then the nearest to it (D1398).</summary>
+    [Fact]
+    public void EveryWayRoundIsAllSixtyFourTurnsNearestFirst()
+    {
+        foreach (int k in new[] { 0, 5, 40, 63 })
+        {
+            Angle toward = Angle.FromTurnFraction(k, 64);
+            List<Angle> turns = Household.EveryWayRound(toward);
+            Assert.Equal(64, turns.Select(t => t.Raw).Distinct().Count());
+            Assert.Equal(64, turns.Count);
+            Assert.Equal(toward, turns[0]);
+            Assert.Equal(turns.Select(t => TurnBetween(t, toward)).OrderBy(t => t), turns.Select(t => TurnBetween(t, toward)));
+        }
+    }
+
+    /// <summary>Asked by hand: whether any painted tile, at any of the 64 turns, takes a house whose fence would hold a yard.</summary>
+    private static bool AYardFitsSomewhere(SimWorld world, int householdId)
+    {
+        foreach (GridPos front in world.Zones.WholeResidentialTiles.ToList())
+        {
+            for (int k = 0; k < 64; k++)
+            {
+                Angle facing = Angle.FromTurnFraction(k, 64);
+                if (Household.TilesClippedOff(world, world.PlotFor(front, facing, householdId)) >= 0
+                    && !world.SomethingOverlaps(world.HomeFootprintAt(front, facing))
+                    && world.GateOpensAt(front, facing, householdId, out int kept) && kept >= Config.HomeSmallestYardTiles
+                    && world.WhatThisWouldWallOff(world.HomeFootprintAt(front, facing), world.TrialFence(front, facing, householdId)) is null)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// ⭐⭐ <b>A family walks further for a yard</b> (D1398, Joe's Millbrook: the Crofts took two bare tiles six from the store with no
+    /// yard, and the paint had yards further on). Two painted tiles nearest the village, a house's worth and nothing beside it, and a
+    /// square further off: the house goes to the square and keeps a yard.
+    /// </summary>
+    [Fact]
+    public void AFamilyWalksFurtherForAYard()
+    {
+        var log = new InMemoryLogSink();
+        (SimWorld world, GridPos centre) = ASquareWithAPath(_ => Array.Empty<GridPos>(), log: log);
+        GridPos site = world.Map.FoundingSite;
+        GridPos near = Enumerable.Range(1, 12).SelectMany(r => Enumerable.Range(-r, (2 * r) + 1).Select(dx => new GridPos(site.X + dx, site.Y + r)))
+            .First(t => new[] { 0, 1, 2 }.All(dy => new[] { -2, -1, 0, 1 }.All(dx => world.Map.TerrainAt(new GridPos(t.X + dx, t.Y + dy)) == Terrain.Grass
+                && !world.SomethingStandsAt(new GridPos(t.X + dx, t.Y + dy)) && world.Zones.PlotOwner(new GridPos(t.X + dx, t.Y + dy)) == 0
+                && !world.Zones.IsLane(new GridPos(t.X + dx, t.Y + dy)))));
+        world.Zones.SetResidential(near, true);
+        world.Zones.SetResidential(new GridPos(near.X - 1, near.Y), true);
+        Household family = ANewFamily(world, "Croft");
+        Assert.True(Household.TilesClippedOff(world, world.PlotFor(near, PlotShape.Quarters[2], family.Id)) >= 0, "The near pair would not take a house, so nothing is posed.");
+
+        HomeSite chosen = Household.ChooseSite(world, site, family.Id);
+        int yard = YardOf(world, chosen.Front, chosen.Facing, family.Id);
+        _output.WriteLine($"near {near}, square at {centre}; chose {chosen.Front}, yard {yard}: {chosen.WhyHere}");
+        Assert.True(yard >= Config.HomeSmallestYardTiles, $"The house at {chosen.Front} keeps {yard} tiles of yard.");
+        Assert.DoesNotContain("no painted spot", chosen.WhyHere);
+
+        int said = log.Entries.Count;
+        world.MarkHome(family.Id, chosen);
+        Assert.DoesNotContain(log.Entries.Skip(said), e => e.Message.Contains("Paint more land for houses", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// ⭐⭐ <b>A spot with a yard is taken wherever the paint has one, at any of the 64 turns — and where it has none the family still
+    /// builds, and the log says to paint more land</b> (D1398). Forty ragged patches of paint; wherever the chooser finds
+    /// no yard, every painted tile is asked by hand at every turn.
+    /// </summary>
+    [Fact]
+    public void TheChooserFindsAYardWhereverThePaintHasOne()
+    {
+        var log = new InMemoryLogSink();
+        (SimWorld world, GridPos centre) = ASquareWithAPath(_ => Array.Empty<GridPos>(), log: log);
+        Household family = ANewFamily(world, "Croft");
+        int withAYard = 0, without = 0, aLittle = 0, none = 0;
+        for (int patch = 0; patch < 40; patch++)
+        {
+            Paint(world, centre, 8, painted: false);
+            for (int i = 0; i < 25; i++)
+            {
+                // A ragged patch, two tiles in five of a 5×5, by hash so it is the same every run; the last ten have painted water in them,
+                // which a glance at the paint counts as yard and the fence does not.
+                var tile = new GridPos(centre.X + (i % 5) - 2, centre.Y + (i / 5) - 2);
+                int ground = PlotShape.ByHash((patch * 25) + i, 77, patch < 30 ? new[] { 0, 0, 0, 1, 1 } : new[] { 0, 0, 0, 0, 1, 1, 1, 1, 1, 2 });
+                world.Zones.SetResidential(tile, ground > 0);
+                world.SetTerrain(tile, ground == 2 ? Terrain.Water : Terrain.Grass);
+            }
+
+            HomeSite site;
+            try
+            {
+                site = Household.ChooseSite(world, world.Map.FoundingSite, family.Id);
+            }
+            catch (Household.NoRoomToBuildException)
+            {
+                Assert.False(AYardFitsSomewhere(world, family.Id), $"Patch {patch} has room for a house with a yard and none was sited.");
+                none++;
+                continue;
+            }
+
+            int yard = YardOf(world, site.Front, site.Facing, family.Id);
+            Assert.True(yard >= Config.HomeSmallestYardTiles || !AYardFitsSomewhere(world, family.Id), $"Patch {patch} has a spot with a yard; the house at {site.Front} keeps {yard}.");
+            Assert.Equal(yard < Config.HomeSmallestYardTiles, site.WhyHere.Contains("; no painted spot had room for a yard", StringComparison.Ordinal));
+            withAYard += yard >= Config.HomeSmallestYardTiles ? 1 : 0;
+            if (yard < Config.HomeSmallestYardTiles)
+            {
+                without++;
+                aLittle += yard > 0 ? 1 : 0;
+                int said = log.Entries.Count;
+                world.MarkHome(family.Id, site);
+                LogEntry told = Assert.Single(log.Entries.Skip(said), e => e.Message.Contains("Paint more land for houses", StringComparison.Ordinal));
+                _output.WriteLine(told.Message);
+                Assert.Contains(yard == 0 ? "is building without a yard" : $"is building with only {yard} tile of yard", told.Message);
+                Assert.Equal(LogCategory.Warning, told.Category);
+                world.CancelConstruction(world.HomeSiteFor(family.Id)!);
+            }
+        }
+
+        _output.WriteLine($"{withAYard} patches with a yard, {without} houses without one ({aLittle} with a tile), {none} with no room for a house");
+        Assert.True(withAYard > 10 && without > 3 && aLittle > 0, "The patches do not pose every case.");
+    }
+
+    /// <summary>
+    /// ⛔ <b>No house reaches over a neighbour's yard, at any turn</b> (D1398, Joe's picture: the Crofts' corner lay 0.20 of a tile over
+    /// the Groves' yard). Every tile round a neighbour at all 64 turns: a rectangle reaching into the neighbour's plot refuses the spot,
+    /// though none of the new plot's own tiles are the neighbour's.
+    /// </summary>
+    [Fact]
+    public void NoHouseReachesOverANeighboursYard()
+    {
+        (SimWorld world, GridPos centre) = ASquareWithAPath(_ => Array.Empty<GridPos>());
+        Household neighbour = ANewFamily(world, "Grove");
+        world.MarkHome(neighbour.Id, Household.ChooseSite(world, centre, neighbour.Id));
+        Household family = ANewFamily(world, "Croft");
+        int cornersOver = 0, taken = 0;
+        for (int i = 0; i < 17 * 17; i++)
+        {
+            var front = new GridPos(centre.X + (i % 17) - 8, centre.Y + (i / 17) - 8);
+            for (int k = 0; k < 64; k++)
+            {
+                Angle facing = Angle.FromTurnFraction(k, 64);
+                PlotShape plot = world.PlotFor(front, facing, family.Id);
+                bool over = world.HomeFootprintAt(front, facing).ReachedTiles().Any(t => world.Zones.PlotOwner(t) == neighbour.Id);
+                cornersOver += over && plot.Tiles.All(t => world.Zones.PlotOwner(t) == 0) && plot.Lane.All(t => world.Zones.PlotOwner(t) == 0) ? 1 : 0;
+                if (Household.TilesClippedOff(world, plot) >= 0)
+                {
+                    taken++;
+                    Assert.False(over, $"A house at {front} turned {k}/64 reaches over the neighbour's yard.");
+                }
+            }
+        }
+
+        _output.WriteLine($"{cornersOver} spots reach over the yard with the drawn edge alone; {taken} can be taken");
+        Assert.True(cornersOver > 0 && taken > 0, "Nothing was posed.");
     }
 
     /// <summary>
