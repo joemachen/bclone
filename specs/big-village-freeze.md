@@ -69,6 +69,7 @@ The game as it ships, windowed on the second screen, each run with its own copy 
 | 159 people, 20×, 70 s | 723 errors (some as it closed), one stall of 17.8 s | **0 errors** | 230 ms | 38 / 70 ms |
 | the same, again | | **0** | 246 ms | 40 / 73 ms |
 | the same, again | | **0** | 236 ms | 41 / 73 ms |
+| 159 again, with the painted yards of `7d2943ee` taken in | | **0** | 624 ms, of which 570 a step of the sim, a build running beside it | not timed |
 | 306 people, 10×, 250 s | froze in every long run, up to 86 s (D1400) | **0** | 626 ms, at a season's turn | 84 / 147 ms |
 
 .NET did 127 to 129 full clean-ups in each of the first three and 477 in the last, where one was enough to freeze it before. The engine's log held no error of any kind, on closing too.
