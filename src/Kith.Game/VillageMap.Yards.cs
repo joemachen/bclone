@@ -100,11 +100,9 @@ public partial class VillageMap
 {
     private static readonly Color Paper = new("#efe6d0");
     private static readonly Color TroddenEarth = new("#b9a17a");
-    private static readonly Color EndGrain = new("#d9b47c");
     private static readonly Color Timber = new("#8a6440");
     private static readonly Color TimberLight = new("#b08a5c");
     private static readonly Color TimberDark = new("#5a3e27");
-    private static readonly Color PlankColour = new("#c6a272");
     private static readonly Color Straw = new("#d9bf68");
     private static readonly Color SackColour = new("#d2bc8e");
     private static readonly Color YardStone = new("#b2ada2");

@@ -49,9 +49,10 @@ public partial class VillageMap
             Want(Has(shed, "fruit") && !Has(bare, "fruit"), "the orchard's fruit is not shown while held, or shown when there is none");
 
             List<RoofPiece> hives = Apiary(4, false, false), empty = Apiary(0, false, false), worn = Apiary(4, true, false), ruin = Apiary(4, false, true);
-            Want(!hives.Any(p => p.Kind == RoofPieceKind.Textured), "the apiary has a roof");
+            Want(!hives.Any(p => p.Kind == RoofPieceKind.Textured && p.Part != "honey crock"), "the apiary has a roof");
             Want(Has(hives, "bench") && Count(hives, "skep") == 3 && Has(hives, "skep coil") && Has(hives, "skep mouth"), $"the apiary is not a bench and three coiled skeps ({Count(hives, "skep")} skeps)");
-            Want(Count(hives, "honey crock") == 4 && !Has(empty, "honey crock"), $"the apiary shows {Count(hives, "honey crock")} crocks at a level of 4, or some with none");
+            int crocks = hives.Count(p => p.Part == "honey crock");
+            Want(crocks == 4 && !Has(empty, "honey crock"), $"the apiary shows {crocks} crocks at a level of 4, or some with none");
             Want(Has(worn, "skep hole") && !Has(hives, "skep hole") && worn.Any(p => p.Part == "grass"), "a worn apiary has no holed skep or grass, or a sound one has the hole");
             Want(Count(ruin, "bench") == 2 && Count(ruin, "skep") == 3 && !Has(ruin, "skep coil"), "a ruined apiary's bench is not in two, or its skeps stand");
             Want(!hives.Any(p => p.Part.StartsWith("bee", StringComparison.Ordinal) && p.Part != "bench" && p.Part != "bench shadow"), "the apiary's picture holds bees (they fly, they are not in the picture)");

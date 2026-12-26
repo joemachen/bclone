@@ -44,6 +44,9 @@ internal enum RoofMaterial
 
     /// <summary>Not a roof: what stands in the rarer workshops' yards (A651, `VillageMap.WorkshopThings.cs`).</summary>
     WorkshopThings,
+
+    /// <summary>Not a roof: what stands in the other eight of them (A653, `VillageMap.TradeThings.cs`).</summary>
+    TradeThings,
 }
 
 /// <summary>What a building is drawn as from above: a roof, or a shape that says what it is (`building-roofs.md §2`).</summary>
@@ -184,6 +187,7 @@ public partial class VillageMap
         [RoofMaterial.WorkThings] = WorkThingsAt,
         [RoofMaterial.RareThings] = RareThingsAt,
         [RoofMaterial.WorkshopThings] = WorkshopThingsAt,
+        [RoofMaterial.TradeThings] = TradeThingsAt,
     };
 
     /// <summary>The stockpile's ground, one painting a tile (A602, Joe's pick *"stockpile A"* of three, his *"stockpiles should not be transparent"*).</summary>
@@ -872,7 +876,7 @@ public partial class VillageMap
     /// edge had what is painted at the far edge show beside it: a dark mark by every bench (A651).
     /// </summary>
     internal static bool OfManyThings(RoofMaterial material) => material is RoofMaterial.YardThings or RoofMaterial.GardenBeds or RoofMaterial.HomeThings
-        or RoofMaterial.GoodsThings or RoofMaterial.WorkThings or RoofMaterial.RareThings or RoofMaterial.WorkshopThings;
+        or RoofMaterial.GoodsThings or RoofMaterial.WorkThings or RoofMaterial.RareThings or RoofMaterial.WorkshopThings or RoofMaterial.TradeThings;
 
     private CanvasTexture? RoofTextureOf(RoofMaterial material)
     {

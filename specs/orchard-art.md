@@ -8,6 +8,7 @@
 > outside git: `D:/Projects/brushes/orchard/` (`orchard_looks.jpg` the sheet; `game/` a scratch copy of `art` at `4b47c00f`;
 > `patch.py` the temporary hook; `render.gd` and `run.sh` the windowed render; `trees/` the fruit-tree atlas's Photoshop
 > script; `icons/` and `card/` the icons' and cards' scripts and their PNGs).
+> 🎨 **The orchard's ladder and fruit and the apiary's crocks and worn grass are painted since A653** (`VillageMap.TradeThings.cs`, `awaiting-paint.md §10`).
 
 ## 1. What is there today, read off the code (`4b47c00f`)
 
