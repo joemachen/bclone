@@ -3,7 +3,7 @@
 > **Status: ✅ batches 1 and 2 PAINTED AND IN THE GAME, merged into `main` and pushed (`b11b51a9`, A623, 2026-12-24): the vegetable beds, the handcart, the privy and the work
 > yards' ground (A620, Joe's *"Yes, A for all"*), then the woodshed, bench, sundial, water butt, doorstep and washing line (A621, his *"Yes to all"*).
 > ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME, merged and pushed (`1b518d4f`, in `ada6b66c`; A631, his *"A for all"*; A634).
-> 🔨 Batch 4, the windows' small parts, MOCKED (A637), waiting for his picks; nothing of it in the game. 🔨 Batch 7's birds PAINTED AND BUILT ON `art` (A639, his *"A for all"*), not merged. 🔨 Badges over buildings BUILT ON `art` (A640, the same words), not merged (§7).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> 🔨 Batch 4, the windows' small parts, MOCKED (A637), waiting for his picks; nothing of it in the game. ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). 🔨 Badges over buildings BUILT ON `art` (A640, the same words), not merged (§7).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked
@@ -87,7 +87,7 @@ owed medallion, the new-valley paper (30). The rename pencil and a store's tick 
 like one pointed at in Godot, so *held* wants a line of code. `UiLook.Bar` has to tint `bar-fill` if C is picked. The arrows typed inside words
 (*Settings ▾*, *Trade ▾*) were left as they are in the mocks.
 
-## 6. Batch 7, its birds (mocked A638; ✅ built on `art` A639, all A, not merged)
+## 6. Batch 7, its birds (mocked A638; ✅ built A639, all A; merged and pushed, `2b98fb6c`)
 
 Sheets 31–36 and `NOTE-birds.md`. Painted from above, heading up the page, wings level, up and pressed down; the ones on foot side on, facing right, standing,
 stepping and pecking. 256 px cells, the wingspan 900/1024 of a cell; sources in `D:/Projects/brushes/birds-badges/`.
