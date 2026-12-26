@@ -162,3 +162,10 @@ roof** (`UnderARoof(hasHome, inAnInfirmaryBed)`, `VillageMap.Indoors.cs`): both 
 it, as anyone going home is. A homeless patient with no bed, lying where they sleep, is still seen, with the face over their head
 (A321). The optional refinement — each sleeper in their own hair and skin, a child smaller, an elder grey (P1) — was mocked and not
 picked: it barely reads at the game's closest zoom. *(The skin since A544, so that a person in bed is the same person: `villager-art.md §3c`.)* Probe `school yard and the ward:` (its last four checks).
+
+## 8. The ward and its yard painted (A651) — on `art`, not merged
+
+Joe's *"A for all"* (`awaiting-paint.md §10`): the floor, beds, blankets, sleepers, stool and jar, sheets and shelf are paintings from `workshop_things.png`.
+A blanket is painted grey and dyed; a face is white and tinted to its owner's skin. **The stove is no longer drawn** (§6 and the probe above speak of it): it stood
+under its own chimney, which still marks its place and smokes. **The shelf and the bench moved** along the wall, to the side of the door with more room, because the
+doorstep lay over the jars.

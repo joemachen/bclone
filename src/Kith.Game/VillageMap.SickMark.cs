@@ -379,7 +379,7 @@ public partial class VillageMap
             // its round, at a size that reads the bed and larger than the face it replaces.
             List<RoofPiece> alone = PictureOfTheSickBed(tended: false), tendedBed = PictureOfTheSickBed(tended: true);
             bool Has(List<RoofPiece> pieces, string part) => pieces.Exists(p => p.Part == part);
-            foreach (string part in new[] { "picture", "picture floor", "picture rim", "bed", "pillow", "blanket", "sleeper head", "fever flush", "damp cloth" })
+            foreach (string part in new[] { "picture", "picture floor", "picture rim", "bed", "blanket", "sleeper head", "fever flush", "damp cloth" })
             {
                 Want(Has(alone, part), $"the picture has no {part}");
             }
@@ -411,10 +411,10 @@ public partial class VillageMap
             OpenWard(new YardKit(ward, new RoofFrame(Vector2.Zero, 0, 1f)), WardState(0, InfirmaryBeds, 1), 3, WardUnder(1.3f, 0.6f, Vector2.Zero, 1.1f));
             var wardParts = new HashSet<string>(ward.ConvertAll(p => p.Part));
             var bedParts = new HashSet<string>(tendedBed.ConvertAll(p => p.Part));
-            bedParts.ExceptWith(new[] { "picture shadow", "picture", "picture floor", "picture boards", "picture rim", "fever flush", "damp cloth" });
+            bedParts.ExceptWith(new[] { "picture shadow", "picture", "picture floor", "picture rim", "fever flush", "damp cloth" });
             Want(bedParts.IsSubsetOf(wardParts), $"the picture's bed is not the ward's (the ward has no {string.Join(", ", bedParts.Except(wardParts))})");
             Want(!wardParts.Contains("fever flush") && !wardParts.Contains("damp cloth"), "the ward's sleepers are fevered (they were not, A364)");
-            int wardBeds = ward.FindAll(p => p.Part == "bed" && p.Kind == RoofPieceKind.Fill).Count;
+            int wardBeds = ward.FindAll(p => p.Part == "bed" && p.Kind == RoofPieceKind.Textured).Count;
             Want(wardBeds == InfirmaryBeds, $"the ward has {wardBeds} beds (want {InfirmaryBeds})");
 
             // The straw and the sprig: painted, gold and green, thickest by the wall; no smoke of its own (call 2).

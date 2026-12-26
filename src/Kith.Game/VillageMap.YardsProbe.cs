@@ -244,7 +244,7 @@ public partial class VillageMap
 
             // The pen (§5): each material's strokes inside their roof; thinned with the zoom so they are never closer than 3 px —
             // a roof laid at 20, 40 and 160 px a tile keeps fewer at 20 and all at 160; hatching only on the faces darker than 1.
-            foreach (RoofMaterial m in Enum.GetValues<RoofMaterial>().Where(m => m is not (RoofMaterial.YardThings or RoofMaterial.SiteFrame or RoofMaterial.StockpileGround or RoofMaterial.GardenBeds or RoofMaterial.HomeThings or RoofMaterial.YardGround or RoofMaterial.GoodsThings or RoofMaterial.WorkThings or RoofMaterial.RareThings)))
+            foreach (RoofMaterial m in Enum.GetValues<RoofMaterial>().Where(m => m is not (RoofMaterial.YardThings or RoofMaterial.SiteFrame or RoofMaterial.StockpileGround or RoofMaterial.GardenBeds or RoofMaterial.HomeThings or RoofMaterial.YardGround or RoofMaterial.GoodsThings or RoofMaterial.WorkThings or RoofMaterial.RareThings or RoofMaterial.WorkshopThings)))
             {
                 var look = new RoofLook(RoofForm.Roof, m);
                 List<RoofPiece> drawn = Draw(look, 1.6f, 1.6f, 0, empty);

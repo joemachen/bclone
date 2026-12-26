@@ -41,6 +41,9 @@ internal enum RoofMaterial
 
     /// <summary>Not a roof: what stands in the rarer yards (A649, `VillageMap.RareThings.cs`).</summary>
     RareThings,
+
+    /// <summary>Not a roof: what stands in the rarer workshops' yards (A651, `VillageMap.WorkshopThings.cs`).</summary>
+    WorkshopThings,
 }
 
 /// <summary>What a building is drawn as from above: a roof, or a shape that says what it is (`building-roofs.md §2`).</summary>
@@ -180,6 +183,7 @@ public partial class VillageMap
         [RoofMaterial.GoodsThings] = GoodsThingsAt,
         [RoofMaterial.WorkThings] = WorkThingsAt,
         [RoofMaterial.RareThings] = RareThingsAt,
+        [RoofMaterial.WorkshopThings] = WorkshopThingsAt,
     };
 
     /// <summary>The stockpile's ground, one painting a tile (A602, Joe's pick *"stockpile A"* of three, his *"stockpiles should not be transparent"*).</summary>
@@ -863,6 +867,13 @@ public partial class VillageMap
         }
     }
 
+    /// <summary>
+    /// A sheet of many things, each in its own box: never repeated, as a roof's painting is. Repeated, a thing in a box at the sheet's
+    /// edge had what is painted at the far edge show beside it: a dark mark by every bench (A651).
+    /// </summary>
+    internal static bool OfManyThings(RoofMaterial material) => material is RoofMaterial.YardThings or RoofMaterial.GardenBeds or RoofMaterial.HomeThings
+        or RoofMaterial.GoodsThings or RoofMaterial.WorkThings or RoofMaterial.RareThings or RoofMaterial.WorkshopThings;
+
     private CanvasTexture? RoofTextureOf(RoofMaterial material)
     {
         if (_roofTextures is null)
@@ -877,7 +888,12 @@ public partial class VillageMap
                     continue;
                 }
 
-                _roofTextures[m] = new CanvasTexture { DiffuseTexture = painting, TextureFilter = TextureFilterEnum.LinearWithMipmaps };
+                _roofTextures[m] = new CanvasTexture
+                {
+                    DiffuseTexture = painting,
+                    TextureFilter = TextureFilterEnum.LinearWithMipmaps,
+                    TextureRepeat = OfManyThings(m) ? TextureRepeatEnum.Disabled : TextureRepeatEnum.ParentNode,
+                };
             }
         }
 

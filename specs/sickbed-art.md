@@ -282,3 +282,6 @@ only when tended; the stool and jar inside the picture stay. **Probe** `sick on 
 **red-checked 4 mutants, 3 red** (left of it, its foot off the face's size, inside the round) (`D:/Projects/brushes/sick-in-bed/red/redcheck486.log`);
 **1 zero, written down:** the call site without the jar — no probe draws a frame; the render is its evidence. **Seen** windowed on the
 Ashbourne copy at three zooms against A485: `D:/Projects/brushes/sick-in-bed/sick_in_bed_jar.jpg`.
+
+**Painted (A651, on `art`, not merged):** the ward's bed and floor are paintings now (`awaiting-paint.md §10`), and so is this picture: bed, blanket, face, flush, damp cloth, stool,
+jar and boards, all from `workshop_things.png`. Its round, rim and shadow are drawn as before.

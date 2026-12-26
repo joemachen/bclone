@@ -5,7 +5,7 @@
 > ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME, merged and pushed (`1b518d4f`, in `ada6b66c`; A631, his *"A for all"*; A634).
 > ✅ Batch 4, the windows' small parts, PAINTED AND IN THE GAME, merged and pushed (`ac501841`, A643, his *"A for all"*). ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). ✅ Badges over buildings IN THE GAME, merged and pushed (`1fb5a1af`, A640, the same words) (§7).
 > ✅ Batch 5, the yards in most villages: both rounds PAINTED AND IN THE GAME merged and pushed (`7d2943ee`; A647, A649, his *"A for all"* to each) (§8).
-> 🎨 Batch 13, the rarer workshops, round one of two: mocked on `art` (A650), waiting for his picks (§10).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> 🎨 Batch 13, the rarer workshops: round one of two PAINTED AND IN THE GAME on `art` (A651, his *"A for all"*), its merge at his word; round two not started (§10).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked
@@ -192,7 +192,7 @@ Sheets 56–61 and `NOTE-yards.md`. Two mock sheets on one layout, 2048 painted,
 - A household's card, the garden's words and what a click hits are unchanged.
 - **Probe:** `work things:` and `rare things:` (`VillageMap.WorkThingsProbe.cs`, `VillageMap.RareThingsProbe.cs`, batch 5), `goods painted:` (batch 3), `home things:` (`TheHomeThingsHold`) and `kitchen garden and rye:` (`VillageMap.GardenProbe.cs`), which read what each laid piece shows on its sheet.
 
-## 10. Batch 13 — the rarer workshops (🎨 round one mocked A650, waiting for Joe's picks; round two not started)
+## 10. Batch 13 — the rarer workshops (🎨 round one painted and in the game on `art`, A651; round two not started)
 
 Round one is the six he builds most, counted in his 25 newest villages: tailor and mine 19 each, library 18, bakery 16, herbalist or infirmary 15. Round two is the rest, each in five or fewer: smokehouse 5, orchard and apiary 4 each, sawpit, mason, clay pit and kiln 3 each, creamery 1.
 
@@ -209,5 +209,16 @@ Sheets 72–75 and `NOTE-workshops.md`. Two mock sheets on one layout, 2048 pain
 
 - New with either: each herb is its own plant, and the oven's fire shows only while the bakery works.
 - One painting serves many: a blanket is painted grey and dyed to the ward's six colours, a face white and tinted to its owner's skin (A544). The bed is also the picture over a sick house (`SickBed`), so it changes with the pick.
-- To put right when painted: the library's benches and sundial show a sliver of a neighbour on their sheet (the bench's box touches the sheet's left edge, and the picture wraps); the tailor's wool touches the cloth; the ward's stove stands under its own chimney and is never seen.
+- To put right when painted (✅ all done, below): the library's benches and sundial show a sliver of a neighbour on their sheet (the bench's box touches the sheet's left edge, and the picture wraps); the tailor's wool touches the cloth; the ward's stove stands under its own chimney and is never seen.
 - Not mocked: the herbalist's garden half laid out while the hut goes up (A622). It follows the pick.
+
+### Built (A651) — every pick A, Joe's *"A for all"*
+
+- **One sheet,** `textures/buildings/workshop_things.png` (1024 square, thirty-five things): the approved A paintings pixel for pixel, and six painted since — a bare bed, a seeded bed, an empty rack, a peg, the damp cloth and the flush. Sources `D:/Projects/brushes/yards/`: `ps/workshop_new.jsx` (55 seconds) and `ps/pack_ws.py`, which packs the lot with clear margins.
+- **In the game:** `VillageMap.WorkshopThings.cs` lays them. The drawn versions, and the colours only they used, are gone from `VillageMap.Yards.cs`, `.Herbalist.cs`, `.Infirmary.cs` and `.Sickroom.cs`.
+- **At work only:** the ore in the tub and on the heap, the oven's fire, the cloths on the tailor's line.
+- **The garden going up** (A622) uses the same paintings, stone by stone and panel by panel. Its fence is now the finished garden's three sides; it used to weave a fourth, along the wall, that vanished when the hut was done. The builders' cord is still a line, the same one every building site has.
+- **Put right:** the thin black marks by the library's benches and sundial. None of the sheets of many things repeats any more, the sundial has a clear place on `home_things.png`, and the bench's box is trimmed. The tailor's wool lies clear of the cloth.
+- **Found and put right:** the infirmary's doorstep lay over its remedy shelf, so the shelf and the bench moved along the wall, to the side with more room.
+- **Left out:** the ward's stove. It stood under its own chimney and was never seen.
+- **Probe** `workshop things:` reads the paintings' own solid pixels.
