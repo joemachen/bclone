@@ -879,11 +879,6 @@ public sealed partial class BuildCardButton : Button
 /// </summary>
 public sealed partial class BuildCardFace : Control
 {
-    /// <summary>The palette's gold leaf (<c>ui-assets.md §1.4</c>).</summary>
-    private static readonly Color GoldLeaf = new("#c4983e");
-
-    private static readonly Color Pen = new("#2a2018");
-
     private bool _owed;
 
     public BuildCardFace()
@@ -938,7 +933,6 @@ public sealed partial class BuildCardFace : Control
         var centre = new Vector2(
             ((Size.X + BuildCardButton.PaintingWidth) / 2f) - 8f,
             Size.Y - BuildCardButton.Inset - 8f);
-        DrawCircle(centre, 6f, GoldLeaf);
-        DrawArc(centre, 6f, 0f, Mathf.Tau, 24, Pen, 1f, true);
+        UiLook.DrawMark(this, "owed", new Rect2(centre - new Vector2(8f, 8f), new Vector2(16f, 16f)));
     }
 }

@@ -119,6 +119,7 @@ internal static partial class OakLook
         TopBoards(theme);
         BuildBar(theme);
         Alerts(theme);
+        SmallParts(theme);
 
         // ---- row 14: the scrollbar's grabber in walnut ----
         foreach ((string state, string file) in new[] { ("grabber", "grabber"), ("grabber_highlight", "grabber_hover"), ("grabber_pressed", "grabber_held") })

@@ -451,6 +451,7 @@ public partial class Main : Control
         }
 
         faults.AddRange(_newGameAsOpened.Select(f => "as it opened, " + f));
+        MarksPainted(_newGame, faults, "the new valley");
         faults.AddRange(_newGame.ScreenFaults()); // A148-A149: footer, ring, panel, seed box (new-game-screen.md §12.7)
 
         GD.Print(faults.Count == 0
@@ -514,6 +515,7 @@ public partial class Main : Control
             _title.Config, new[] { new TitleScreen.SaveListing("user://probe-no-such.save", "A posed village — Year 1", null) }, BuildVersion, TheTitlesSettings());
         AddChild(posed);
         faults.AddRange(TitleScreen.WhatASavedTitleShows(posed));
+        MarksPainted(posed, faults, "the title");
         RemoveChild(posed);
         posed.QueueFree();
         _settings = settingsWere;
@@ -3194,13 +3196,13 @@ public partial class Main : Control
             node => (node.Condition is TechCondition.KnowsTechnique or TechCondition.QuarryStands ? TechState.Known : TechState.InSight, 1, 1),
             node => node.Condition == TechCondition.KnowsTechnique,
             _ => null);
-        foreach ((string id, Color want, string why) in new[]
+        foreach ((string id, string want, string why) in new[]
         {
-            ("cobbled-roads", UiLook.Warned, "held only in people"),
-            ("gravel-roads", UiLook.Known, "a quarry standing"),
+            ("cobbled-roads", "lore_tick_risk", "held only in people"),
+            ("gravel-roads", "lore_tick", "a quarry standing"),
         })
         {
-            if (_treeView.TickInkOf(id) is not Color ink || ink != want)
+            if (_treeView.TickOf(id) != want)
             {
                 faults.Add($"{id} known with {why} is not ticked in its ink");
             }
@@ -6197,20 +6199,20 @@ public partial class Main : Control
     /// *"17 villagers"* is the number; *"11 adults and 4 children"* is the one that tells you
     /// whether the village is growing or ageing out, which is the question a generational game
     /// is about. ~~The laborer count is the Professions panel's, put where it is read~~ — off the bar since D816 (Joe's
-    /// play note 5: it is in Professions, beside the able adults it is one of). The dots
-    /// are the map's own villager colours, so a child on the bar and a child in the valley are
+    /// play note 5: it is in Professions, beside the able adults it is one of). The figures'
+    /// clothes are the map's own villager colours (dots until A643), so a child on the bar and a child in the valley are
     /// one fact.
     /// </remarks>
     private HBoxContainer BuildVillagersBox()
     {
         HBoxContainer counts = BarRow();
-        _populationCell = AddBarCell(counts, WorldChip(VillageMap.AdultColour), "villagers", HeadcountWidth);
+        _populationCell = AddBarCell(counts, OfThePeople("person_villager"), "villagers", HeadcountWidth);
         _adultsCell = AddBarCell(counts, null, "adults", HeadcountWidth);
-        _childrenCell = AddBarCell(counts, WorldChip(VillageMap.ChildColour), "children", HeadcountWidth);
+        _childrenCell = AddBarCell(counts, OfThePeople("person_child"), "children", HeadcountWidth);
 
         // ⭐ AND HOW MANY OF THEM ARE AT SCHOOL (Joe's play note 5, D817) — "students" (his word).
         _inSchoolCell = AddBarCell(counts, null, "students", HeadcountWidth);
-        _eldersCell = AddBarCell(counts, WorldChip(VillageMap.ElderColour), "elders", HeadcountWidth);
+        _eldersCell = AddBarCell(counts, OfThePeople("person_elder"), "elders", HeadcountWidth);
 
         // Households beside the people since the strip (hud.md §6.4); they were on the clock's line.
         _householdsLabel = Muted(string.Empty);
@@ -6428,8 +6430,11 @@ public partial class Main : Control
         SizeFlagsVertical = SizeFlags.ShrinkCenter,
     };
 
+    /// <summary>One of the villagers' box's figures, 20 tall; the empty paper at its sides is let go, so the row keeps its room.</summary>
+    private static TextureRect OfThePeople(string who) => UiLook.Picture(who, 12, 20, TextureRect.StretchModeEnum.KeepAspectCovered);
+
     /// <summary>
-    /// A world thing's colour in the bar — a villager, a good — inked on a square of the world's parchment (D637), so a
+    /// A world thing's colour in the bar — a good with no icon of its own — inked on a square of the world's parchment (D637), so a
     /// dark villager or a pale flour reads on the bar as it does in the valley. Same 10 px as <see cref="Chip"/>.
     /// </summary>
     private static ColorRect WorldChip(Color colour)
@@ -8165,7 +8170,6 @@ public partial class Main : Control
         {
             var header = new Button
             {
-                Text = startOpen ? $"▾ {title}" : $"▸ {title}",
                 Flat = true,
                 Alignment = HorizontalAlignment.Left,
                 ToggleMode = true,
@@ -8173,6 +8177,7 @@ public partial class Main : Control
             };
 
             contents.Visible = startOpen;
+            PenMarks.Fold(header, title, startOpen, wood: true);
 
             header.AddThemeFontSizeOverride("font_size", 12);
             UiLook.Header(header);
@@ -8180,7 +8185,7 @@ public partial class Main : Control
             header.Toggled += open =>
             {
                 contents.Visible = open;
-                header.Text = open ? $"▾ {title}" : $"▸ {title}";
+                PenMarks.Fold(header, title, open, wood: true);
                 SettingsChanged();
             };
 
@@ -8544,6 +8549,8 @@ public partial class Main : Control
 
         var smaller = new Button { Text = "−", Flat = true };
         var bigger = new Button { Text = "+", Flat = true };
+        PenMarks.On(smaller, wood: false);
+        PenMarks.On(bigger, wood: false);
 
         // ⭐ Whole percents on the dial's steps (D504): five hundredths added as floats drifted off
         // the steps, and the file holds what the dial reads.

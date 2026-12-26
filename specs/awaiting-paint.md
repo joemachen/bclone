@@ -3,7 +3,7 @@
 > **Status: ✅ batches 1 and 2 PAINTED AND IN THE GAME, merged into `main` and pushed (`b11b51a9`, A623, 2026-12-24): the vegetable beds, the handcart, the privy and the work
 > yards' ground (A620, Joe's *"Yes, A for all"*), then the woodshed, bench, sundial, water butt, doorstep and washing line (A621, his *"Yes to all"*).
 > ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME, merged and pushed (`1b518d4f`, in `ada6b66c`; A631, his *"A for all"*; A634).
-> 🔨 Batch 4, the windows' small parts, MOCKED (A637), waiting for his picks; nothing of it in the game. ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). ✅ Badges over buildings IN THE GAME, merged and pushed (`1fb5a1af`, A640, the same words) (§7).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> 🔨 Batch 4, the windows' small parts, PAINTED AND BUILT ON `art` (A643, his *"A for all"*), not merged. ✅ Batch 7's birds PAINTED AND IN THE GAME, merged and pushed (`2b98fb6c`, A639, his *"A for all"*). ✅ Badges over buildings IN THE GAME, merged and pushed (`1fb5a1af`, A640, the same words) (§7).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked
@@ -62,10 +62,10 @@ Mocked on sheets 10 to 16 (2026-12-25), painted in Photoshop for the mocks thems
 
 **As built:** `stock-piles.md §12`.
 
-## 5. Batch 4 — the windows' small parts
+## 5. Batch 4 — the windows' small parts (mocked A637; ✅ built A643, all A; on `art`)
 
 Mocked on sheets 19 to 30 (2026-12-25), painted in Photoshop for the mocks themselves (`D:/Projects/brushes/window-parts/ps/parts.jsx`), at his
-*"mock up the next painting set"*. **Not picked yet; nothing of it is in the game.** The advice is A of everything.
+*"mock up the next painting set"*. **Picked: *"A for all"*, choices 1 to 9 and every single painting.**
 
 | | A | B | C |
 |---|---|---|---|
@@ -86,6 +86,17 @@ owed medallion, the new-valley paper (30). The rename pencil and a store's tick 
 **For the build:** a mark is one white master tinted by where it stands (ink, rubric pointed at, lapis held, faint off; cream on wood). A slider held looks
 like one pointed at in Godot, so *held* wants a line of code. `UiLook.Bar` has to tint `bar-fill` if C is picked. The arrows typed inside words
 (*Settings ▾*, *Trade ▾*) were left as they are in the mocks.
+
+**As built (A643).** `OakLook.Parts.cs` is the one table of roles, files and master sizes; `UiLook.Mark`, `DrawMark`, `Picture`, `Bar` and `Slider` hand them out.
+- **Marks** (`PenMarks.cs`): the site still types ✕ − + ⠿ ✎ ✓; the character is the button's word, unseen, and measures it, so no row grew. Each mark is
+  drawn on a sheet of its own (`MarkFace`), never on its button: a texture filter belongs to a whole canvas item, and the button's squashed plaque smeared.
+- **Slider:** Godot has one icon for pointed at and held; the held stud is put on while it is dragged.
+- **Bars:** `bar-trough` and `bar-paint`, green in the painting, no tint. `bar-track` and `bar-fill` are deleted.
+- **Top board:** the figures are cut to 12 px wide; at more, the four boards ran past the room at the narrowest window.
+- **A site on its card** is a painted plot with its frame rising by the work done; an edge is drawn over it only while its colour says something.
+- **Painted after the mocks:** the tick in the warning ink, the stud when off, the founder's ground, *Found* pointed at (deeper, for its words).
+- **Probe:** `oak look:` holds every part to its file (`Main.SmallPartsProbe.cs`), every typed mark to a painting on its own sheet, the bars to green, the
+  held stud to its own picture, a number's arrows to no slab; the title and new-valley lines ask the same of theirs, and *Found*'s words 4.5 : 1.
 
 ## 6. Batch 7, its birds (mocked A638; ✅ built A639, all A; merged and pushed, `2b98fb6c`)
 

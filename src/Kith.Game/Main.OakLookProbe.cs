@@ -166,14 +166,15 @@ public partial class Main
         Theme godots = ThemeDB.GetDefaultTheme();
         Color Of(string name) => (oak.HasColor(name, "LineEdit") ? oak : godots).GetColor(name, "LineEdit");
         Texture2D cross = (oak.HasIcon("clear", "LineEdit") ? oak : godots).GetIcon("clear", "LineEdit");
-        if (oak.GetStylebox("normal", "LineEdit") is not StyleBoxFlat field || OakPixels(cross) is not { } drawn)
+        if (oak.GetStylebox("normal", "LineEdit") is not PaintedPatch boxPatch || OakPixels(boxPatch.Texture) is not { } boxed || OakPixels(cross) is not { } drawn)
         {
             faults.Add("a text box has no field, or no ✕, to measure");
         }
         else
         {
+            Color field = boxed.GetPixel(boxed.GetWidth() / 2, boxed.GetHeight() / 2) with { A = 1f };
             Color strongest = Enumerable.Range(0, drawn.GetWidth() * drawn.GetHeight()).Select(i => drawn.GetPixel(i % drawn.GetWidth(), i / drawn.GetWidth())).MaxBy(p => p.A);
-            double Reads(Color ink) => OakRatio(field.BgColor.Blend(ink), field.BgColor);
+            double Reads(Color ink) => OakRatio(field.Blend(ink), field);
             hintReads = Reads(Of("font_placeholder_color"));
             typedReads = Reads(Of("font_color"));
             crossReads = Reads(strongest * Of("clear_button_color"));
@@ -188,9 +189,9 @@ public partial class Main
                 faults.Add($"a text box's ✕ reads at {crossReads:F2}:1, held at {crossHeld:F2}:1 (want 4)");
             }
 
-            Color tan = field.BgColor.Blend(Of("selection_color"));
+            Color tan = field.Blend(Of("selection_color"));
             selectedReads = OakRatio(tan.Blend(Of("font_selected_color")), tan);
-            double marked = OakRatio(tan, field.BgColor);
+            double marked = OakRatio(tan, field);
             if (selectedReads < 7 || marked < 1.2)
             {
                 faults.Add($"a text box's selected words read at {selectedReads:F2}:1 on the selection (want 7), the selection at {marked:F2}:1 on the field (want 1.2)");
@@ -250,9 +251,10 @@ public partial class Main
         string seven = TheOakPassSevenStands(faults);
         string eight = TheOakPassEightStands(oak, faults);
         string nine = TheOakPassNineStands(oak, faults);
+        string small = TheSmallPartsArePainted(oak, faults);
 
         return faults.Count == 0
-            ? $"[widths] oak look: ✅ {framed}; {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {heights}; {seven}; {eight}; {nine}; {OakLook.Parts.Length} painted parts at their masters, mipmapped; the game's window wears it, "
+            ? $"[widths] oak look: ✅ {framed}; {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {heights}; {seven}; {eight}; {nine}; {small}; {OakLook.Parts.Length} painted parts at their masters, mipmapped; the game's window wears it, "
               + $"the window, card, band, plaque and grabber its parts; the five seams dress their controls; the words read at {worst:F2}:1 at the paper's edges, the cream at "
               + $"{bandWorst:F2}:1 on the band, a text box's hint at {hintReads:F2}:1, its typed word at {typedReads:F2}:1, its ✕ at {crossReads:F2}:1 and held at {crossHeld:F2}:1, its selected words at {selectedReads:F2}:1; "
               + $"the heights' file: {file}; the Dev bar names no look"

@@ -293,9 +293,9 @@ internal sealed partial class RecordsMedallion : Control
     {
         var c = new Vector2(Size.X / 2f, Size.Y / 2f);
         float r = (Size.Y / 2f) - 3f;
-        DrawCircle(c, r, UiLook.Empty);
-        DrawArc(c, r, 0, Mathf.Tau, 64, UiLook.Text, 2f, true);
-        DrawArc(c, r - 4f, 0, Mathf.Tau, 64, UiLook.Faint, 1f, true);
+        Rect2 Middle(float side) => new(c - (Vector2.One * side / 2f), Vector2.One * side);
+        UiLook.DrawMark(this, "ring_ground", Middle(r * 1.9f));
+        UiLook.DrawMark(this, "portrait_ring", Middle(Size.Y * 1.14f)); // the penwork every portrait wears
         if (Icon is not null)
         {
             float side = r * 1.15f;
@@ -309,11 +309,8 @@ internal sealed partial class RecordsFlourish : Control
 {
     public override void _Draw()
     {
-        float mid = Size.Y / 2f, cx = Size.X / 2f;
-        Color ink = UiLook.Faint;
-        DrawLine(new Vector2(12f, mid), new Vector2(cx - 8f, mid), ink, 1f, true);
-        DrawLine(new Vector2(cx + 8f, mid), new Vector2(Size.X - 12f, mid), ink, 1f, true);
-        DrawColoredPolygon(new[] { new Vector2(cx - 6f, mid), new Vector2(cx, mid - 4f), new Vector2(cx + 6f, mid), new Vector2(cx, mid + 4f) }, ink);
+        float wide = Mathf.Min(Size.X - 12f, 140f); // ten times its height, as painted
+        UiLook.DrawMark(this, "records_flourish", new Rect2((Size.X - wide) / 2f, (Size.Y / 2f) - (wide / 20f), wide, wide / 10f));
     }
 }
 
@@ -335,30 +332,31 @@ internal sealed partial class RecordsEveryoneSince : Control
         float x0 = (Size.X - (System.Math.Min(all, perRow) * Step)) / 2f;
         for (int i = 0; i < all; i++)
         {
-            Color ink = i < Alive ? UiLook.Text : UiLook.Ghost;
-            var head = new Vector2(x0 + ((i % perRow) * Step) + (Step / 2f), 5f + ((i / perRow) * RowTall));
-            DrawCircle(head, 2.4f, ink);
-            DrawColoredPolygon(new[] { head + new Vector2(-3.2f, 13f), head + new Vector2(-2.2f, 4f), head + new Vector2(2.2f, 4f), head + new Vector2(3.2f, 13f) }, ink);
+            // A crowd's mix and nothing more: which figure stands where says nothing about who it is.
+            string figure = (i * 7 % 5) switch { 0 or 3 => "soul_man", 1 or 4 => "soul_woman", _ => "soul_child" };
+            UiLook.DrawMark(this, figure, new Rect2(x0 + ((i % perRow) * Step), (i / perRow) * RowTall, Step, RowTall), i < Alive ? UiLook.Text : UiLook.Ghost with { A = 0.42f });
         }
     }
 }
 
-/// <summary>A shelf's share met, as a thin inked bar beside its heading (art spec §3).</summary>
+/// <summary>A shelf's share met, beside its heading (art spec §3): the share bars' trough and paint.</summary>
 internal sealed partial class RecordsShelfBar : Control
 {
     public float Share { get; set; }
 
     public override void _Draw()
     {
-        float y = Size.Y / 2f;
-        var whole = new Rect2(0, y - 4f, Size.X, 8f);
-        DrawRect(whole, UiLook.Empty);
-        DrawRect(new Rect2(0, y - 4f, Size.X * Mathf.Clamp(Share, 0f, 1f), 8f), UiLook.Stamp);
-        DrawRect(whole, UiLook.Faint, false, 1f);
+        const float tall = 12f;
+        float y = (Size.Y - tall) / 2f;
+        DrawStyleBox(UiLook.Bar(fill: false), new Rect2(0, y, Size.X, tall));
+        if (Share > 0f)
+        {
+            DrawStyleBox(UiLook.Bar(fill: true), new Rect2(0, y, Mathf.Max(10f, Size.X * Mathf.Clamp(Share, 0f, 1f)), tall));
+        }
     }
 }
 
-/// <summary>One plain silhouette for whatever is not met yet — a roof and walls, or a ringed <i>?</i> for a field or beast — so no shape is given away.</summary>
+/// <summary>One plain silhouette for whatever is not met yet — a house, or a sack for a field or beast — so no shape is given away.</summary>
 internal sealed partial class RecordsSilhouette : Control
 {
     public bool Sheaf { get; set; }
@@ -366,22 +364,13 @@ internal sealed partial class RecordsSilhouette : Control
     public override void _Draw()
     {
         var c = new Vector2(Size.X / 2f, Size.Y / 2f);
-        Color ink = UiLook.Ghost;
-        if (!Sheaf)
-        {
-            DrawPolyline(new[] { c + new Vector2(-14, 14), c + new Vector2(-14, -2), c + new Vector2(0, -14), c + new Vector2(14, -2), c + new Vector2(14, 14), c + new Vector2(-14, 14) }, ink, 1.5f, true);
-            DrawRect(new Rect2(c + new Vector2(-3, 4), new Vector2(6, 10)), ink, false, 1.2f);
-            return;
-        }
-
-        DrawArc(c, 12f, 0, Mathf.Tau, 32, ink, 1.5f, true);
-        DrawString(GetThemeFont("font", "Label"), c + new Vector2(-6, 7), "?", HorizontalAlignment.Center, 12, 18, ink);
+        UiLook.DrawMark(this, Sheaf ? "unmet_field" : "unmet_building", new Rect2(c - new Vector2(23f, 23f), new Vector2(46f, 46f)));
     }
 }
 
 /// <summary>
 /// ⭐ A standing's shape, so it is never carried by colour alone (art spec §4.1): a full seal, secure; a ring half filled,
-/// exposed; a cross, lost; a dash, not worked out yet.
+/// exposed; a cross, lost; a dash, not worked out yet. Painted, a third larger than its room (A643).
 /// </summary>
 internal sealed partial class RecordsStandingMark : Control
 {
@@ -398,25 +387,14 @@ internal sealed partial class RecordsStandingMark : Control
     public override void _Draw()
     {
         var c = new Vector2(Size.X / 2f, Size.Y / 2f);
-        float r = (Mathf.Min(Size.X, Size.Y) / 2f) - 1.5f;
-        Color ink = InkOf(Kind);
-        switch (Kind)
+        string mark = Kind switch
         {
-            case Main.Standing.Secure:
-                DrawCircle(c, r, ink);
-                DrawArc(c, r, 0, Mathf.Tau, 24, UiLook.Text * new Color(1, 1, 1, 0.6f), 1f, true);
-                break;
-            case Main.Standing.Exposed:
-                DrawArc(c, r - 0.5f, 0, Mathf.Tau, 24, ink, 1.6f, true);
-                DrawColoredPolygon(Enumerable.Range(0, 13).Select(i => c + (new Vector2(Mathf.Cos(Mathf.Pi * i / 12f), Mathf.Sin(Mathf.Pi * i / 12f)) * (r - 0.5f))).ToArray(), ink);
-                break;
-            case Main.Standing.Lost:
-                DrawLine(c + new Vector2(-r, -r), c + new Vector2(r, r), ink, 2.2f, true);
-                DrawLine(c + new Vector2(-r, r), c + new Vector2(r, -r), ink, 2.2f, true);
-                break;
-            default:
-                DrawLine(c + new Vector2(-r * 0.7f, 0), c + new Vector2(r * 0.7f, 0), ink, 2f, true);
-                break;
-        }
+            Main.Standing.Secure => "standing_secure",
+            Main.Standing.Exposed => "standing_exposed",
+            Main.Standing.Lost => "standing_lost",
+            _ => "standing_unknown",
+        };
+        Vector2 side = Vector2.One * (Mathf.Min(Size.X, Size.Y) * 1.3f);
+        UiLook.DrawMark(this, mark, new Rect2(c - (side / 2f), side));
     }
 }

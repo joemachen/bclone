@@ -155,14 +155,14 @@ public partial class TechTreeView : Control
     public int BandSaysAt => _bandSays.GetThemeFontSize("font_size");
 
     /// <summary>The ink of a known chip's tick — the warning ink where it is known only in people (D1210) — or null: the probe's.</summary>
-    public Color? TickInkOf(string id) =>
-        _chips.FirstOrDefault(c => c.Node.Id == id) is { Look: Look.Known } chip ? TickInk(chip) : null;
+    public string? TickOf(string id) =>
+        _chips.FirstOrDefault(c => c.Node.Id == id) is { Look: Look.Known } chip ? TickOf(chip) : null;
 
     /// <summary>The band's last line as it reads now — the probe's (D1210: a road says who holds it).</summary>
     public string BandFar => _bandFar.Text;
 
-    /// <summary>A known chip's tick: the warning ink while only living people hold it (D1210), the known ink otherwise — drawn and probed alike.</summary>
-    private static Color TickInk(Chip chip) => chip.AtRisk ? UiLook.Warned : UiLook.Known;
+    /// <summary>A known chip's painted tick: in the warning ink while only living people hold it (D1210), the known ink otherwise — drawn and probed alike.</summary>
+    private static string TickOf(Chip chip) => chip.AtRisk ? "lore_tick_risk" : "lore_tick";
 
     /// <summary>The technique the band is saying, or null — the probe's.</summary>
     public string? Shown => _shown?.Node.Id;
@@ -558,7 +558,6 @@ public partial class TechTreeView : Control
     /// <summary>Over the chips: the ticks, the learned-with rings and brackets (§3.4), and the ring on the band's chip.</summary>
     private void DrawOver()
     {
-        Color ink = UiLook.TreeEdge;
         foreach ((Chip chip, IReadOnlyList<Chip> others) in _with)
         {
             if (chip.Look == Look.Unseen)
@@ -567,8 +566,7 @@ public partial class TechTreeView : Control
             }
 
             Vector2 c = chip.At + new Vector2(ChipWidth - 14f, 10f);
-            _marks.DrawArc(c - new Vector2(3f, 0f), 4f, 0f, Mathf.Tau, 16, ink, 1.5f);
-            _marks.DrawArc(c + new Vector2(3f, 0f), 4f, 0f, Mathf.Tau, 16, ink, 1.5f);
+            UiLook.DrawMark(_marks, "lore_rings", new Rect2(c - new Vector2(10f, 6.7f), new Vector2(20f, 13.3f)));
 
             // A bracket only to the next of its moment beside it in the row, where no line already joins them.
             foreach (Chip other in others)
@@ -581,7 +579,7 @@ public partial class TechTreeView : Control
                     float under = chip.At.Y + ChipHeight + 3f;
                     float l = chip.At.X + 10f;
                     float r = other.At.X + ChipWidth - 10f;
-                    _marks.DrawPolyline(new[] { new Vector2(l, under - 3f), new Vector2(l, under), new Vector2(r, under), new Vector2(r, under - 3f) }, ink, 1.5f);
+                    _marks.DrawStyleBox(UiLook.Skin("lore_bracket"), new Rect2(l, under - 4f, r - l, 6f));
                 }
             }
         }
@@ -591,13 +589,13 @@ public partial class TechTreeView : Control
             if (chip.Look == Look.Known)
             {
                 Vector2 o = chip.At + new Vector2(ChipWidth - 22f, ChipHeight - 14f);
-                _marks.DrawPolyline(new[] { o, o + new Vector2(4f, 5f), o + new Vector2(12f, -5f) }, TickInk(chip), 2.5f);
+                UiLook.DrawMark(_marks, TickOf(chip), new Rect2(o + new Vector2(-3f, -8f), new Vector2(20f, 15.5f)));
             }
         }
 
         if (_shown is not null)
         {
-            _marks.DrawRect(new Rect2(_shown.At - new Vector2(2f, 2f), new Vector2(ChipWidth + 4f, ChipHeight + 4f)), UiLook.SelectedEdge, false, 2f);
+            _marks.DrawStyleBox(UiLook.Skin("lore_chosen"), new Rect2(_shown.At - new Vector2(5f, 5f), new Vector2(ChipWidth + 10f, ChipHeight + 10f)));
         }
     }
 
@@ -608,7 +606,7 @@ public partial class TechTreeView : Control
         card.AddThemeStyleboxOverride("panel", UiLook.TechCard(skin));
 
         var box = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        box.AddThemeConstantOverride("separation", 3);
+        box.AddThemeConstantOverride("separation", look == Look.InProgress ? 1 : 3); // the trough is 3 taller than the grey bar was: the box is not
         card.AddChild(box);
 
         if (look == Look.Unseen)
@@ -637,7 +635,7 @@ public partial class TechTreeView : Control
                 MaxValue = Math.Max(1, of),
                 Value = Math.Min(progress, of),
                 ShowPercentage = false,
-                CustomMinimumSize = new Vector2(ChipWidth - 24f, 5f),
+                CustomMinimumSize = new Vector2(ChipWidth - 24f, OakLook.LoreBarTall),
                 MouseFilter = MouseFilterEnum.Ignore,
             });
         }

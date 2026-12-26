@@ -76,7 +76,7 @@ public partial class Main
 
         // ---- worn: the steppers, every one ----
         var steppers = _professionsPanel.FindChildren("*", nameof(Button), true, false).OfType<Button>().Where(b => b.Text is "−" or "+").ToList();
-        if (steppers.Count < 2 || steppers.Any(b => b.ThemeTypeVariation != OakLook.StepperVariation || b.HasThemeColorOverride("font_color")))
+        if (steppers.Count < 2 || steppers.Any(b => b.ThemeTypeVariation != OakLook.StepperVariation || !PenMarks.IsWorn(b)))
         {
             faults.Add($"of the professions' {steppers.Count} − and +, {steppers.Count(b => b.ThemeTypeVariation != OakLook.StepperVariation)} are not on the bare paper");
         }

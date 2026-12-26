@@ -105,8 +105,8 @@ small custom StyleBox to draw it at half (Godot's `StyleBoxTexture` draws textur
 | `controls/dropdown-arrow.png` | 10 × 6 | 40 × 24 | A small inked triangle, pointing down. | — |
 | `controls/scroll-track.png` | 6 × any | 24 × 96, 9-patch 0/12/0/12 | A faint inked groove. | — |
 | `controls/scroll-grabber.png` | 6 × any | 24 × 96, 9-patch 0/12/0/12 | **A slim inked bar** with a tea wash — plain, no roll (A115, Joe: *"Yes, plain grabber"*). | normal, hover (rubric edge), held (a deeper wash) |
-| `controls/bar-track.png` | any × 4 | 128 × 16, 9-patch 8/0/8/0 | A faint ruled line. | — |
-| `controls/bar-fill.png` | any × 4 | 128 × 16, 9-patch 8/0/8/0 | **A single wash stroke**, dry-brushed at its end. Tinted in code: verdigris working, rubric warning. | working, warning |
+| `controls/bar-trough.png` / `bar-paint.png` | any × 10, Lore’s 8 | 4 ×, 9-patch | **An inked trough and the green paint in it** (A643). They took the place of `bar-track` and `bar-fill`, deleted: a white master nothing tinted. | — |
+| `controls/mark-*`, `field*`, `slider-*`, `fold-*`, `number-*`, `found*`, `owed`; `records/`, `lore/`, `picture/`, `icons/people/`, `title/rule`, `screens/valley-paper` | — | 4 × | **The windows’ small parts** (A643): roles, files and master sizes in `OakLook.Parts.cs`, what each is in `awaiting-paint.md §5`. | rest, hover, held, off where they have them |
 | `controls/pill.png` | any × 16 | 96 × 64, 9-patch 28/0/28/0 | **A ribbon** with an ink edge: *Fed*, *Warm*, *Housed*. Met: verdigris, swallowtail ends; unmet: rubric, frayed square ends — a change of form as well as colour (A102). | met (verdigris), unmet (rubric) |
 | `controls/light.png` | 8 × 8 | 32 × 32 | A small round wash, inked: a card's working light. | working, stopped |
 | `controls/rule-h.png` / `rule-v.png` | any × 2 | 256 × 8, 9-patch 16/0/16/0 | **A pen stroke** that thickens and tapers at its ends. | — |

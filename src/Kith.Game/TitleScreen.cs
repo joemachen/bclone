@@ -384,7 +384,10 @@ public sealed partial class TitleScreen : Control
         TitleLabel.AddThemeFontSizeOverride("font_size", 96);
         column.AddChild(TitleLabel);
         PressTheSeal();
-        column.AddChild(new ColorRect { Color = UiLook.SelectedEdge, CustomMinimumSize = new Vector2(120, 2), SizeFlagsHorizontal = SizeFlags.ShrinkCenter });
+        // The pen's flourish, 20 tall over the line's own 2, so the page stands where it stood.
+        var rule = new Control { CustomMinimumSize = new Vector2(200, 2), SizeFlagsHorizontal = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
+        rule.Draw += () => UiLook.DrawMark(rule, "title_rule", new Rect2(0f, -9f, 200f, 20f));
+        column.AddChild(rule);
         column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 36) });
 
         SaveListing? newest = NewestThatOpens(Saves);
@@ -505,6 +508,8 @@ public sealed partial class TitleScreen : Control
         row.AddChild(name);
         var smaller = new Button { Text = "−" };
         var bigger = new Button { Text = "+" };
+        PenMarks.On(smaller, wood: false);
+        PenMarks.On(bigger, wood: false);
         _scaleReading = new Label { Text = $"{_doors.UiScale()}%", HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = new Vector2(52, 0) };
         _scaleReading.AddThemeFontSizeOverride("font_size", 16);
         smaller.Pressed += () => _scaleReading.Text = $"{_doors.MoveUiScale(-PlayerSettings.UiScaleStep)}%";
