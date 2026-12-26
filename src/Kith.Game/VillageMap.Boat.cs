@@ -20,7 +20,7 @@ public partial class VillageMap
 
     private (SimWorld? World, int PostId, Vector2 At) _boatRouteFor = (null, -1, Vector2.Zero);
 
-    private List<(Vector2 From, Vector2 Stake)> _boatRopes = new();
+    private List<(Vector2[] Points, Vector2[] Uvs, int[] Indices, Vector2 Stake)> _boatRopes = new();
 
     /// <summary>What the kept line was last tried against: what stands, and the drawn water — which A526 builds again only when a
     /// building or the water changes, so a crop sown or a tree felled moves neither.</summary>
@@ -69,6 +69,7 @@ public partial class VillageMap
         if (same && _boatRoute is BoatRoute kept && kept.DrySamples(open, 0f, kept.Length) <= _boatRouteDry
             && (kept.AtAnchor || BoatRoute.HullFits(kept.Berth.At, kept.Berth.Heading, p => open(p) && !bridged(p))))
         {
+            TieTheBoat(world, kept, at, open); // a building raised over a stake sends it along the bank
             BoatRouteMs = (BoatRouteMs.Found, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
             return kept;
         }
@@ -86,9 +87,17 @@ public partial class VillageMap
 
         _boatRoute = BoatRoute.Find(map.MinX, map.MinY, map.Width, map.Height, water, at, MapGenerator.CourseOf(world.Config, world.Seed), open, bridged);
         _boatRouteDry = _boatRoute?.DrySamples(open, 0f, _boatRoute.Length) ?? 0;
-        _boatRopes = _boatRoute is { AtAnchor: false } found ? BoatRoute.RopesOf(found.Berth.At, found.Berth.Heading, at, open) : new();
+        TieTheBoat(world, _boatRoute, at, open);
         BoatRouteMs = (System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds, BoatRouteMs.Tried);
         return _boatRoute;
+    }
+
+    /// <summary>The ropes and their ribbons for a line just found or tried (A528, A649): staked on the bank, never under a building.</summary>
+    private void TieTheBoat(SimWorld world, BoatRoute? route, Vector2 post, Func<Vector2, bool> open)
+    {
+        List<Footprint> standing = world.EverythingStanding().Select(b => b.Shape).ToList();
+        _boatRopes = route is not { AtAnchor: false } tied ? new() : BoatRoute.RopesOf(tied.Berth.At, tied.Berth.Heading, post, open, built: p => standing.Exists(b => BoatRoute.StakeTouches(b, p)))
+            .Select(r => (Ribbon: RopeStrip(r.From, r.Stake), r.Stake)).Select(r => (r.Ribbon.Points, r.Ribbon.Uvs, r.Ribbon.Indices, r.Stake)).ToList();
     }
 
     /// <summary>How many places along the kept line the hull brushes the bank — a river narrower than the boat; 0 nearly always.</summary>

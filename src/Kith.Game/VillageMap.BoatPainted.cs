@@ -33,7 +33,6 @@ public partial class VillageMap
     /// <summary>The share of its sail over which the wake dies away as it comes in to its berth, and gathers again as it leaves.</summary>
     internal const float BoatTurnInShare = 0.15f;
 
-    private static readonly Color RopeColour = new("#cbb287"), RopeEdge = new("#4a3a26"), StakeColour = new("#7a5a38");
 
     private static readonly Color BoatShadowWash = new(0.1f, 0.13f, 0.2f, 0.22f);
 
@@ -114,27 +113,5 @@ public partial class VillageMap
         }
 
         return true;
-    }
-
-    /// <summary>The ropes that tie the boat up, each slack in the middle, and the stakes on the bank they are made fast to (A528).</summary>
-    private void DrawTheBoatsRopes()
-    {
-        foreach ((Vector2 from, Vector2 stake) in _boatRopes)
-        {
-            Vector2 a = ToScreen(from), b = ToScreen(stake);
-            Vector2 slack = ((a + b) / 2f) + (new Vector2(0f, 0.12f) * a.DistanceTo(b));
-            var rope = new Vector2[7];
-            for (int k = 0; k < rope.Length; k++)
-            {
-                rope[k] = a.Lerp(slack, k / 6f).Lerp(slack.Lerp(b, k / 6f), k / 6f);
-            }
-
-            float width = Mathf.Max(1f, 0.035f * _pixelsPerTile);
-            DrawPolyline(rope, RopeEdge with { A = 0.75f }, width * 1.9f, true);
-            DrawPolyline(rope, RopeColour, width, true);
-            DrawCircle(b + (new Vector2(0.03f, 0.04f) * _pixelsPerTile), 0.085f * _pixelsPerTile, BoatShadowWash);
-            DrawCircle(b, 0.085f * _pixelsPerTile, RopeEdge);
-            DrawCircle(b, 0.06f * _pixelsPerTile, StakeColour);
-        }
     }
 }

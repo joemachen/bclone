@@ -17,6 +17,7 @@ namespace Kith.Game;
 /// </remarks>
 public partial class VillageMap
 {
+    private static readonly Color BellBronze = new("#b8893a"), BellShine = new("#e8c879");
     private static readonly Color TowerStone = new("#b3aa98");
     private static readonly Color TowerDark = new("#3a3430");
     private static readonly Color ChapelOwnRoof = new("#7d6a58");

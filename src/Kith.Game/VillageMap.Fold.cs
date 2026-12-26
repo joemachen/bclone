@@ -490,43 +490,5 @@ public partial class VillageMap
         return true;
     }
 
-    private static readonly Color Wattle = new("#8a6a44"), WattleRod = new("#6c5032"), HurdleStake = new("#4e3a26");
-
-    /// <summary>
-    /// One run of hurdles from <paramref name="from"/> to <paramref name="to"/> (tiles, on the ground): woven hazel panels standing a
-    /// sheep's height, stakes at their joins — the wash of the weave, its rods, the stakes, edged as the sheep are.
-    /// </summary>
-    private void DrawAHurdle(Vector2 from, Vector2 to)
-    {
-        float u = _pixelsPerTile;
-        Vector2 a = ToScreen(from), b = ToScreen(to);
-        var up = new Vector2(0f, -0.15f * u);
-        float line = Mathf.Max(1f, u * 0.02f);
-        if (Mathf.Abs(b.X - a.X) > 1f)
-        {
-            DrawColoredPolygon(new[] { a, b, b + up, a + up }, AtNight(Wattle with { A = 0.78f }));
-        }
-
-        int stakes = Math.Max(1, Mathf.CeilToInt(from.DistanceTo(to) / 0.32f));
-        for (int r = 1; r <= 3; r++)
-        {
-            var rod = new Vector2[(stakes * 4) + 1];
-            for (int s = 0; s < rod.Length; s++)
-            {
-                float t = s / (float)(rod.Length - 1);
-                float weave = Mathf.Sin((t * stakes * 4f * Mathf.Pi) + r) * 0.012f * u;
-                rod[s] = a.Lerp(b, t) + (up * (r / 3.6f)) + new Vector2(0f, weave);
-            }
-
-            DrawPolyline(rod, AtNight(WattleRod), line, true);
-        }
-
-        for (int s = 0; s <= stakes; s++)
-        {
-            Vector2 foot = a.Lerp(b, s / (float)stakes);
-            DrawLine(foot + new Vector2(0f, 0.01f * u), foot + (up * 1.15f), AtNight(HurdleStake), line * 1.5f, true);
-        }
-
-        DrawLine(a + up, b + up, AtNight(BeastInk with { A = 0.6f }), line, true);
-    }
+    private static readonly Color Wattle = new("#8a6a44"), HurdleStake = new("#4e3a26");
 }

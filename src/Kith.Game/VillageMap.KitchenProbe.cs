@@ -76,8 +76,8 @@ public partial class VillageMap
             }
 
             List<RoofPiece> full = Tavern(3), empty = Tavern(0);
-            Want(Has(full, "pot") && Has(full, "pot tripod") && Has(full, "pot embers") && PotOf(full) is not null && !Has(empty, "pot") && PotOf(empty) is null,
-                "the tavern's pot is not on its tripod while it holds food, or stands there empty");
+            Want(Has(full, "pot") && PotOf(full) is not null && !Has(empty, "pot") && PotOf(empty) is null,
+                "the tavern's pot is not on its fire while it holds food, or stands there empty");
             Want(PotSteams(new YardState(Stock2: 3)) && !PotSteams(new YardState(Stock: 3)) && CopperOf(full) is null,
                 "the pot does not steam with food in it, or steams on the ale alone, or is taken for a copper");
 

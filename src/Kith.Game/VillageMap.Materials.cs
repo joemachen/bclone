@@ -31,6 +31,7 @@ public partial class VillageMap
     /// from the kiln's crown in the yard (<see cref="KilnVent"/>).</summary>
     internal static readonly RoofLook KilnLook = new(RoofForm.Roof, RoofMaterial.Shingle, Yard: YardKind.Kiln);
 
+    private static readonly Color Ember = new("#e0702a");
     private static readonly Color SawnWood = new("#d6b07a"), SawnEnd = new("#e8c992"), Sawdust = new("#ecd7a6"), PitEarth = new("#6a5440");
     private static readonly Color PitDark = new("#3b2e22"), SawSteel = new("#c9ccce"), Dressed = new("#dcd6c9"), DressedShade = new("#b9b2a4");
     private static readonly Color SlateGrey = new("#56606b"), SlateEdge = new("#7d8893"), ClayWet = new("#8f6f52"), ClayDark = new("#5e4835");
