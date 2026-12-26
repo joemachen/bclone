@@ -76,8 +76,9 @@ largest size only.
 - One seed text, one build order, no wall clock and no draw outside the sim's own: **the same pose gives the same state hash twice**,
   and the harness prints it. A result quotes the hash of the village it was taken on.
 - A timed run opens a **save file by path**, so every condition starts from the same tick.
-- Warm-up is not counted: the first eight seconds of a window that opened a save, the first season of a headless run, and the whole of a first
-  village that run times once and throws away (a process that has just started is still compiling the sim).
+- Warm-up is not counted: the first eight seconds of a window that opened a save, the first season of each headless timing, and
+  four whole villages run and thrown away before it (a process that has just started is still compiling the sim: with none thrown away the first
+  village timed read three times too dear, and with one half as dear again). A window has no such run-up, so the tick's own numbers are the headless ones.
 - An alert slows the game and a gift stops it, and nobody is there to answer. The sample puts each down, counts its frame as a hitch, and holds
   the speed asked for.
 - The baseline and the worst together are each run twice at every size, the single changes once, the headless timings three times. The report gives
@@ -98,7 +99,8 @@ bash tools/harness/big_village.sh frame <a-save> <out.csv> [NAME=value …] # ne
 
 `YEAR=200` poses an older village; `TICKS=` is how long `time` runs (960, two years); `CONFIG=Debug` times the build `run.bat` plays, where
 Release is the default. `frame` needs `GODOT` and `APPDATA_COPY` (a private folder) set, plays the view as it was last built, and takes `SCREEN=none`
-for a trial without a window, whose numbers mean nothing.
+for a trial without a window, whose numbers mean nothing. `SIZE=1920x1080` sets its window's size. `CORES=F0000` before `time` or `frame` holds it to this
+PC's four slower cores (§7).
 
 The frame sample's settings, all optional, all read only when `KITH_FRAME_SAMPLE` is set:
 
@@ -117,11 +119,24 @@ The frame sample's settings, all optional, all read only when `KITH_FRAME_SAMPLE
 
 The season is the save's: the poser writes a summer one and a winter one.
 
-## 7. What it cannot say
+## 7. A modest PC, and what stays unknown
 
-It is one PC, and a fast one (i7-12700KF, RTX 3070). A time taken here is not a time on a modest PC, and scaling it by a benchmark
-score would be a guess. What carries over is the counted work, how each cost grows with the village, and whether the CPU or the GPU
-is the one waiting. A modest PC's own number needs the same sample run on one.
+There is one PC, and it is a fast one (i7-12700KF, RTX 3070, 32 GB). Joe has no older or weaker one to try.
+
+**The processor can be stood in for, partly.** Four of its twelve cores are slower ones. `CORES=F0000` holds a run to those four, with no Windows
+setting changed. The report gives how many times slower the same village ran there, as measured. It is still this PC's memory and
+cache, so it is a slower processor and not a modest PC. Two further ways are suggestions only and neither is done without Joe's word: a lower clock
+(a Windows power setting), and timing the ticks on GitHub's test machine (a CI change and a push, and its times vary from run to run).
+
+**The graphics card cannot be stood in for.** The 12700KF has no graphics of its own. What is taken instead is the engine's own GPU time, kept apart from
+the processor's, at 1920×1080 and 2560×1440, with the draw calls and the video memory. Set against a weaker card's published figures that gives an
+estimate, and it is labelled one.
+
+**The budget** is set for this PC with room left for one several times slower. It states the multiple for the processor and for the card, and where each
+came from: measured, published or assumed.
+
+**What stays unknown, and the report says so:** the frame rate on any real modest PC; graphics built into the processor, which share its
+memory; other makers' drivers; a laptop slowing down as it warms; 8 GB of memory; a slow disk. Only the same sample run on such a PC answers those.
 
 ## 8. Tests
 

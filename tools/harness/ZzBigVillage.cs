@@ -662,9 +662,13 @@ public sealed class ZzBigVillage
             : asked.Split(';', StringSplitOptions.RemoveEmptyEntries);
         int ticks = EnvInt("ZZ_TICKS", 960);
         SimConfig shipped = ShippedConfig.Load();
-        // The first save is run once and not counted: a process that has just started is still compiling the sim, and the first
-        // village timed read half as slow again as the same one timed second.
-        TimeOne(saves[0], shipped, ticks, counted: false);
+        // Four villages are run and thrown away first: a process that has just started is still compiling the sim, and after one the
+        // same save still read half as slow again timed first as timed last.
+        for (int i = 0; i < 4; i++)
+        {
+            TimeOne(saves[i % saves.Length], shipped, Math.Max(ticks, 480), counted: false);
+        }
+
         foreach (string save in saves)
         {
             TimeOne(save, shipped, ticks, counted: true);
