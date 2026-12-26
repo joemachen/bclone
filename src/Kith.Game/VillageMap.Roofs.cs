@@ -810,16 +810,19 @@ public partial class VillageMap
     }
 
     /// <summary>One run's mesh added to a canvas, in its painting where it has one: without it a painted piece is a blank block (A629).</summary>
-    private void AddRun(Rid canvas, RoofRun run, Transform2D place, float alpha = 1f)
+    private void AddRun(Rid canvas, RoofRun run, Transform2D place, float alpha = 1f) => AddRun(canvas, run, place, new Color(1f, 1f, 1f, alpha));
+
+    /// <summary>The same, drawn × a colour — a mark's, lifted out of the night (<see cref="MarkTint"/>).</summary>
+    private void AddRun(Rid canvas, RoofRun run, Transform2D place, Color tint)
     {
         if (PaintingOf(run) is CanvasTexture painting)
         {
             float lift = 1f / RoofTextureMean;
-            RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), place, new Color(lift, lift, lift, alpha), painting.GetRid());
+            RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), place, new Color(lift * tint.R, lift * tint.G, lift * tint.B, tint.A), painting.GetRid());
         }
         else
         {
-            RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), place, new Color(1f, 1f, 1f, alpha));
+            RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), place, tint);
         }
     }
 

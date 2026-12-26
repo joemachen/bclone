@@ -61,6 +61,8 @@ public partial class VillageMap
                 }
             }
 
+            Color dayMark = spare.MarkTint;
+
             // A player's setting read as a village opens is the night at once; a switch on one on screen fades over a second, paused or not.
             spare.ShowNight(true);
             float opened = spare.NightLevel;
@@ -119,6 +121,14 @@ public partial class VillageMap
             if (!(brightness > 0.85f && brightness < 0.93f))
             {
                 faults.Add($"a person is seen at {brightness:F2} of daylight by night (want four fifths of the way back: 0.89)");
+            }
+
+            // ⭐ A641: a badge and an illness mark are drawn × the one tint — by day nothing, by night as bright as each other and as a person.
+            Color mark = spare.MarkTint;
+            var markSeen = new Color(mark.R * DeepNight.R, mark.G * DeepNight.G, mark.B * DeepNight.B);
+            if (dayMark != Colors.White || Mathf.Min(markSeen.R, Mathf.Min(markSeen.G, markSeen.B)) < 0.85f || markSeen.B > 1f)
+            {
+                faults.Add($"a badge or an illness mark is drawn × {dayMark.ToHtml()} by day and seen at {markSeen.R:F2}, {markSeen.G:F2}, {markSeen.B:F2} of itself by night (want white, and 0.85 or more)");
             }
 
             // The three shaders take it, and are told day again — a title's map borrows the live one's uniforms, the night's with them.

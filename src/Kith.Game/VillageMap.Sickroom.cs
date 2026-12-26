@@ -62,11 +62,12 @@ public partial class VillageMap
         List<RoofRun> runs = _sickPicture[(2 * skin) + (tended ? 1 : 0)] ??= RoofRuns(PictureOfTheSickBed(tended, skin), SickPicturePpt);
         var place = new Transform2D(0f, new Vector2(SickPicturePpt, SickPicturePpt), 0f, centre);
         Rid canvas = GetCanvasItem();
+        Color tint = MarkTint;
         foreach (RoofRun run in runs)
         {
             if (run.Mesh.GetSurfaceCount() > 0)
             {
-                AddRun(canvas, run, place);
+                AddRun(canvas, run, place, tint);
             }
         }
     }

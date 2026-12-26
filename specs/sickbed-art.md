@@ -185,6 +185,7 @@ Joe: *"Yes, as recommended"* — the face over the roof, no smoke of its own, th
 
 - **The fix:** `VillageMap.ShownOnTheMap` asks for the house when `AsksForAHouse(state)` — resting **or lying sick** — so a
   person in bed at home is indoors (the house's lamp by night already followed `Indoors`).
+- **By night** (A641, Joe's *"Yes, brighten them"*) the face, the picture of the bed and the jar are as bright as a building's badge; the straw and the sprig go dark with the valley.
 - **New `VillageMap.SickMark.cs`:** whose home somebody lies sick in, noted once a tick where the states change
   (`NoteTheSick`, called from `NoteTheFires` beside the homes' lamps; `_homesSick`, never hashed). `SickMarkOf` (pure): in bed at
   home → over the house; ill out of doors (walking home with `SickDays` set, or in bed with no roof) → over the head; well →
