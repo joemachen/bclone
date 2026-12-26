@@ -61,7 +61,7 @@ public partial class VillageMap
                 }
             }
 
-            Color dayMark = spare.MarkTint;
+            Color dayMark = spare.MarkTint, dayPaper = spare.BubbleInks.Paper;
 
             // A player's setting read as a village opens is the night at once; a switch on one on screen fades over a second, paused or not.
             spare.ShowNight(true);
@@ -129,6 +129,13 @@ public partial class VillageMap
             if (dayMark != Colors.White || Mathf.Min(markSeen.R, Mathf.Min(markSeen.G, markSeen.B)) < 0.85f || markSeen.B > 1f)
             {
                 faults.Add($"a badge or an illness mark is drawn × {dayMark.ToHtml()} by day and seen at {markSeen.R:F2}, {markSeen.G:F2}, {markSeen.B:F2} of itself by night (want white, and 0.85 or more)");
+            }
+
+            // ⭐ A644: a waiting visitor's bubble too — its paper is itself by day, and by night as bright as a badge's.
+            Color paper = spare.BubbleInks.Paper;
+            if (dayPaper != BubblePaper || !Near(paper, BubblePaper * mark))
+            {
+                faults.Add($"a greeting bubble's paper is drawn {dayPaper.ToHtml()} by day and {paper.ToHtml()} by night (want {BubblePaper.ToHtml()}, and it × a badge's tint)");
             }
 
             // The three shaders take it, and are told day again — a title's map borrows the live one's uniforms, the night's with them.

@@ -77,6 +77,12 @@ public partial class VillageMap
         return centre is Vector2 c && c.DistanceSquaredTo(screen) < reach * reach;
     }
 
+    /// <summary>
+    /// A bubble's paper, ink and red as drawn: × <see cref="MarkTint"/>, so by night it is as bright as a badge (A644, Joe's <i>"yes"</i> to
+    /// brightening it too; until then it went dark with the valley).
+    /// </summary>
+    internal (Color Paper, Color Ink, Color Red) BubbleInks => (BubblePaper * MarkTint, BubbleInk * MarkTint, BubbleRed * MarkTint);
+
     /// <summary>Both bubbles, over the people — after the sick faces, so nothing walking past hides them.</summary>
     private void DrawTheGreetingBubbles(SimWorld world)
     {
@@ -104,6 +110,7 @@ public partial class VillageMap
         float s = GreetingBubblePixels;
         Vector2 shade = new(s * 0.08f, s * 0.10f);
         Texture2D? picture = UiIcons.Find(set, icon);
+        (Color paper, Color ink, Color red) = BubbleInks;
         switch (GreetingBubbleLook)
         {
             case GreetingLook.Token:
@@ -112,12 +119,12 @@ public partial class VillageMap
                 Vector2[] pin = { centre + new Vector2(-s * 0.16f, s * 0.36f), centre + new Vector2(s * 0.16f, s * 0.36f), centre + new Vector2(0f, s * 0.66f) };
                 DrawColoredPolygon(pin.Select(p => p + shade).ToArray(), BubbleShadow);
                 DrawCircle(centre + shade, s * 0.5f, BubbleShadow);
-                DrawColoredPolygon(pin, BubbleRed);
-                DrawPolyline(pin.Append(pin[0]).ToArray(), BubbleInk, 1.5f, true);
-                DrawCircle(centre, s * 0.5f, BubbleRed);
-                DrawCircle(centre, s * 0.4f, BubblePaper);
-                DrawArc(centre, s * 0.5f, 0f, Mathf.Tau, 32, BubbleInk, 2f, true);
-                DrawArc(centre, s * 0.4f, 0f, Mathf.Tau, 32, BubbleInk with { A = 0.6f }, 1f, true);
+                DrawColoredPolygon(pin, red);
+                DrawPolyline(pin.Append(pin[0]).ToArray(), ink, 1.5f, true);
+                DrawCircle(centre, s * 0.5f, red);
+                DrawCircle(centre, s * 0.4f, paper);
+                DrawArc(centre, s * 0.5f, 0f, Mathf.Tau, 32, ink, 2f, true);
+                DrawArc(centre, s * 0.4f, 0f, Mathf.Tau, 32, ink with { A = 0.6f }, 1f, true);
                 DrawTheBubblesIcon(picture, centre, s * 0.62f);
                 break;
             }
@@ -127,13 +134,13 @@ public partial class VillageMap
                 // B3: the speech bubble, wider, lettered in the heading face (hud.md §12).
                 Vector2[] body = SpeechBubble(centre, s * 0.95f, s * 0.48f);
                 DrawColoredPolygon(body.Select(p => p + shade).ToArray(), BubbleShadow);
-                DrawColoredPolygon(body, BubblePaper);
-                DrawPolyline(body.Append(body[0]).ToArray(), BubbleInk, 2f, true);
+                DrawColoredPolygon(body, paper);
+                DrawPolyline(body.Append(body[0]).ToArray(), ink, 2f, true);
                 _bubbleFont ??= GD.Load<FontFile>("res://fonts/Metamorphous/Metamorphous-Regular.ttf");
                 const string word = "Hail!";
                 int size = (int)(s * 0.46f);
                 Vector2 wide = _bubbleFont.GetStringSize(word, HorizontalAlignment.Left, -1f, size);
-                DrawString(_bubbleFont, centre + new Vector2(-wide.X / 2f, size * 0.36f), word, HorizontalAlignment.Left, -1f, size, BubbleInk);
+                DrawString(_bubbleFont, centre + new Vector2(-wide.X / 2f, size * 0.36f), word, HorizontalAlignment.Left, -1f, size, ink);
                 break;
             }
 
@@ -142,8 +149,8 @@ public partial class VillageMap
                 // B1: a speech bubble, its tail down to the head, the icon of who waits inside it.
                 Vector2[] body = SpeechBubble(centre, s * 0.62f, s * 0.5f);
                 DrawColoredPolygon(body.Select(p => p + shade).ToArray(), BubbleShadow);
-                DrawColoredPolygon(body, BubblePaper);
-                DrawPolyline(body.Append(body[0]).ToArray(), BubbleInk, 2f, true);
+                DrawColoredPolygon(body, paper);
+                DrawPolyline(body.Append(body[0]).ToArray(), ink, 2f, true);
                 DrawTheBubblesIcon(picture, centre + new Vector2(0f, -s * 0.02f), s * 0.74f);
                 break;
             }
@@ -155,7 +162,7 @@ public partial class VillageMap
     {
         if (picture is not null)
         {
-            DrawTextureRect(picture, new Rect2(centre - new Vector2(side / 2f, side / 2f), new Vector2(side, side)), tile: false);
+            DrawTextureRect(picture, new Rect2(centre - new Vector2(side / 2f, side / 2f), new Vector2(side, side)), tile: false, modulate: MarkTint);
         }
     }
 
